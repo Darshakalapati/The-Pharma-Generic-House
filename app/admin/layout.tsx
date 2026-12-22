@@ -11,6 +11,9 @@ import type { Metadata } from 'next';
  */
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
+  // Admin-only PWA manifest. The root layout declares no manifest, so this
+  // adds one for /admin without changing anything the public site sends.
+  manifest: '/admin-manifest.webmanifest',
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

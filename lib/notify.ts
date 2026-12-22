@@ -11,6 +11,15 @@
  */
 
 import { Resend } from 'resend';
+// web-push ships as ESM ("type": "module") with named exports and NO default
+// export, so `import webpush from 'web-push'` type-checks under esModuleInterop
+// but fails to bind at build time. Import the two functions by name.
+// `sendNotification` is aliased because this module exports its own.
+import {
+  setVapidDetails,
+  sendNotification as sendPushNotification,
+} from 'web-push';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { SHOP_NAME } from '@/lib/constants';
 
 const FROM = `${SHOP_NAME} <bookings@pharmagenerichouse.com>`;
@@ -291,24 +300,158 @@ export function buildNotification(input: NotificationInput): {
 /* Send                                                                */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* Telegram and push message bodies                                    */
+/* ------------------------------------------------------------------ */
+
+/** "+919885067198" — plain text, so Telegram turns it into a tap-to-call link. */
+function telPlain(phone: string): string {
+  return `+${waNumber(phone)}`;
+}
+
 /**
- * Email the shop about a new submission.
+ * One short bilingual message per kind.
  *
- * Never throws. Callers still wrap it in try/catch as a second belt, but the
- * contract here is that a missing key or a Resend outage is a warning in the
- * server log, not a failed booking.
+ * Telugu first, English after a middot: the people carrying this phone read
+ * Telugu, and the English half keeps it unambiguous at a glance. Kept under a
+ * dozen lines so the whole thing fits in a notification preview.
  */
-export async function sendNotification(input: NotificationInput): Promise<void> {
+export function buildTelegramMessage(input: NotificationInput): string {
+  switch (input.kind) {
+    case 'appointment': {
+      const p = input.payload;
+      return [
+        '🩺 <b>కొత్త అపాయింట్‌మెంట్ · New appointment</b>',
+        `పేరు / Name: ${tgEsc(p.patient_name)}`,
+        `ఫోన్: ${telPlain(p.patient_phone)}`,
+        `డాక్టర్: ${tgEsc(p.doctor_name)} · ${tgEsc(p.preferred_date)} ${tgEsc(time12(p.preferred_time))}`,
+        p.patient_age != null ? `వయస్సు / Age: ${tgEsc(p.patient_age)}` : '',
+        p.notes ? `గమనిక / Notes: ${tgEsc(p.notes)}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+    case 'test_booking': {
+      const p = input.payload;
+      const where = p.collection_type === 'home' ? 'ఇంటి వద్ద · Home' : 'షాప్‌లో · Shop';
+      return [
+        '🧪 <b>కొత్త టెస్ట్ బుకింగ్ · New test booking</b>',
+        `పేరు / Name: ${tgEsc(p.patient_name)}`,
+        `ఫోన్: ${telPlain(p.patient_phone)}`,
+        `టెస్ట్: ${tgEsc(p.test_name)}`,
+        `తేదీ / Date: ${tgEsc(p.preferred_date)} · ${where}`,
+        p.patient_address ? `చిరునామా / Address: ${tgEsc(p.patient_address)}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+    case 'enquiry': {
+      const p = input.payload;
+      const shown = p.items.slice(0, 5);
+      const rest = p.items.length - shown.length;
+      return [
+        '🛒 <b>కొత్త ఎంక్వైరీ · New product enquiry</b>',
+        `పేరు / Name: ${tgEsc(p.customer_name)}`,
+        `ఫోన్: ${telPlain(p.customer_phone)}`,
+        `వస్తువులు / Items: ${p.items.length}`,
+        ...shown.map((i) => `• ${tgEsc(i.product_name)} × ${i.quantity}`),
+        rest > 0 ? `… +${rest} more` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+    case 'contact': {
+      const p = input.payload;
+      return [
+        '💬 <b>కొత్త సందేశం · New message</b>',
+        `పేరు / Name: ${tgEsc(p.name)}`,
+        `ఫోన్: ${telPlain(p.phone)}`,
+        p.email ? `ఇమెయిల్: ${tgEsc(p.email)}` : '',
+        `సందేశం / Message: ${tgEsc(p.message.slice(0, 400))}`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+    case 'callback': {
+      const p = input.payload;
+      const from = p.source === 'slidein' ? 'స్లైడ్-ఇన్ · Slide-in' : 'బ్యాండ్ · Band';
+      return [
+        '📞 <b>కాల్‌బ్యాక్ అభ్యర్థన · Callback request</b>',
+        `ఫోన్: +91${tgEsc(p.phone)}`,
+        `ఎక్కడ నుంచి / From: ${from}`,
+        'వెంటనే కాల్ చేయండి · Please call back.',
+      ].join('\n');
+    }
+  }
+}
+
+/** Notification title and body for a phone's lock screen. */
+export function buildPushMessage(input: NotificationInput): {
+  title: string;
+  body: string;
+} {
+  switch (input.kind) {
+    case 'appointment': {
+      const p = input.payload;
+      return {
+        title: `New appointment — ${p.patient_name}`,
+        body: `${p.doctor_name} · ${p.preferred_date} ${time12(p.preferred_time)} · ${telPlain(p.patient_phone)}`,
+      };
+    }
+    case 'test_booking': {
+      const p = input.payload;
+      return {
+        title: `New test booking — ${p.patient_name}`,
+        body: `${p.test_name} · ${p.collection_type === 'home' ? 'Home' : 'Shop'} · ${p.preferred_date} · ${telPlain(p.patient_phone)}`,
+      };
+    }
+    case 'enquiry': {
+      const p = input.payload;
+      return {
+        title: `New enquiry — ${p.customer_name} (${p.items.length} items)`,
+        body: `${telPlain(p.customer_phone)} · ${p.items.slice(0, 3).map((i) => i.product_name).join(', ')}`,
+      };
+    }
+    case 'contact': {
+      const p = input.payload;
+      return {
+        title: `New message — ${p.name}`,
+        body: `${telPlain(p.phone)} · ${p.message.slice(0, 120)}`,
+      };
+    }
+    case 'callback': {
+      const p = input.payload;
+      return {
+        title: `Callback request — +91${p.phone}`,
+        body: `From the ${p.source === 'slidein' ? 'slide-in prompt' : 'callback band'}. Please call back.`,
+      };
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Channels                                                            */
+/* ------------------------------------------------------------------ */
+
+/** What one channel did, for the admin's "Send test alert" button. */
+export interface ChannelResult {
+  channel: 'email' | 'telegram' | 'push';
+  ok: boolean;
+  /** Human-readable: "sent to 2 chats", "not configured", an error. */
+  detail: string;
+}
+
+/* ---------------------------- email ---------------------------- */
+
+export async function sendEmail(subject: string, html: string): Promise<ChannelResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.NOTIFY_EMAIL;
-
-  const { subject, html } = buildNotification(input);
 
   if (!apiKey || !to) {
     console.warn(
       `[notify] RESEND_API_KEY or NOTIFY_EMAIL not set — skipping email. Subject would have been: "${subject}"`
     );
-    return;
+    return { channel: 'email', ok: false, detail: 'Not configured (RESEND_API_KEY / NOTIFY_EMAIL)' };
   }
 
   try {
@@ -316,8 +459,251 @@ export async function sendNotification(input: NotificationInput): Promise<void> 
     const { error } = await resend.emails.send({ from: FROM, to, subject, html });
     if (error) {
       console.error('[notify] Resend rejected the message:', error);
+      return { channel: 'email', ok: false, detail: String((error as { message?: string }).message ?? error) };
     }
+    return { channel: 'email', ok: true, detail: `Sent to ${to}` };
   } catch (err) {
     console.error('[notify] Failed to send notification email:', err);
+    return { channel: 'email', ok: false, detail: String(err) };
   }
+}
+
+/* --------------------------- telegram --------------------------- */
+
+/**
+ * Chats the bot may message.
+ *
+ * Read with the service-role client rather than the cookie-based one: this
+ * runs from server actions AND from the cron digest, where there is no
+ * request to carry cookies.
+ */
+export async function getTelegramChatIds(): Promise<string[]> {
+  try {
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from('settings')
+      .select('value')
+      .eq('key', 'telegram_chat_ids')
+      .maybeSingle();
+    const raw = (data as { value?: unknown } | null)?.value;
+    const unwrapped =
+      raw && typeof raw === 'object' && 'value' in (raw as Record<string, unknown>)
+        ? (raw as Record<string, unknown>).value
+        : raw;
+    if (!Array.isArray(unwrapped)) return [];
+    return unwrapped
+      .map((entry) =>
+        typeof entry === 'string'
+          ? entry
+          : String((entry as { id?: unknown })?.id ?? '')
+      )
+      .filter((id) => id !== '');
+  } catch {
+    return [];
+  }
+}
+
+/** Telegram's HTML parse mode only allows a short tag list; escape the rest. */
+function tgEsc(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+export async function sendTelegram(text: string): Promise<ChannelResult> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) {
+    console.warn('[notify] TELEGRAM_BOT_TOKEN not set — skipping Telegram.');
+    return { channel: 'telegram', ok: false, detail: 'Not configured (TELEGRAM_BOT_TOKEN)' };
+  }
+
+  const chatIds = await getTelegramChatIds();
+  if (chatIds.length === 0) {
+    console.warn('[notify] No Telegram chats saved yet — skipping Telegram.');
+    return { channel: 'telegram', ok: false, detail: 'No devices added yet' };
+  }
+
+  // One request per chat, all at once; one bad chat id must not silence the
+  // others (a chat that blocked the bot returns 403 forever).
+  const results = await Promise.all(
+    chatIds.map(async (chat_id) => {
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id,
+            text,
+            parse_mode: 'HTML',
+            disable_web_page_preview: true,
+          }),
+        });
+        if (!res.ok) {
+          console.error(`[notify] Telegram rejected chat ${chat_id}: ${res.status}`);
+          return false;
+        }
+        return true;
+      } catch (err) {
+        console.error(`[notify] Telegram request failed for chat ${chat_id}:`, err);
+        return false;
+      }
+    })
+  );
+
+  const sent = results.filter(Boolean).length;
+  return {
+    channel: 'telegram',
+    ok: sent > 0,
+    detail:
+      sent === chatIds.length
+        ? `Sent to ${sent} chat${sent === 1 ? '' : 's'}`
+        : `Sent to ${sent} of ${chatIds.length} chats`,
+  };
+}
+
+/* --------------------------- web push --------------------------- */
+
+interface StoredSubscription {
+  id: string;
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+}
+
+function vapidConfigured(): boolean {
+  return !!(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
+}
+
+export async function sendWebPush(
+  title: string,
+  body: string
+): Promise<ChannelResult> {
+  if (!vapidConfigured()) {
+    console.warn('[notify] VAPID keys not set — skipping web push.');
+    return { channel: 'push', ok: false, detail: 'Not configured (VAPID keys)' };
+  }
+
+  let admin;
+  let subs: StoredSubscription[] = [];
+  try {
+    admin = createAdminClient();
+    const { data } = await admin.from('push_subscriptions').select('id, endpoint, keys');
+    subs = (data as StoredSubscription[] | null) ?? [];
+  } catch (err) {
+    console.error('[notify] Could not read push subscriptions:', err);
+    return { channel: 'push', ok: false, detail: 'Could not read subscriptions' };
+  }
+
+  if (subs.length === 0) {
+    console.warn('[notify] No push subscriptions saved yet — skipping web push.');
+    return { channel: 'push', ok: false, detail: 'No devices enabled yet' };
+  }
+
+  setVapidDetails(
+    process.env.VAPID_SUBJECT || 'mailto:usalapati@yahoo.com',
+    process.env.VAPID_PUBLIC_KEY!,
+    process.env.VAPID_PRIVATE_KEY!
+  );
+
+  const payload = JSON.stringify({ title, body, url: '/admin' });
+  const dead: string[] = [];
+
+  const results = await Promise.all(
+    subs.map(async (sub) => {
+      try {
+        await sendPushNotification(
+          { endpoint: sub.endpoint, keys: sub.keys },
+          payload
+        );
+        return true;
+      } catch (err) {
+        const status = (err as { statusCode?: number }).statusCode;
+        // 404/410 mean the browser threw the subscription away — so should we,
+        // or every future send retries a dead endpoint forever.
+        if (status === 404 || status === 410) dead.push(sub.id);
+        else console.error('[notify] Web push failed:', err);
+        return false;
+      }
+    })
+  );
+
+  if (dead.length > 0) {
+    try {
+      await admin.from('push_subscriptions').delete().in('id', dead);
+      console.warn(`[notify] Removed ${dead.length} expired push subscription(s).`);
+    } catch (err) {
+      console.error('[notify] Could not prune expired push subscriptions:', err);
+    }
+  }
+
+  const sent = results.filter(Boolean).length;
+  return {
+    channel: 'push',
+    ok: sent > 0,
+    detail:
+      sent === subs.length
+        ? `Sent to ${sent} device${sent === 1 ? '' : 's'}`
+        : `Sent to ${sent} of ${subs.length} devices${dead.length ? `, removed ${dead.length} expired` : ''}`,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Fan-out                                                             */
+/* ------------------------------------------------------------------ */
+
+/** Which kinds raise an instant alert. Missing setting → all of them. */
+const ALL_KINDS: NotificationInput['kind'][] = [
+  'callback',
+  'appointment',
+  'test_booking',
+  'enquiry',
+  'contact',
+];
+
+async function instantEvents(): Promise<string[]> {
+  try {
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from('settings')
+      .select('value')
+      .eq('key', 'notify_instant_events')
+      .maybeSingle();
+    const raw = (data as { value?: unknown } | null)?.value;
+    const unwrapped =
+      raw && typeof raw === 'object' && 'value' in (raw as Record<string, unknown>)
+        ? (raw as Record<string, unknown>).value
+        : raw;
+    return Array.isArray(unwrapped) && unwrapped.length > 0
+      ? unwrapped.map(String)
+      : ALL_KINDS;
+  } catch {
+    // Migration 0021 not run yet, or the database is unreachable: alert on
+    // everything rather than silently going quiet.
+    return ALL_KINDS;
+  }
+}
+
+/**
+ * Tell the shop about a new submission, on every configured channel.
+ *
+ * Never throws, and never lets one channel hold up another: email, Telegram
+ * and push all go out together and each swallows its own failure. A channel
+ * with nothing configured logs one warning and is skipped.
+ */
+export async function sendNotification(input: NotificationInput): Promise<ChannelResult[]> {
+  const { subject, html } = buildNotification(input);
+  const telegramText = buildTelegramMessage(input);
+  const { title, body } = buildPushMessage(input);
+
+  const enabled = await instantEvents();
+  if (!enabled.includes(input.kind)) {
+    console.warn(`[notify] "${input.kind}" is switched off in notify_instant_events — skipping.`);
+    return [];
+  }
+
+  return Promise.all([
+    sendEmail(subject, html),
+    sendTelegram(telegramText),
+    sendWebPush(title, body),
+  ]);
 }

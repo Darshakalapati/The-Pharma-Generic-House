@@ -30,7 +30,10 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
-  const isAdminRoute = pathname.startsWith('/admin');
+  // Exact '/admin' or something under '/admin/'. A bare startsWith('/admin')
+  // also swallowed sibling files like /admin-sw.js and the admin manifest,
+  // redirecting them to the login page so they could never load.
+  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
   const isLoginRoute = pathname === '/admin/login';
 
   if (isAdminRoute && !isLoginRoute && !user) {

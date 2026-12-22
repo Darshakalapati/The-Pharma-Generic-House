@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { AdminSidebar } from '@/components/admin/admin-sidebar';
 import { AdminTopbar } from '@/components/admin/admin-topbar';
+import { AdminPwa } from '@/components/admin/admin-pwa';
 import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -43,6 +44,7 @@ export default async function AdminDashboardLayout({
 
   return (
     <div className="min-h-screen bg-brand-cream lg:flex">
+      <AdminPwa />
       <AdminSidebar counts={counts} />
       <div className="flex-1 flex flex-col min-w-0">
         <AdminTopbar email={user.email ?? ''} newCount={newTotal} />
