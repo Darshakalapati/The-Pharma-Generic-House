@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       // The admin panel is behind auth anyway; keeping it out of the crawl
       // stops the login page turning up in results.
-      disallow: ['/admin', '/api'],
+      disallow: ['/admin', '/api', '/card', '/join'],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

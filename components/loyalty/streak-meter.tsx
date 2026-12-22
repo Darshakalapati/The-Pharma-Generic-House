@@ -1,0 +1,51 @@
+import { CYCLE_MONTHS, LOYALTY_DISCOUNT_PERCENT, STREAK_MONTHS } from '@/lib/loyalty';
+import { cn } from '@/lib/utils';
+
+/**
+ * Fourteen marks: twelve streak months, then the two 50% months. `completed`
+ * fills from the left; `current` rings the month this visit counts as.
+ * Plain markup with no hooks, so it renders in server and client trees alike.
+ */
+export function StreakMeter({
+  completed,
+  current,
+  className,
+}: {
+  completed: number;
+  current?: number;
+  className?: string;
+}) {
+  return (
+    <div className={cn('w-full', className)}>
+      <ol className="grid grid-cols-7 gap-x-2 gap-y-3" aria-label={`${completed} of ${CYCLE_MONTHS} months`}>
+        {Array.from({ length: CYCLE_MONTHS }, (_, i) => {
+          const n = i + 1;
+          const done = n <= completed;
+          const bonus = n > STREAK_MONTHS;
+          const isCurrent = current === n && !done;
+          return (
+            <li key={n} className="flex flex-col items-center gap-1">
+              <span
+                className={cn(
+                  'grid aspect-square w-full max-w-[2.5rem] place-items-center rounded-full text-[0.75rem] font-semibold tabular-nums transition-colors',
+                  done && !bonus && 'bg-plum text-bg',
+                  done && bonus && 'bg-teal text-white',
+                  !done && !bonus && 'border border-line bg-white text-ink-faint',
+                  !done && bonus && 'border border-dashed border-teal/50 bg-teal-tint text-teal-deep',
+                  isCurrent && 'ring-2 ring-plum/40 ring-offset-2 ring-offset-bg'
+                )}
+              >
+                {n}
+              </span>
+              {bonus && (
+                <span className="text-[0.625rem] font-semibold uppercase tracking-[0.08em] text-teal-deep">
+                  {LOYALTY_DISCOUNT_PERCENT}% off
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
