@@ -64,6 +64,32 @@ export function reminderBody(plan: ReminderPlan, month: string, locale: CardLoca
 }
 
 /**
+ * What the phone is sent for one reminder.
+ *
+ * `shared` is true when the phone holds reminders for more than one card (a
+ * family): the message then starts with whose it is. Each card has its own
+ * tag, so two family reminders on one phone both stay on screen instead of
+ * the second replacing the first.
+ */
+export function reminderPayload(opts: {
+  plan: ReminderPlan;
+  month: string;
+  locale: CardLocale;
+  name: string;
+  cardToken: string;
+  customerId: string;
+  shared: boolean;
+}): { title: string; body: string; url: string; tag: string } {
+  const who = opts.shared ? firstName(opts.name) : '';
+  return {
+    title: SHOP_NAME,
+    body: `${who ? `${who}: ` : ''}${reminderBody(opts.plan, opts.month, opts.locale)}`,
+    url: cardPath(opts.cardToken),
+    tag: `pgh-card-${opts.customerId.slice(0, 8)}`,
+  };
+}
+
+/**
  * The same reminder as a WhatsApp message for staff to send from the shop
  * phone: English first, then Telugu, the wording the phone notification uses.
  */
@@ -189,16 +215,16 @@ export async function sendDailyReminders(
   if (ids.length === 0) return run;
 
   // Each of those members: their card, and their most recent visit.
-  const members = new Map<string, ReminderInput & { card_token: string }>();
+  const members = new Map<string, ReminderInput & { card_token: string; name: string }>();
   for (let i = 0; i < ids.length; i += 200) {
     const chunk = ids.slice(i, i + 200);
     const { data, error } = await db
       .from('loyalty_customers')
-      .select('id, card_token, created_at')
+      .select('id, name, card_token, created_at')
       .in('id', chunk);
     if (error) throw new Error(error.message);
-    for (const c of (data as { id: string; card_token: string; created_at: string }[] | null) ?? []) {
-      members.set(c.id, { card_token: c.card_token, joined_at: c.created_at, latest: null });
+    for (const c of (data as { id: string; name: string; card_token: string; created_at: string }[] | null) ?? []) {
+      members.set(c.id, { card_token: c.card_token, name: c.name ?? '', joined_at: c.created_at, latest: null });
     }
 
     const visits = await allRows<{
@@ -244,6 +270,13 @@ export async function sendDailyReminders(
   const dead: string[] = [];
   const targets = subs.filter((s) => plans.has(s.customer_id));
 
+  // A phone holding several family cards: say whose reminder it is.
+  const cardsOnPhone = new Map<string, Set<string>>();
+  for (const s of subs) {
+    if (!cardsOnPhone.has(s.endpoint)) cardsOnPhone.set(s.endpoint, new Set());
+    cardsOnPhone.get(s.endpoint)!.add(s.customer_id);
+  }
+
   // Small batches: a few hundred members is the realistic ceiling, and this
   // keeps one slow push service from holding every other send open.
   for (let i = 0; i < targets.length; i += 25) {
@@ -252,12 +285,17 @@ export async function sendDailyReminders(
         const plan = plans.get(sub.customer_id)!;
         const member = members.get(sub.customer_id)!;
         const locale: CardLocale = sub.locale === 'te' ? 'te' : 'en';
-        const payload = JSON.stringify({
-          title: SHOP_NAME,
-          body: reminderBody(plan, month, locale),
-          url: cardPath(member.card_token),
-          tag: 'pgh-card-reminder',
-        });
+        const payload = JSON.stringify(
+          reminderPayload({
+            plan,
+            month,
+            locale,
+            name: member.name,
+            cardToken: member.card_token,
+            customerId: sub.customer_id,
+            shared: (cardsOnPhone.get(sub.endpoint)?.size ?? 1) > 1,
+          })
+        );
         try {
           await sendPush({ endpoint: sub.endpoint, keys: sub.keys }, payload, { TTL: 60 * 60 * 12 });
           run.sent++;

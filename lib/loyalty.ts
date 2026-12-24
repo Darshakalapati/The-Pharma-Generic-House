@@ -417,6 +417,42 @@ export function reminderFor(member: ReminderInput, now: Date = new Date()): Remi
   return null;
 }
 
+/**
+ * The member's next medicine day, shown on their card: the same day of the
+ * month as their last purchase (the 31st becomes the last day of a shorter
+ * month) — the day the "today is your medicine day" reminder goes out.
+ *
+ * Already came in this month → the day falls next month. Not yet → it is
+ * this month's, and `daysLeft` goes negative once it has passed. Nothing for
+ * a member who has never bought, or not for more than LAPSED_AFTER_MONTHS.
+ */
+export interface MedicineDay {
+  /** 'YYYY-MM-DD' in shop time. */
+  date: string;
+  /** 0 today, 1 tomorrow, negative once the day has passed. */
+  daysLeft: number;
+}
+
+export function nextMedicineDay(
+  latest: Pick<LoyaltyVisit, 'visit_month' | 'recorded_at'> | null | undefined,
+  now: Date = new Date()
+): MedicineDay | null {
+  if (!latest) return null;
+  const month = shopMonth(now);
+  const since = monthsBetween(latest.visit_month, month);
+  if (since > LAPSED_AFTER_MONTHS) return null;
+
+  let target = month;
+  if (since <= 0) {
+    const [y, m] = month.split('-').map(Number);
+    const next = new Date(Date.UTC(y, m, 1));
+    target = `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, '0')}-01`;
+  }
+  const date = `${target.slice(0, 8)}${String(usualDay(latest.recorded_at, target)).padStart(2, '0')}`;
+  const daysLeft = Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${shopToday(now)}T00:00:00Z`)) / 86_400_000);
+  return { date, daysLeft };
+}
+
 /** The month `n` months before `month` ('YYYY-MM-01'). */
 export function monthsBefore(month: string, n: number): string {
   let m = month;

@@ -16,7 +16,9 @@ export function GET(_req: Request, { params }: { params: { token: string } }) {
       short_name: 'PGH Card',
       id: start,
       start_url: start,
-      scope: start,
+      // All cards, not just this one: switching to a family member's card
+      // stays inside the installed app.
+      scope: '/card/',
       display: 'standalone',
       background_color: '#FAF6F0',
       theme_color: '#FAF6F0',

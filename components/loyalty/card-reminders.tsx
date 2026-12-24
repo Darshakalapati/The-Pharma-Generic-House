@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Bell, BellRing, Loader2 } from 'lucide-react';
-import { removeCardReminder, saveCardReminder } from '@/app/card/actions';
+import { cardReminderStatus, removeCardReminder, saveCardReminder } from '@/app/card/actions';
 
 type State =
   | 'loading'
@@ -43,7 +43,8 @@ const SW_SCOPE = '/card/';
  *
  * Turning it on registers the card's own service worker (scope /card/),
  * asks the phone for notification permission, and saves the subscription
- * against this card. The reminders themselves are sent by the daily job in
+ * against this card. A phone that holds several family cards has one
+ * subscription, saved once for each card that has reminders on. The reminders themselves are sent by the daily job in
  * app/api/loyalty-reminders.
  *
  * Renders nothing when the server has no VAPID key or the browser cannot do
@@ -83,16 +84,21 @@ export function CardReminders({
           const reg = await navigator.serviceWorker.getRegistration(SW_SCOPE);
           const sub = reg && reg.scope.endsWith(SW_SCOPE) ? await reg.pushManager.getSubscription() : null;
           if (sub && Notification.permission === 'granted') {
-            next = 'on';
-            // Keep the saved row current (language may have changed, or the
-            // row may have been pruned). Best-effort.
+            // The phone may hold several family cards. Its subscription only
+            // means reminders are on for THIS card if this card saved it.
             const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
-            void saveCardReminder({
-              token,
-              endpoint: json.endpoint ?? '',
-              keys: { p256dh: json.keys?.p256dh ?? '', auth: json.keys?.auth ?? '' },
-              locale,
-            });
+            const saved = await cardReminderStatus({ token, endpoint: json.endpoint ?? '' });
+            if (saved.on) {
+              next = 'on';
+              // Keep the saved row current (the language may have changed).
+              // Best-effort.
+              void saveCardReminder({
+                token,
+                endpoint: json.endpoint ?? '',
+                keys: { p256dh: json.keys?.p256dh ?? '', auth: json.keys?.auth ?? '' },
+                locale,
+              });
+            }
           }
         } catch {
           /* stays 'off' */
@@ -149,8 +155,10 @@ export function CardReminders({
       // the card's own worker is missing — never touch that one.
       const sub = reg && reg.scope.endsWith(SW_SCOPE) ? await reg.pushManager.getSubscription() : null;
       if (sub) {
-        await removeCardReminder({ token, endpoint: sub.endpoint });
-        await sub.unsubscribe();
+        const res = await removeCardReminder({ token, endpoint: sub.endpoint });
+        // Another family card on this phone may still be using the phone's
+        // subscription; only drop it when this was the last card.
+        if (res.ok && res.others === 0) await sub.unsubscribe();
       }
       setState('off');
     } catch {

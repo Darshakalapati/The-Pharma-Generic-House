@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Gift, MessageCircle, Phone, ShieldCheck, Sparkles, Tag, Users } from 'lucide-react';
+import { CalendarDays, FlaskConical, Gift, MapPin, MessageCircle, Phone, ShieldCheck, Sparkles, Tag, Users } from 'lucide-react';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { activeOffers, loadCard } from '@/lib/loyalty-server';
@@ -22,19 +22,25 @@ import {
   formatMonth,
   joinPath,
   monthsCounted,
+  nextMedicineDay,
   shopMonth,
   type CardLevel,
+  type MedicineDay,
 } from '@/lib/loyalty';
 import { cardStrings, fill, type CardStrings } from '@/lib/loyalty-i18n';
-import { getLocale } from '@/lib/i18n';
+import { getDictionary, getLocale } from '@/lib/i18n';
+import { getSchedule, getShopSettings } from '@/lib/settings';
 import { qrSvg } from '@/lib/qr';
 import { requestOrigin } from '@/lib/request-origin';
-import { SHOP_ADDRESS_LINES, SHOP_PHONE, SHOP_PHONE_TEL, SHOP_WHATSAPP } from '@/lib/constants';
-import { whatsappLink } from '@/lib/utils';
+import { SHOP_ADDRESS_LINES, SHOP_PHONE, SHOP_PHONE_TEL, SHOP_WHATSAPP, getMapsUrl } from '@/lib/constants';
+import { telLink, whatsappLink } from '@/lib/utils';
 import { StreakMeter } from '@/components/loyalty/streak-meter';
 import { AddToHome } from '@/components/loyalty/add-to-home';
 import { CardReminders } from '@/components/loyalty/card-reminders';
 import { CardLanguageToggle } from '@/components/loyalty/card-language-toggle';
+import { CardShopStatus } from '@/components/loyalty/card-shop-status';
+import { CardMedicineSearch } from '@/components/loyalty/card-medicine-search';
+import { FamilyCards } from '@/components/loyalty/family-cards';
 
 export const dynamic = 'force-dynamic';
 
@@ -113,11 +119,20 @@ export default async function CardPage({ params }: Params) {
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(params.token)) notFound();
 
   const db = createAdminClient();
-  const [card, offers] = await Promise.all([loadCard(db, { token: params.token }), activeOffers(db)]);
+  const [card, offers, settings, schedule] = await Promise.all([
+    loadCard(db, { token: params.token }),
+    activeOffers(db),
+    getShopSettings(),
+    getSchedule(),
+  ]);
   if (!card) notFound();
 
   const locale = getLocale();
   const s = cardStrings(locale);
+  const dict = getDictionary(locale);
+  // Shop details as edited in Admin › Settings, with the built-in ones behind them.
+  const shopWhatsApp = settings.shop_whatsapp.replace(/\D/g, '') || SHOP_WHATSAPP;
+  const shopPhone = settings.shop_phone.trim() || SHOP_PHONE;
 
   const { customer, visits, rewards, friends, referrerName } = card;
   const status = cardStatus(visits);
@@ -133,6 +148,8 @@ export default async function CardPage({ params }: Params) {
   const {
     data: { user },
   } = await createClient().auth.getUser();
+
+  const medicineDay = nextMedicineDay(visits[0]);
 
   const available = rewards.filter((r) => r.status === 'available');
   const waitingFriends = friends.filter((f) => !f.purchased);
@@ -240,12 +257,74 @@ export default async function CardPage({ params }: Params) {
             current={status.thisMonthPosition}
             offLabel={fill(s.pctOff, { pct: LOYALTY_DISCOUNT_PERCENT })}
           />
+          {medicineDay && <MedicineDayLine day={medicineDay} s={s} locale={locale} />}
           {nextLevelNote && (
             <p className="mt-4 text-[0.8125rem] font-medium text-plum">{nextLevelNote}</p>
           )}
           <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink-muted">
             {fill(s.rules, { total: STREAK_MONTHS, pct: LOYALTY_DISCOUNT_PERCENT })}
           </p>
+        </section>
+
+        {/* The shop: open now, order, call, directions, lab test, medicine check */}
+        <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p className="eyebrow">{s.shopTitle}</p>
+            <CardShopStatus schedule={schedule} words={{ status: dict.status, days: dict.common.days }} />
+          </div>
+
+          <a
+            href={whatsappLink(shopWhatsApp, fill(s.orderText, { name: customer.name }))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1F7A4D] px-4 py-2.5 text-[0.9375rem] font-medium text-white active:opacity-90"
+          >
+            <MessageCircle className="h-4 w-4" /> {s.orderButton}
+          </a>
+          <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink-muted">{s.orderHint}</p>
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <a href={telLink(shopPhone)} className={SHOP_ACTION}>
+              <Phone className="h-5 w-5 text-plum" aria-hidden />
+              {s.callShop}
+            </a>
+            <a
+              href={getMapsUrl(settings.shop_address)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={SHOP_ACTION}
+            >
+              <MapPin className="h-5 w-5 text-plum" aria-hidden />
+              {s.directions}
+            </a>
+            <a
+              href={whatsappLink(shopWhatsApp, fill(s.labTestText, { name: customer.name }))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={SHOP_ACTION}
+            >
+              <FlaskConical className="h-5 w-5 text-plum" aria-hidden />
+              {s.labTest}
+            </a>
+          </div>
+          <p className="mt-2 text-[0.8125rem] text-ink-muted">{s.labNote}</p>
+
+          <div className="mt-5 border-t border-line pt-5">
+            <CardMedicineSearch
+              whatsapp={shopWhatsApp}
+              strings={{
+                title: s.medSearchTitle,
+                placeholder: s.medSearchPlaceholder,
+                onList: s.medSearchOnList,
+                ask: s.askOnWhatsApp,
+                askText: fill(s.medSearchAskText, { name: customer.name }),
+                none: s.medSearchNone,
+                note: s.medSearchNote,
+                loading: s.medSearchLoading,
+                failed: s.medSearchFailed,
+              }}
+            />
+          </div>
         </section>
 
         {/* Rewards */}
@@ -379,6 +458,19 @@ export default async function CardPage({ params }: Params) {
           }}
         />
 
+        <FamilyCards
+          cardPath={cardPath(customer.card_token)}
+          name={customer.name}
+          strings={{
+            title: s.familyTitle,
+            body: s.familyBody,
+            open: s.familyOpen,
+            remove: s.familyRemove,
+            how: s.familyHow,
+            newCard: s.familyNew,
+          }}
+        />
+
         <AddToHome
           cardPath={cardPath(customer.card_token)}
           strings={{
@@ -401,6 +493,40 @@ export default async function CardPage({ params }: Params) {
         </footer>
       </div>
     </main>
+  );
+}
+
+const SHOP_ACTION =
+  'flex min-h-[4.25rem] flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-white px-2 py-2.5 text-center text-[0.875rem] font-medium leading-tight text-ink active:bg-sand';
+
+/** "Next medicine day · 8 January · 6 days left", under the month's status. */
+function MedicineDayLine({ day, s, locale }: { day: MedicineDay; s: CardStrings; locale: 'en' | 'te' }) {
+  const date = new Intl.DateTimeFormat(locale === 'te' ? 'te-IN' : 'en-IN', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${day.date}T00:00:00Z`));
+
+  return (
+    <div className="mt-4 flex items-start gap-3 rounded-xl bg-teal-tint px-4 py-3">
+      <CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-teal-deep" aria-hidden />
+      {day.daysLeft < 0 ? (
+        <p className="text-[0.9375rem] leading-relaxed text-ink">{fill(s.medDayPassed, { date })}</p>
+      ) : day.daysLeft === 0 ? (
+        <p className="text-[0.9375rem] font-medium text-ink">{s.medDayToday}</p>
+      ) : (
+        <div>
+          <p className="text-[0.8125rem] text-ink-muted">{s.medDayLabel}</p>
+          <p className="font-medium text-ink">
+            {date}
+            <span className="font-normal text-ink-muted">
+              {' · '}
+              {day.daysLeft === 1 ? s.medDayTomorrow : fill(s.medDayDaysLeft, { n: day.daysLeft })}
+            </span>
+          </p>
+        </div>
+      )}
+    </div>
   );
 }
 

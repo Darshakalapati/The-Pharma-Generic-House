@@ -33,8 +33,17 @@ self.addEventListener('notificationclick', (event) => {
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-      for (const client of windowClients) {
-        if (client.url.includes('/card/') && 'focus' in client) return client.focus();
+      // The card this reminder is for may not be the one that is open (a
+      // phone can hold several family cards): show the right one.
+      const cards = windowClients.filter((client) => client.url.includes('/card/'));
+      const exact = cards.find((client) => new URL(client.url).pathname === target);
+      if (exact && 'focus' in exact) return exact.focus();
+      const other = cards[0];
+      if (other && 'navigate' in other) {
+        return other
+          .navigate(target)
+          .then((client) => (client && 'focus' in client ? client.focus() : undefined))
+          .catch(() => (clients.openWindow ? clients.openWindow(target) : undefined));
       }
       if (clients.openWindow) return clients.openWindow(target);
       return undefined;

@@ -17,11 +17,33 @@ async function customerId(token: string): Promise<string | null> {
 }
 
 /**
+ * Does this card have reminders on for this phone?
+ *
+ * A phone can hold several family cards, each with its own reminders, so the
+ * browser having a push subscription is not enough to say this card is on.
+ */
+export async function cardReminderStatus(input: { token: string; endpoint: string }): Promise<{ on: boolean }> {
+  const id = await customerId(input.token);
+  const endpoint = String(input.endpoint ?? '');
+  if (!id || !endpoint) return { on: false };
+  const { data } = await createAdminClient()
+    .from('loyalty_push_subscriptions')
+    .select('id')
+    .eq('customer_id', id)
+    .eq('endpoint', endpoint)
+    .limit(1);
+  return { on: ((data as { id: string }[] | null) ?? []).length > 0 };
+}
+
+/**
  * Turn on monthly reminders for this card on this phone.
  *
  * The card token in the link is what proves whose card it is — the same
  * secret that opens the card page. Written with the service-role client: the
  * loyalty tables have no public policy.
+ *
+ * One row per card per phone (migration 0023): turning reminders on for a
+ * second card on the same phone leaves the first card's reminders alone.
  */
 export async function saveCardReminder(input: {
   token: string;
@@ -58,20 +80,37 @@ export async function saveCardReminder(input: {
       keys: { p256dh, auth },
       locale: input.locale === 'te' ? 'te' : 'en',
     },
-    { onConflict: 'endpoint' }
+    { onConflict: 'customer_id,endpoint' }
   );
   if (error) console.error('[card] could not save reminder subscription:', error.message);
   return { ok: !error };
 }
 
-/** Turn reminders off for this card on this phone. */
-export async function removeCardReminder(input: { token: string; endpoint: string }): Promise<{ ok: boolean }> {
+/**
+ * Turn reminders off for this card on this phone.
+ *
+ * `others` is how many other cards still have reminders on for the same
+ * phone; the phone's own subscription must be kept while that is above 0.
+ */
+export async function removeCardReminder(input: {
+  token: string;
+  endpoint: string;
+}): Promise<{ ok: boolean; others: number }> {
   const id = await customerId(input.token);
-  if (!id) return { ok: false };
-  const { error } = await createAdminClient()
+  const endpoint = String(input.endpoint ?? '');
+  // When in doubt, report 1 so the caller never drops a phone's subscription
+  // that another card may still be using.
+  if (!id || !endpoint) return { ok: false, others: 1 };
+  const db = createAdminClient();
+  const { error } = await db
     .from('loyalty_push_subscriptions')
     .delete()
     .eq('customer_id', id)
-    .eq('endpoint', String(input.endpoint ?? ''));
-  return { ok: !error };
+    .eq('endpoint', endpoint);
+  if (error) return { ok: false, others: 1 };
+  const { count, error: countError } = await db
+    .from('loyalty_push_subscriptions')
+    .select('id', { count: 'exact', head: true })
+    .eq('endpoint', endpoint);
+  return { ok: true, others: countError ? 1 : (count ?? 0) };
 }
