@@ -44,7 +44,8 @@ function wordWidth(word: string): number {
  *
  * 11rem is everything else on that row (the page's and the passbook's side
  * padding, the ring, and the gap to it), so the rule also holds on a narrow
- * phone. Below 1rem the type stops shrinking and a word may break.
+ * phone. Below 0.8125rem the type stops shrinking and a word may break; that
+ * takes a fifteen-letter word in capitals on the narrowest phones.
  */
 export function nameSize(name: string): { fontSize: string } {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -52,5 +53,5 @@ export function nameSize(name: string): { fontSize: string } {
   const largest = letters <= 16 ? 1.875 : letters <= 26 ? 1.625 : 1.4375;
   // 7% spare, for letters that sit a little wider than measured.
   const widest = Math.max(1, ...words.map(wordWidth)) * 1.07;
-  return { fontSize: `clamp(1rem, calc((min(100vw, 28rem) - 11rem) / ${widest.toFixed(2)}), ${largest}rem)` };
+  return { fontSize: `clamp(0.8125rem, calc((min(100vw, 28rem) - 11rem) / ${widest.toFixed(2)}), ${largest}rem)` };
 }
