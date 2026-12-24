@@ -649,3 +649,14 @@
   min-height: 2.75rem;
   padding-block: 0.5rem;
 }
+
+/* ── Loyalty card pages in Telugu ──────────────────────────────────────────
+   The small uppercase section labels are set in Inter, which has no Telugu
+   glyphs, so on the card they take the Telugu face explicitly instead of
+   whatever the phone falls back to. Scoped to the card and join pages. */
+.loyalty-page.lang-te .eyebrow {
+  font-family: var(--font-noto-sans-telugu), var(--font-inter), sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+

@@ -36,12 +36,16 @@ export default async function JoinPage({
   const numbers = { pct: LOYALTY_DISCOUNT_PERCENT, total: STREAK_MONTHS };
 
   return (
-    <main className={`min-h-[100dvh] bg-bg pb-10${locale === 'te' ? ' lang-te' : ''}`}>
+    <main className={`loyalty-page min-h-[100dvh] bg-bg pb-10${locale === 'te' ? ' lang-te' : ''}`}>
       <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-5 pt-[max(1.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Image src="/logo.png" alt="" width={491} height={498} className="h-10 w-auto" priority />
-            <p className="font-serif text-[1.0625rem] font-medium leading-tight tracking-[-0.01em] text-ink" lang="en">
+            <p
+              className="font-serif text-[1.0625rem] font-medium leading-tight tracking-[-0.01em] text-ink"
+              lang="en"
+              style={{ fontFamily: 'var(--font-fraunces), var(--font-noto-serif-telugu), serif' }}
+            >
               The Pharma Generic House
             </p>
           </div>

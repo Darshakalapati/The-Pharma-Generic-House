@@ -29,7 +29,7 @@ export function CardFinder({
   if (!missing) return <main className="min-h-[100dvh] bg-bg" />;
 
   return (
-    <main className={`grid min-h-[100dvh] place-items-center bg-bg px-6 text-center${telugu ? ' lang-te' : ''}`}>
+    <main className={`loyalty-page grid min-h-[100dvh] place-items-center bg-bg px-6 text-center${telugu ? ' lang-te' : ''}`}>
       <div className="max-w-sm">
         <h1 className="font-serif text-[1.75rem] font-medium tracking-[-0.02em] text-ink">
           {strings.title}

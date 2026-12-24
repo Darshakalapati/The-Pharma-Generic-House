@@ -149,7 +149,7 @@ export default async function CardPage({ params }: Params) {
 
   return (
     <main
-      className={`min-h-[100dvh] bg-bg pb-[max(2rem,env(safe-area-inset-bottom))]${
+      className={`loyalty-page min-h-[100dvh] bg-bg pb-[max(2rem,env(safe-area-inset-bottom))]${
         locale === 'te' ? ' lang-te' : ''
       }`}
     >
@@ -186,7 +186,7 @@ export default async function CardPage({ params }: Params) {
               <Image src="/logo.png" alt="" width={491} height={498} className="h-8 w-auto" priority />
             </span>
             <div className="leading-tight">
-              <p className="font-serif text-[1rem] font-medium tracking-[-0.01em]" lang="en">
+              <p className="font-serif text-[1rem] font-medium tracking-[-0.01em]" lang="en" style={{ fontFamily: 'var(--font-fraunces), var(--font-noto-serif-telugu), serif' }}>
                 The Pharma Generic House
               </p>
               <p className={`mt-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em] ${look.muted}`}>
@@ -195,7 +195,11 @@ export default async function CardPage({ params }: Params) {
             </div>
           </div>
 
-          <p className="mt-8 font-serif text-[1.875rem] font-medium leading-[1.1] tracking-[-0.02em]">
+          {/* Latin names stay in the brand serif; a name typed in Telugu falls through to the Telugu serif. */}
+          <p
+            className="mt-8 font-serif text-[1.875rem] font-medium leading-[1.1] tracking-[-0.02em]"
+            style={{ fontFamily: 'var(--font-fraunces), var(--font-noto-serif-telugu), serif' }}
+          >
             {customer.name}
           </p>
           <p
