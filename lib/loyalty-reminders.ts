@@ -16,9 +16,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   LOYALTY_DISCOUNT_PERCENT,
   cardPath,
+  firstName,
   lastDayOfMonth,
   monthName,
   reminderFor,
+  reminderWhatsAppText,
   shopMonth,
   type ReminderInput,
   type ReminderKind,
@@ -59,6 +61,92 @@ export function reminderBody(plan: ReminderPlan, month: string, locale: CardLoca
   if (plan.kind === 'streak') return fill(plan.discount > 0 ? s.pushDiscount : s.pushDue, params);
   if (plan.kind === 'own_day') return fill(plan.discount > 0 ? s.pushOwnDayDiscount : s.pushOwnDay, params);
   return s.pushDay11;
+}
+
+/**
+ * The same reminder as a WhatsApp message for staff to send from the shop
+ * phone: English first, then Telugu, the wording the phone notification uses.
+ */
+export function staffReminderText(plan: ReminderPlan, name: string, month: string, cardUrl: string): string {
+  if (plan.kind === 'streak') return reminderWhatsAppText(name, plan.position, month, cardUrl);
+  const who = firstName(name);
+  return (
+    `Hello${who ? ` ${who}` : ''},\n\n` +
+    `${reminderBody(plan, month, 'en')}\n\n${reminderBody(plan, month, 'te')}\n\n` +
+    `The Pharma Generic House\n${cardUrl}`
+  );
+}
+
+export interface TestRun {
+  /** Phones with reminders on for this card. */
+  phones: number;
+  sent: number;
+  failed: number;
+  /** Phones that had switched reminders off; their saved entry is removed. */
+  removed: number;
+  /** True when the site has no notification keys, so nothing can be sent. */
+  notSetUp?: boolean;
+}
+
+/**
+ * Send one test notification to every phone that has reminders on for a
+ * card. Staff use it at the counter to check a customer's phone; it changes
+ * nothing on the card and does not count as that day's reminder.
+ */
+export async function sendTestReminder(db: SupabaseClient, customerId: string): Promise<TestRun> {
+  const run: TestRun = { phones: 0, sent: 0, failed: 0, removed: 0 };
+
+  const [{ data: customer, error: cErr }, { data: subs, error: sErr }] = await Promise.all([
+    db.from('loyalty_customers').select('card_token').eq('id', customerId).maybeSingle(),
+    db.from('loyalty_push_subscriptions').select('id, customer_id, endpoint, keys, locale').eq('customer_id', customerId),
+  ]);
+  if (cErr) throw new Error(cErr.message);
+  if (sErr) throw new Error(sErr.message);
+  const token = (customer as { card_token: string } | null)?.card_token;
+  const phones = (subs as StoredSub[] | null) ?? [];
+  if (!token) throw new Error('Card not found');
+  run.phones = phones.length;
+  if (phones.length === 0) return run;
+
+  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
+    run.notSetUp = true;
+    return run;
+  }
+  setVapidDetails(
+    process.env.VAPID_SUBJECT || 'mailto:usalapati@yahoo.com',
+    process.env.VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+  );
+
+  const dead: string[] = [];
+  await Promise.all(
+    phones.map(async (sub) => {
+      const payload = JSON.stringify({
+        title: SHOP_NAME,
+        body: cardStrings(sub.locale === 'te' ? 'te' : 'en').pushTest,
+        url: cardPath(token),
+        // Its own tag, so a test never replaces a real reminder on the phone.
+        tag: 'pgh-card-test',
+      });
+      try {
+        await sendPush({ endpoint: sub.endpoint, keys: sub.keys }, payload, { TTL: 60 * 10 });
+        run.sent++;
+      } catch (err) {
+        const status = (err as { statusCode?: number }).statusCode;
+        if (status === 404 || status === 410) dead.push(sub.id);
+        else {
+          run.failed++;
+          console.error('[loyalty-reminders] test push failed:', status ?? err);
+        }
+      }
+    })
+  );
+
+  if (dead.length > 0) {
+    await db.from('loyalty_push_subscriptions').delete().in('id', dead);
+    run.removed = dead.length;
+  }
+  return run;
 }
 
 /** Read every row of a filtered query, past PostgREST's 1,000-row page. */

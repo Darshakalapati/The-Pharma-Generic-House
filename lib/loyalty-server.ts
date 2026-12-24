@@ -9,20 +9,26 @@
 import { randomBytes, randomInt } from 'crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
+  FOLLOW_UP_DAY,
   FRIEND_PERCENT,
+  LAPSED_AFTER_MONTHS,
   REFERRER_PERCENT,
   REWARD_ITEM,
   codeStem,
   discountForPosition,
   firstName,
+  monthsBefore,
   nextPosition,
   normaliseCode,
   previousMonth,
+  reminderFor,
+  shopDay,
   shopMonth,
   shopToday,
   toTenDigits,
   type CustomerSource,
   type DueMember,
+  type TodayMember,
   type LoyaltyOffer,
   type LoyaltyCustomer,
   type LoyaltyReward,
@@ -488,4 +494,83 @@ export async function membersDue(db: Db, now: Date = new Date()): Promise<DueMem
       const rank = (m: DueMember) => (m.position === 1 ? 15 : m.position);
       return rank(b) - rank(a) || a.name.localeCompare(b.name);
     });
+}
+
+/**
+ * Everyone who is due a reminder today — the same people, by the same rule
+ * (`reminderFor`), as the 10 AM phone notifications, but including members
+ * who never turned notifications on. Staff use it to send the reminder on
+ * WhatsApp instead.
+ *
+ * Only the last few months of visits are read: a member whose last purchase
+ * is older than that is lapsed and gets nothing anyway.
+ */
+export async function membersToRemindToday(db: Db, now: Date = new Date()): Promise<TodayMember[]> {
+  const month = shopMonth(now);
+  const cutoff = monthsBefore(month, LAPSED_AFTER_MONTHS);
+  type Visit = { customer_id: string; visit_month: string; cycle_position: number; recorded_at: string };
+
+  const [customers, recent, subs] = await Promise.all([
+    allRows<Pick<LoyaltyCustomer, 'id' | 'name' | 'phone' | 'card_token' | 'created_at'>>((from, to) =>
+      db.from('loyalty_customers').select('id, name, phone, card_token, created_at').order('id').range(from, to)
+    ),
+    allRows<Visit>((from, to) =>
+      db
+        .from('loyalty_visits')
+        .select('customer_id, visit_month, cycle_position, recorded_at')
+        .gte('visit_month', cutoff)
+        .order('visit_month')
+        .order('customer_id')
+        .range(from, to)
+    ),
+    allRows<{ customer_id: string }>((from, to) =>
+      db.from('loyalty_push_subscriptions').select('customer_id').order('id').range(from, to)
+    ),
+  ]);
+
+  const latest = new Map<string, Visit>();
+  for (const v of recent) {
+    const have = latest.get(v.customer_id);
+    if (!have || v.visit_month > have.visit_month) latest.set(v.customer_id, v);
+  }
+
+  // The 11th also reminds members who have never bought. A member with only
+  // older visits is lapsed, not new, so those have to be told apart.
+  const older = new Set<string>();
+  if (shopDay(now) === FOLLOW_UP_DAY && customers.some((c) => !latest.has(c.id))) {
+    const rows = await allRows<{ customer_id: string }>((from, to) =>
+      db
+        .from('loyalty_visits')
+        .select('customer_id')
+        .lt('visit_month', cutoff)
+        .order('customer_id')
+        .range(from, to)
+    );
+    for (const r of rows) older.add(r.customer_id);
+  }
+
+  const onPhone = new Set(subs.map((r) => r.customer_id));
+  const out: TodayMember[] = [];
+  for (const c of customers) {
+    const last = latest.get(c.id) ?? null;
+    if (!last && older.has(c.id)) continue;
+    const plan = reminderFor({ latest: last, joined_at: c.created_at }, now);
+    if (!plan) continue;
+    out.push({
+      id: c.id,
+      name: c.name,
+      phone: c.phone,
+      card_token: c.card_token,
+      position: plan.position,
+      discount: plan.discount,
+      kind: plan.kind,
+      onPhone: onPhone.has(c.id),
+    });
+  }
+
+  // Not yet reminded on their phone first, then the longest streaks.
+  const rank = (m: TodayMember) => (m.position === 1 ? 0 : m.position);
+  return out.sort(
+    (a, b) => Number(a.onPhone) - Number(b.onPhone) || rank(b) - rank(a) || a.name.localeCompare(b.name)
+  );
 }

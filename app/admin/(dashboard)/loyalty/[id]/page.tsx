@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { PageHeader } from '@/components/admin/page-header';
 import { LoyaltyCustomerPanel } from '@/components/admin/loyalty-customer-panel';
+import { LoyaltyTestReminder } from '@/components/admin/loyalty-test-reminder';
 import { StreakMeter } from '@/components/loyalty/streak-meter';
 import { createClient } from '@/lib/supabase/server';
 import { loadCard } from '@/lib/loyalty-server';
@@ -29,8 +30,16 @@ export default async function AdminLoyaltyCustomerPage({
   searchParams: { new?: string };
 }) {
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
-  const card = await loadCard(createClient(), { id: params.id });
+  const db = createClient();
+  const card = await loadCard(db, { id: params.id });
   if (!card) notFound();
+
+  // Phones with reminders on for this card. If the table is not there yet
+  // (migration 0022), this is simply 0.
+  const { count: reminderPhones } = await db
+    .from('loyalty_push_subscriptions')
+    .select('id', { count: 'exact', head: true })
+    .eq('customer_id', params.id);
 
   const { customer, visits, rewards, friends, referrerName } = card;
   const status = cardStatus(visits);
@@ -63,6 +72,8 @@ export default async function AdminLoyaltyCustomerPage({
         cardUrl={cardUrl}
         justCreated={searchParams.new === '1'}
       />
+
+      <LoyaltyTestReminder customerId={customer.id} phones={reminderPhones ?? 0} />
 
       <section className="mt-6 rounded-2xl border border-brand-line bg-white p-5 shadow-soft">
         <h2 className="font-serif text-lg font-semibold text-brand-ink">Months</h2>

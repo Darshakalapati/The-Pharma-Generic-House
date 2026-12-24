@@ -93,6 +93,13 @@ export interface DueMember {
   discount: number;
 }
 
+/** A member who is due a reminder today — see `reminderFor`. */
+export interface TodayMember extends DueMember {
+  kind: 'own_day' | 'day11' | 'streak';
+  /** True when a phone has reminders on, so the 10 AM notification already went. */
+  onPhone: boolean;
+}
+
 /* ------------------------------------------------------------------ */
 /* Months in shop time                                                 */
 /* ------------------------------------------------------------------ */
@@ -408,6 +415,13 @@ export function reminderFor(member: ReminderInput, now: Date = new Date()): Remi
   if (day === usualDay(latest.recorded_at, month)) return plan('own_day');
   if (day === FOLLOW_UP_DAY) return plan('day11');
   return null;
+}
+
+/** The month `n` months before `month` ('YYYY-MM-01'). */
+export function monthsBefore(month: string, n: number): string {
+  let m = month;
+  for (let i = 0; i < n; i++) m = previousMonth(m);
+  return m;
 }
 
 /**

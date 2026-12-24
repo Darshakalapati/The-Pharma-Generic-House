@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MessageCircle, Printer, Tag } from 'lucide-react';
+import { BellRing, MessageCircle, Printer, Tag } from 'lucide-react';
 import { PageHeader } from '@/components/admin/page-header';
 import { LoyaltyConsole } from '@/components/admin/loyalty-console';
 import { createClient } from '@/lib/supabase/server';
@@ -15,8 +15,10 @@ import {
   shopMonth,
   type DueMember,
   type LoyaltyCustomer,
+  type TodayMember,
 } from '@/lib/loyalty';
-import { membersDue } from '@/lib/loyalty-server';
+import { membersDue, membersToRemindToday } from '@/lib/loyalty-server';
+import { staffReminderText } from '@/lib/loyalty-reminders';
 import { requestOrigin } from '@/lib/request-origin';
 import { formatDate, whatsappLink } from '@/lib/utils';
 
@@ -47,8 +49,15 @@ export default async function AdminLoyaltyPage() {
 
   // Members with a streak at stake: came in last month, not yet this month.
   let due: DueMember[] = [];
+  // Everyone due a reminder today (their medicine day, the 11th, the 27th).
+  let today: TodayMember[] = [];
   let remindersOn = 0;
   if (!tableMissing) {
+    try {
+      today = await membersToRemindToday(supabase);
+    } catch (err) {
+      console.error("[admin/loyalty] could not load today's reminders:", err);
+    }
     try {
       due = await membersDue(supabase);
       const { data: subs } = await supabase.from('loyalty_push_subscriptions').select('customer_id');
@@ -59,6 +68,12 @@ export default async function AdminLoyaltyPage() {
   }
   const origin = requestOrigin();
   const DUE_SHOWN = 60;
+  const todayToSend = today.filter((m) => !m.onPhone).length;
+  const todayWhy: Record<TodayMember['kind'], string> = {
+    own_day: 'Medicine day today',
+    day11: 'Not come in yet this month',
+    streak: 'Streak ends this month',
+  };
 
   const stats = [
     { label: 'Cards', value: cards.count ?? 0 },
@@ -115,6 +130,57 @@ export default async function AdminLoyaltyPage() {
           </div>
 
           <LoyaltyConsole />
+
+          {today.length > 0 && (
+            <section className="mt-8">
+              <h2 className="mb-1 font-serif text-lg font-semibold text-brand-ink">
+                To remind today<span className="ml-2 text-brand-muted">({today.length})</span>
+              </h2>
+              <p className="mb-3 text-sm text-brand-muted">
+                {todayToSend === 0
+                  ? 'All of these members have reminders on, so their phones were notified at 10 AM.'
+                  : 'Tap WhatsApp to send today’s reminder from the shop phone. Members marked “Notified on phone” already got it at 10 AM.'}
+              </p>
+              <ul className="divide-y divide-brand-line overflow-hidden rounded-2xl border border-brand-line bg-white">
+                {today.slice(0, DUE_SHOWN).map((m) => (
+                  <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+                    <Link href={`/admin/loyalty/${m.id}`} className="min-w-0 flex-1 hover:underline">
+                      <span className="block truncate text-sm font-medium text-brand-ink">{m.name}</span>
+                      <span className="block text-xs text-brand-muted">
+                        {formatPhone(m.phone)} · {todayWhy[m.kind]}
+                        {m.discount > 0 ? ` · ${LOYALTY_DISCOUNT_PERCENT}% month` : ''}
+                      </span>
+                    </Link>
+                    {m.onPhone && (
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs text-brand-muted">
+                        <BellRing className="h-3.5 w-3.5" /> Notified on phone
+                      </span>
+                    )}
+                    <a
+                      href={whatsappLink(
+                        `91${m.phone}`,
+                        staffReminderText(m, m.name, month, `${origin}${cardPath(m.card_token)}`)
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={
+                        m.onPhone
+                          ? 'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-brand-line bg-white px-3 text-xs font-medium text-brand-ink hover:bg-brand-cream-warm'
+                          : 'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#25D366] px-3 text-xs font-medium text-white hover:bg-[#1ebe5b]'
+                      }
+                    >
+                      <MessageCircle className="h-4 w-4" /> Remind
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {today.length > DUE_SHOWN && (
+                <p className="mt-2 text-xs text-brand-muted">
+                  Showing {DUE_SHOWN} of {today.length}.
+                </p>
+              )}
+            </section>
+          )}
 
           <section className="mt-8">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

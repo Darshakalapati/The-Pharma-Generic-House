@@ -10,6 +10,7 @@ import {
   unredeemReward,
 } from '@/lib/loyalty-server';
 import { normaliseCode, toTenDigits, tokenFromScan } from '@/lib/loyalty';
+import { sendTestReminder, type TestRun } from '@/lib/loyalty-reminders';
 
 /**
  * Staff-side loyalty actions. Each one checks for a signed-in user and then
@@ -195,4 +196,23 @@ export async function deleteOffer(id: string): Promise<OfferResult> {
   if (error) return { ok: false, error: error.message };
   revalidatePath('/admin/loyalty/offers');
   return { ok: true };
+}
+
+/**
+ * Send a test notification to the phones that have reminders on for this
+ * card, so staff can check a customer's phone while they are at the counter.
+ */
+export async function sendTestReminderAction(
+  customerId: string
+): Promise<({ ok: true } & TestRun) | { ok: false; error: string }> {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(customerId)) return { ok: false, error: 'notFound' };
+    const db = await staffDb();
+    const run = await sendTestReminder(db, customerId);
+    if (run.removed > 0) refresh(customerId);
+    return { ok: true, ...run };
+  } catch (err) {
+    console.error('[loyalty] test reminder failed:', err);
+    return { ok: false, error: 'failed' };
+  }
 }

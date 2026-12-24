@@ -131,6 +131,7 @@ const en = {
   pushOwnDay: 'Today is your day to buy your monthly medicines.',
   pushOwnDayDiscount: 'Today is your day to buy your monthly medicines — and this month your whole bill is {pct}% off.',
   pushDay11: 'You have not picked up your medicines this month yet. Visit the shop when you can.',
+  pushTest: 'Test message: reminders are working on this phone.',
 };
 
 export type CardStrings = typeof en;
@@ -243,6 +244,7 @@ const te: CardStrings = {
   pushOwnDay: 'ఈ రోజు మీ నెలవారీ మందులు కొనే రోజు.',
   pushOwnDayDiscount: 'ఈ రోజు మీ నెలవారీ మందులు కొనే రోజు — ఈ నెల మీ మొత్తం బిల్లుపై {pct}% తగ్గింపు.',
   pushDay11: 'ఈ నెల మీ మందులు ఇంకా తీసుకోలేదు. వీలైనప్పుడు షాప్‌కి రండి.',
+  pushTest: 'పరీక్ష సందేశం: ఈ ఫోన్‌లో రిమైండర్లు పని చేస్తున్నాయి.',
 };
 
 const STRINGS: Record<CardLocale, CardStrings> = { en, te };
