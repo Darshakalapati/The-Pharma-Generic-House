@@ -94,10 +94,11 @@ export const viewport: Viewport = {
 
 /**
  * The shop's name in the header: as large as fits on one line beside the
- * language button on this phone. The name is about 13.3 times its type size
- * wide, and 9rem is the page padding, the button and the gap between them.
+ * language button on this phone. The name is about 13.2 times its type size
+ * wide (13.9 leaves a little spare), and 9rem is the page padding, the button
+ * and the gap between them.
  */
-const BRAND_SIZE = 'clamp(0.875rem, calc((min(100vw, 28rem) - 9rem) / 13.3), 1.1875rem)';
+const BRAND_SIZE = 'clamp(0.875rem, calc((min(100vw, 28rem) - 9rem) / 13.9), 1.1875rem)';
 
 /** Small light text on the plum passbook. */
 const ON_PLUM_QUIET = 'text-[#E3D3DE]';
