@@ -95,8 +95,9 @@ export function CardMedicineSearch({
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
         <input
           id={inputId}
-          type="search"
+          type="text"
           inputMode="search"
+          enterKeyHint="search"
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
@@ -122,22 +123,22 @@ export function CardMedicineSearch({
             <>
               <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
                 {matches.map((m) => (
-                  <li key={m.id} className="flex items-center justify-between gap-3 bg-white px-3.5 py-3">
-                    <div className="min-w-0">
-                      <p className="break-words text-[0.9375rem] font-medium leading-snug text-ink" lang="en">
-                        {m.name}
-                      </p>
-                      <p className="mt-0.5 text-[0.8125rem] text-teal-deep">{strings.onList}</p>
+                  <li key={m.id} className="bg-white px-4 py-3">
+                    <p className="break-words text-[0.9375rem] font-medium leading-snug text-ink" lang="en">
+                      {m.name}
+                    </p>
+                    <div className="mt-1 flex items-center justify-between gap-3">
+                      <span className="text-[0.8125rem] text-teal-deep">{strings.onList}</span>
+                      <a
+                        href={askLink(m.name)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${strings.ask}: ${m.name}`}
+                        className="-my-1.5 inline-flex min-h-11 shrink-0 items-center gap-1.5 text-[0.875rem] font-medium text-plum active:opacity-70"
+                      >
+                        <MessageCircle className="h-4 w-4" aria-hidden /> {strings.ask}
+                      </a>
                     </div>
-                    <a
-                      href={askLink(m.name)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${strings.ask}: ${m.name}`}
-                      className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line px-3.5 text-[0.875rem] font-medium text-plum active:bg-sand"
-                    >
-                      <MessageCircle className="h-4 w-4" aria-hidden /> {strings.ask}
-                    </a>
                   </li>
                 ))}
               </ul>
@@ -152,13 +153,13 @@ export function CardMedicineSearch({
 
 function AskRow({ text, href, ask }: { text: string; href: string; ask: string }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sand/60 px-4 py-3">
-      <p className="min-w-0 flex-1 text-[0.9375rem] leading-relaxed text-ink">{text}</p>
+    <div className="rounded-xl bg-sand/60 px-4 py-3">
+      <p className="text-[0.9375rem] leading-relaxed text-ink">{text}</p>
       <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 text-[0.875rem] font-medium text-plum active:bg-sand"
+        className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 text-[0.875rem] font-medium text-plum active:bg-sand"
       >
         <MessageCircle className="h-4 w-4" aria-hidden /> {ask}
       </a>
