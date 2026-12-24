@@ -5,7 +5,8 @@ import { LoyaltyConsole } from '@/components/admin/loyalty-console';
 import { createClient } from '@/lib/supabase/server';
 import {
   LOYALTY_DISCOUNT_PERCENT,
-  REMINDER_DAYS,
+  FOLLOW_UP_DAY,
+  STREAK_DAY,
   cardPath,
   formatMonth,
   formatPhone,
@@ -123,7 +124,7 @@ export default async function AdminLoyaltyPage() {
               </h2>
               <p className="text-xs text-brand-muted">
                 {remindersOn} {remindersOn === 1 ? 'member has' : 'members have'} phone reminders on ·
-                sent on the {REMINDER_DAYS.map((d) => `${d}th`).join(' and ')}
+                sent on their own medicine day, the {FOLLOW_UP_DAY}th and the {STREAK_DAY}th
               </p>
             </div>
             {due.length === 0 ? (

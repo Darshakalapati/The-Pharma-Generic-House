@@ -1,22 +1,23 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { REMINDER_DAYS, shopDay, shopToday } from '@/lib/loyalty';
-import { sendMonthlyReminders } from '@/lib/loyalty-reminders';
+import { shopToday } from '@/lib/loyalty';
+import { sendDailyReminders } from '@/lib/loyalty-reminders';
 
 export const dynamic = 'force-dynamic';
 
 const LAST_KEY = 'loyalty_reminder_last';
 
 /**
- * Loyalty-card reminders. Vercel Cron calls this every morning (10 AM IST);
- * it only sends on the reminder days in lib/loyalty.ts (the 20th and 27th,
- * shop time) and at most once per day.
+ * Loyalty-card reminders. Vercel Cron calls this every morning (10 AM IST).
+ * Each day it sends, to members who turned reminders on and have not come in
+ * this month: "today is your medicine day" on their own date, a follow-up on
+ * the 11th, and a streak warning on the 27th (rules: `reminderFor` in
+ * lib/loyalty.ts). It sends at most once per shop day.
  *
  * Same auth as /api/digest: `Authorization: Bearer <CRON_SECRET>` from Vercel
  * Cron, or `?key=<CRON_SECRET>` to try it by hand. By hand you can add:
- *   &dry=1    count who would be reminded, send nothing
- *   &force=1  send now, whatever the date (still only to members who have
- *             not come in this month)
+ *   &dry=1    count who would be reminded today, send nothing
+ *   &force=1  send today's reminders again even if they already went out
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -38,24 +39,21 @@ export async function GET(request: Request) {
 
   try {
     if (dry) {
-      const run = await sendMonthlyReminders(db, now, { dryRun: true });
+      const run = await sendDailyReminders(db, now, { dryRun: true });
       return NextResponse.json({ ok: true, dry: true, today, ...run });
     }
 
     if (!force) {
-      if (!REMINDER_DAYS.includes(shopDay(now))) {
-        return NextResponse.json({ ok: true, skipped: 'Not a reminder day.', today });
-      }
       const { data } = await db.from('settings').select('value').eq('key', LAST_KEY).maybeSingle();
       if ((data as { value?: unknown } | null)?.value === today) {
         return NextResponse.json({ ok: true, skipped: 'Already sent today.', today });
       }
-    }
-
-    const run = await sendMonthlyReminders(db, now);
-    if (!force) {
+      // Marked before sending: if the job is retried half-way through, a few
+      // members missing one reminder is better than everyone getting two.
       await db.from('settings').upsert({ key: LAST_KEY, value: today }, { onConflict: 'key' });
     }
+
+    const run = await sendDailyReminders(db, now);
     return NextResponse.json({ ok: true, today, ...run });
   } catch (err) {
     console.error('[loyalty-reminders] failed:', err);

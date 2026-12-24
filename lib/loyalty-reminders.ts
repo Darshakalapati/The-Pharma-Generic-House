@@ -1,26 +1,37 @@
 /**
- * Monthly reminder notifications to members' phones.
+ * Reminder notifications to members' phones.
  *
- * SERVER ONLY — reads the VAPID private key. Called by the daily cron route,
- * which decides whether today is a reminder day; this module only does the
- * sending.
+ * SERVER ONLY — reads the VAPID private key. Called once a day by the cron
+ * route. Which reminder a member gets on a given day (their own medicine
+ * day, the 11th, or the 27th) is decided by `reminderFor` in lib/loyalty.ts;
+ * this module gathers the members and does the sending.
  *
- * A reminder goes to members who came in last month and have not come in yet
- * this month, on every phone where they turned reminders on from their card.
+ * Only members who turned reminders on from their card can be reached, so
+ * the work starts from the saved phone subscriptions rather than from every
+ * member.
  */
 
 import { setVapidDetails, sendNotification as sendPush } from 'web-push';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { LOYALTY_DISCOUNT_PERCENT, cardPath, lastDayOfMonth, monthName, shopMonth } from '@/lib/loyalty';
+import {
+  LOYALTY_DISCOUNT_PERCENT,
+  cardPath,
+  lastDayOfMonth,
+  monthName,
+  reminderFor,
+  shopMonth,
+  type ReminderInput,
+  type ReminderKind,
+  type ReminderPlan,
+} from '@/lib/loyalty';
 import { cardStrings, fill, type CardLocale } from '@/lib/loyalty-i18n';
-import { membersDue } from '@/lib/loyalty-server';
 import { SHOP_NAME } from '@/lib/constants';
 
 export interface ReminderRun {
-  /** Members who have not come in yet this month. */
-  due: number;
-  /** Of those, how many have reminders turned on (on at least one phone). */
-  reachable: number;
+  /** Members with reminders turned on (on at least one phone). */
+  members: number;
+  /** Of those, how many are due a reminder today, by kind. */
+  due: Record<ReminderKind, number>;
   sent: number;
   failed: number;
   /** Subscriptions the browser had thrown away, now deleted. */
@@ -37,41 +48,100 @@ interface StoredSub {
   locale: string;
 }
 
-export function reminderBody(position: number, discount: number, month: string, locale: CardLocale): string {
+export function reminderBody(plan: ReminderPlan, month: string, locale: CardLocale): string {
   const s = cardStrings(locale);
   const params = {
-    n: position,
+    n: plan.position,
     pct: LOYALTY_DISCOUNT_PERCENT,
     day: lastDayOfMonth(month),
     month: monthName(month, locale),
   };
-  return fill(discount > 0 ? s.pushDiscount : s.pushDue, params);
+  if (plan.kind === 'streak') return fill(plan.discount > 0 ? s.pushDiscount : s.pushDue, params);
+  if (plan.kind === 'own_day') return fill(plan.discount > 0 ? s.pushOwnDayDiscount : s.pushOwnDay, params);
+  return s.pushDay11;
 }
 
-export async function sendMonthlyReminders(
+/** Read every row of a filtered query, past PostgREST's 1,000-row page. */
+async function allRows<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) throw new Error(String((error as { message?: string }).message ?? error));
+    const rows = (data as T[] | null) ?? [];
+    out.push(...rows);
+    if (rows.length < 1000) return out;
+  }
+}
+
+export async function sendDailyReminders(
   db: SupabaseClient,
   now: Date = new Date(),
   opts: { dryRun?: boolean } = {}
 ): Promise<ReminderRun> {
-  const run: ReminderRun = { due: 0, reachable: 0, sent: 0, failed: 0, removed: 0 };
+  const run: ReminderRun = {
+    members: 0,
+    due: { own_day: 0, day11: 0, streak: 0 },
+    sent: 0,
+    failed: 0,
+    removed: 0,
+  };
   const month = shopMonth(now);
 
-  const due = await membersDue(db, now);
-  run.due = due.length;
-  if (due.length === 0) return run;
-
-  const subs: StoredSub[] = [];
-  const ids = due.map((m) => m.id);
-  for (let i = 0; i < ids.length; i += 200) {
-    const { data, error } = await db
+  const subs = await allRows<StoredSub>((from, to) =>
+    db
       .from('loyalty_push_subscriptions')
       .select('id, customer_id, endpoint, keys, locale')
-      .in('customer_id', ids.slice(i, i + 200));
+      .order('id')
+      .range(from, to)
+  );
+  const ids = [...new Set(subs.map((s) => s.customer_id))];
+  run.members = ids.length;
+  if (ids.length === 0) return run;
+
+  // Each of those members: their card, and their most recent visit.
+  const members = new Map<string, ReminderInput & { card_token: string }>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const chunk = ids.slice(i, i + 200);
+    const { data, error } = await db
+      .from('loyalty_customers')
+      .select('id, card_token, created_at')
+      .in('id', chunk);
     if (error) throw new Error(error.message);
-    subs.push(...((data as StoredSub[] | null) ?? []));
+    for (const c of (data as { id: string; card_token: string; created_at: string }[] | null) ?? []) {
+      members.set(c.id, { card_token: c.card_token, joined_at: c.created_at, latest: null });
+    }
+
+    const visits = await allRows<{
+      customer_id: string;
+      visit_month: string;
+      cycle_position: number;
+      recorded_at: string;
+    }>((from, to) =>
+      db
+        .from('loyalty_visits')
+        .select('customer_id, visit_month, cycle_position, recorded_at')
+        .in('customer_id', chunk)
+        .order('visit_month', { ascending: false })
+        .order('customer_id')
+        .range(from, to)
+    );
+    for (const v of visits) {
+      const m = members.get(v.customer_id);
+      if (m && (!m.latest || v.visit_month > m.latest.visit_month)) m.latest = v;
+    }
   }
-  run.reachable = new Set(subs.map((s) => s.customer_id)).size;
-  if (subs.length === 0 || opts.dryRun) return run;
+
+  const plans = new Map<string, ReminderPlan>();
+  for (const [id, m] of members) {
+    const plan = reminderFor(m, now);
+    if (plan) {
+      plans.set(id, plan);
+      run.due[plan.kind]++;
+    }
+  }
+  if (plans.size === 0 || opts.dryRun) return run;
 
   if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
     run.note = 'VAPID keys are not set, so nothing was sent.';
@@ -83,25 +153,25 @@ export async function sendMonthlyReminders(
     process.env.VAPID_PRIVATE_KEY
   );
 
-  const byId = new Map(due.map((m) => [m.id, m]));
   const dead: string[] = [];
+  const targets = subs.filter((s) => plans.has(s.customer_id));
 
   // Small batches: a few hundred members is the realistic ceiling, and this
   // keeps one slow push service from holding every other send open.
-  for (let i = 0; i < subs.length; i += 25) {
+  for (let i = 0; i < targets.length; i += 25) {
     await Promise.all(
-      subs.slice(i, i + 25).map(async (sub) => {
-        const member = byId.get(sub.customer_id);
-        if (!member) return;
+      targets.slice(i, i + 25).map(async (sub) => {
+        const plan = plans.get(sub.customer_id)!;
+        const member = members.get(sub.customer_id)!;
         const locale: CardLocale = sub.locale === 'te' ? 'te' : 'en';
         const payload = JSON.stringify({
           title: SHOP_NAME,
-          body: reminderBody(member.position, member.discount, month, locale),
+          body: reminderBody(plan, month, locale),
           url: cardPath(member.card_token),
           tag: 'pgh-card-reminder',
         });
         try {
-          await sendPush({ endpoint: sub.endpoint, keys: sub.keys }, payload, { TTL: 60 * 60 * 48 });
+          await sendPush({ endpoint: sub.endpoint, keys: sub.keys }, payload, { TTL: 60 * 60 * 12 });
           run.sent++;
         } catch (err) {
           const status = (err as { statusCode?: number }).statusCode;

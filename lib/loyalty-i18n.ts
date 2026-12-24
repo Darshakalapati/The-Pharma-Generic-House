@@ -79,10 +79,10 @@ const en = {
     'I buy my medicines at The Pharma Generic House, Governerpeta, Vijayawada. Join with my link and get {pct}% off a protein powder:\n\n{url}',
 
   remindTitle: 'Monthly reminder',
-  remindBody: 'We will remind you before the month ends, so you never lose your streak.',
+  remindBody: 'We will remind you on your medicine day and before the month ends, so you never lose your streak.',
   remindOn: 'Turn on reminders',
   remindIsOn: 'Reminders are on',
-  remindIsOnBody: 'We will remind you on this phone if a month is about to be missed.',
+  remindIsOnBody: 'We will remind you on this phone on your medicine day, and if a month is about to be missed.',
   remindOff: 'Turn off',
   remindIosHint:
     'On iPhone, add this card to your home screen first. Then open it from there to turn on reminders.',
@@ -128,6 +128,9 @@ const en = {
 
   pushDue: 'Month {n} is waiting. Visit by {day} {month} to keep your streak.',
   pushDiscount: 'Your {pct}% off month is here. Visit by {day} {month} to use it.',
+  pushOwnDay: 'Today is your day to buy your monthly medicines.',
+  pushOwnDayDiscount: 'Today is your day to buy your monthly medicines — and this month your whole bill is {pct}% off.',
+  pushDay11: 'You have not picked up your medicines this month yet. Visit the shop when you can.',
 };
 
 export type CardStrings = typeof en;
@@ -190,10 +193,10 @@ const te: CardStrings = {
     'నేను నా మందులు ది ఫార్మా జెనెరిక్ హౌస్ (గవర్నర్‌పేట, విజయవాడ) లో తీసుకుంటాను. నా లింక్‌తో చేరి ప్రోటీన్ పౌడర్‌పై {pct}% తగ్గింపు పొందండి:\n\n{url}',
 
   remindTitle: 'నెలవారీ రిమైండర్',
-  remindBody: 'నెల ముగిసే ముందు మేము గుర్తు చేస్తాం — మీ వరుస తప్పిపోదు.',
+  remindBody: 'మీ మందుల రోజున, నెల ముగిసే ముందు మేము గుర్తు చేస్తాం — మీ వరుస తప్పిపోదు.',
   remindOn: 'రిమైండర్లు ఆన్ చేయండి',
   remindIsOn: 'రిమైండర్లు ఆన్‌లో ఉన్నాయి',
-  remindIsOnBody: 'ఏదైనా నెల తప్పిపోయేలా ఉంటే ఈ ఫోన్‌లో గుర్తు చేస్తాం.',
+  remindIsOnBody: 'మీ మందుల రోజున, ఏదైనా నెల తప్పిపోయేలా ఉంటే ఈ ఫోన్‌లో గుర్తు చేస్తాం.',
   remindOff: 'ఆఫ్ చేయండి',
   remindIosHint:
     'iPhone లో ముందుగా ఈ కార్డ్‌ని హోమ్ స్క్రీన్‌కి యాడ్ చేయండి. తర్వాత అక్కడి నుంచి తెరిచి రిమైండర్లు ఆన్ చేయండి.',
@@ -237,6 +240,9 @@ const te: CardStrings = {
 
   pushDue: '{n}వ నెల మిగిలి ఉంది. మీ వరుస కొనసాగాలంటే {month} {day} లోపు రండి.',
   pushDiscount: 'మీ {pct}% తగ్గింపు నెల వచ్చేసింది. {month} {day} లోపు రండి.',
+  pushOwnDay: 'ఈ రోజు మీ నెలవారీ మందులు కొనే రోజు.',
+  pushOwnDayDiscount: 'ఈ రోజు మీ నెలవారీ మందులు కొనే రోజు — ఈ నెల మీ మొత్తం బిల్లుపై {pct}% తగ్గింపు.',
+  pushDay11: 'ఈ నెల మీ మందులు ఇంకా తీసుకోలేదు. వీలైనప్పుడు షాప్‌కి రండి.',
 };
 
 const STRINGS: Record<CardLocale, CardStrings> = { en, te };

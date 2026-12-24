@@ -344,8 +344,71 @@ export function cardLevel(status: Pick<CardStatus, 'state' | 'completed' | 'this
 /* Monthly reminders                                                   */
 /* ------------------------------------------------------------------ */
 
-/** Days of the month (shop time) on which reminder notifications go out. */
-export const REMINDER_DAYS = [20, 27];
+/**
+ * Which reminder, if any, a member's phone gets today. At most one a day.
+ *
+ *   own_day  "Today is your medicine day" — the same day of the month as
+ *            their last purchase (the 31st becomes the last day of a
+ *            shorter month).
+ *   day11    "You haven't picked up your medicines this month yet" — on the
+ *            11th, to everyone who did not come in during the first ten days.
+ *   streak   "Month N is waiting, visit by the 31st" — on the 27th, only to
+ *            members who came in last month, so a streak is at stake.
+ *
+ * Nobody is reminded once they have come in this month. A member who has not
+ * bought anything for more than LAPSED_AFTER_MONTHS months stops getting
+ * reminders, so someone who has moved away is not pinged for ever; a member
+ * who has never bought gets only the 11th reminder, from the month after
+ * they joined.
+ */
+export type ReminderKind = 'own_day' | 'day11' | 'streak';
+export const FOLLOW_UP_DAY = 11;
+export const STREAK_DAY = 27;
+export const LAPSED_AFTER_MONTHS = 3;
+
+export interface ReminderInput {
+  /** Their most recent visit, or null if they have never bought. */
+  latest: { visit_month: string; cycle_position: number; recorded_at: string } | null;
+  /** When the card was made (ISO timestamp). */
+  joined_at: string;
+}
+
+export interface ReminderPlan {
+  kind: ReminderKind;
+  /** Month of the cycle a visit this month would count as. */
+  position: number;
+  /** 50 when that month is a discount month, else 0. */
+  discount: number;
+}
+
+/** The day of the month this member usually buys on, fitted to `month`. */
+export function usualDay(recordedAt: string, month: string): number {
+  return Math.min(shopDay(new Date(recordedAt)), lastDayOfMonth(month));
+}
+
+export function reminderFor(member: ReminderInput, now: Date = new Date()): ReminderPlan | null {
+  const month = shopMonth(now);
+  const day = shopDay(now);
+  const { latest } = member;
+
+  if (!latest) {
+    // Never bought: one nudge on the 11th, but not in the month they joined.
+    if (day !== FOLLOW_UP_DAY || shopMonth(new Date(member.joined_at)) === month) return null;
+    return { kind: 'day11', position: 1, discount: 0 };
+  }
+
+  const since = monthsBetween(latest.visit_month, month);
+  if (since <= 0) return null; // already came in this month
+  if (since > LAPSED_AFTER_MONTHS) return null;
+
+  const position = nextPosition(latest, month);
+  const plan = (kind: ReminderKind): ReminderPlan => ({ kind, position, discount: discountForPosition(position) });
+
+  if (day === STREAK_DAY && since === 1) return plan('streak');
+  if (day === usualDay(latest.recorded_at, month)) return plan('own_day');
+  if (day === FOLLOW_UP_DAY) return plan('day11');
+  return null;
+}
 
 /**
  * What staff send on WhatsApp to a member who has not come in yet this month.
