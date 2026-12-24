@@ -47,7 +47,7 @@ export function CardQr({
       >
         <span
           aria-hidden
-          className="block h-[6.75rem] w-[6.75rem] [&_svg]:h-full [&_svg]:w-full"
+          className="block h-[5.5rem] w-[5.5rem] min-[360px]:h-[6.75rem] min-[360px]:w-[6.75rem] [&_svg]:h-full [&_svg]:w-full"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       </button>
@@ -58,7 +58,7 @@ export function CardQr({
         className="card-qr-dialog m-0 h-[100dvh] max-h-none w-screen max-w-none border-0 bg-white p-0 text-plum-deep backdrop:bg-white"
       >
         <div className="mx-auto flex min-h-full w-full max-w-md flex-col items-center justify-center gap-6 px-6 py-10 text-center">
-          <p className="break-words font-serif text-[1.75rem] font-medium leading-tight tracking-[-0.02em]" style={NAME_FONT}>
+          <p className="break-words text-balance font-serif text-[1.75rem] font-medium leading-tight tracking-[-0.02em]" style={NAME_FONT}>
             {name}
           </p>
           <div

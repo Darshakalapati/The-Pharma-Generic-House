@@ -54,7 +54,7 @@ import { CardMedicines, CardOrderButton } from '@/components/loyalty/card-order'
 import { CardShortcut } from '@/components/loyalty/card-shortcut';
 import { CardTabs } from '@/components/loyalty/card-tabs';
 import { CardQr } from '@/components/loyalty/card-qr';
-import { NAME_FONT, PRIMARY_BUTTON, TILE } from '@/components/loyalty/styles';
+import { NAME_FONT, PRIMARY_BUTTON, TILE, nameSize } from '@/components/loyalty/styles';
 
 export const dynamic = 'force-dynamic';
 
@@ -268,8 +268,8 @@ export default async function CardPage({ params }: Params) {
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <h1
-                className="break-words font-serif text-[1.875rem] font-medium leading-[1.1] tracking-[-0.02em] text-bg"
-                style={NAME_FONT}
+                className="break-words text-balance font-serif font-medium leading-[1.1] tracking-[-0.02em] text-bg"
+                style={{ ...NAME_FONT, ...nameSize(customer.name) }}
               >
                 {customer.name}
               </h1>
