@@ -17,10 +17,13 @@ export function CardLanguageToggle({
   locale,
   label,
   ariaLabel,
+  icon = true,
 }: {
   locale: 'en' | 'te';
   label: string;
   ariaLabel: string;
+  /** The small "languages" mark before the label. The card leaves it out. */
+  icon?: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
@@ -40,7 +43,7 @@ export function CardLanguageToggle({
       lang={locale === 'en' ? 'te' : 'en'}
       className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-plum-deep/30 px-3.5 text-[0.9375rem] font-medium text-plum-deep transition-colors active:bg-plum-deep/10 disabled:opacity-60"
     >
-      <Languages className="h-4 w-4 text-plum" aria-hidden />
+      {icon && <Languages className="h-4 w-4 text-plum" aria-hidden />}
       {label}
     </button>
   );

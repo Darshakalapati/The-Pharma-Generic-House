@@ -35,7 +35,8 @@ import {
   nextMedicineDay,
   shopMonth,
 } from '@/lib/loyalty';
-import { cardStrings, fill, type CardStrings } from '@/lib/loyalty-i18n';
+import { cardStrings, fill } from '@/lib/loyalty-i18n';
+import { statusText } from '@/lib/loyalty-status-text';
 import { getDictionary, getLocale } from '@/lib/i18n';
 import { getSchedule, getShopSettings } from '@/lib/settings';
 import { formatHoursSegments } from '@/lib/hours';
@@ -109,36 +110,6 @@ function Emphasised({ text }: { text: string }) {
       )}
     </>
   );
-}
-
-/** The two lines that say where this month stands. */
-function statusText(status: ReturnType<typeof cardStatus>, s: CardStrings): { title: string; detail: string } {
-  const pct = LOYALTY_DISCOUNT_PERCENT;
-  const n = status.thisMonthPosition;
-
-  if (status.thisMonthDiscount > 0) {
-    return {
-      title: fill(status.state === 'done' ? s.discountDoneTitle : s.discountDueTitle, { pct }),
-      detail: fill(status.state === 'done' ? s.discountDoneDetail : s.discountDueDetail, { pct, n }),
-    };
-  }
-  if (status.state === 'done') {
-    const left = STREAK_MONTHS - n;
-    return {
-      title: fill(s.doneTitle, { n, total: STREAK_MONTHS }),
-      detail:
-        left === 0
-          ? fill(s.doneNextDiscount, { pct })
-          : left === 1
-            ? fill(s.doneMoreOne, { pct })
-            : fill(s.doneMoreMany, { pct, left }),
-    };
-  }
-  if (status.state === 'due') return { title: fill(s.dueTitle, { n }), detail: s.dueDetail };
-  return {
-    title: status.streakBroken ? s.startAgainTitle : fill(s.startTitle, { total: STREAK_MONTHS }),
-    detail: status.streakBroken ? s.brokenDetail : s.startDetail,
-  };
 }
 
 /** Months done out of twelve, as a ring on the passbook. */
@@ -281,8 +252,9 @@ export default async function CardPage({ params }: Params) {
               label={fill(s.ringAria, { n: Math.min(counted, STREAK_MONTHS), total: STREAK_MONTHS })}
             />
           </div>
-          <p className="mt-4 text-[0.9375rem] font-semibold leading-snug">{text.title}</p>
-          <p className={`mt-0.5 text-[0.875rem] leading-[1.45] ${ON_PLUM_QUIET}`}>{text.detail}</p>
+          <p className={`mt-3.5 text-[0.875rem] leading-[1.45] ${ON_PLUM_QUIET}`}>
+            <span className="font-semibold text-bg">{text.lead}</span> {text.rest}
+          </p>
         </div>
 
         {/* Tear line, with a notch cut into each edge of the passbook */}
@@ -298,7 +270,7 @@ export default async function CardPage({ params }: Params) {
             strings={{ enlarge: s.qrEnlarge, showAtCounter: s.showAtCounter, close: s.qrClose }}
           />
           <div className="min-w-0">
-            <p className="text-[1rem] font-semibold leading-[1.3]">{s.showAtCounter}</p>
+            <p className="text-[1rem] font-semibold leading-[1.3]">{s.showAtCounterShort}</p>
             <p className={`mt-1.5 text-[0.8125rem] leading-snug ${ON_PLUM_QUIET}`}>{s.qrEnlarge}</p>
             <p className={`mt-2.5 text-[0.75rem] ${ON_PLUM_QUIET}`}>{s.friendCode}</p>
             <p className="mt-0.5 text-[0.875rem] font-medium tracking-[0.06em]">{customer.referral_code}</p>
@@ -641,12 +613,12 @@ export default async function CardPage({ params }: Params) {
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-5 pb-[calc(6.75rem+env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
         <header className="flex min-h-11 items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-serif text-[0.9375rem] font-medium leading-tight tracking-[-0.01em] min-[380px]:text-[1rem]" lang="en" style={NAME_FONT}>
+            <p className="font-serif text-[0.9375rem] font-medium leading-tight tracking-[-0.01em] min-[360px]:text-[1.0625rem] min-[380px]:text-[1.1875rem]" lang="en" style={NAME_FONT}>
               The Pharma Generic House
             </p>
             <p className="eyebrow mt-1 font-semibold">{s.passbook}</p>
           </div>
-          <CardLanguageToggle locale={locale} label={s.switchTo} ariaLabel={s.switchAria} />
+          <CardLanguageToggle locale={locale} label={s.switchTo} ariaLabel={s.switchAria} icon={false} />
         </header>
 
         <CardTabs
