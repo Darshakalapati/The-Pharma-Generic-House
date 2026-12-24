@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Share, Plus, MoreVertical, X } from 'lucide-react';
+import { PRIMARY_BUTTON, TILE } from './styles';
 
 type Platform = 'ios' | 'android' | 'other';
 
@@ -103,32 +104,32 @@ export function AddToHome({ cardPath, strings }: { cardPath: string; strings: Ad
   };
 
   return (
-    <section className="relative rounded-2xl border border-line bg-white p-5 shadow-soft">
+    <section className={`relative ${TILE} p-5`}>
       <button
         type="button"
         onClick={dismiss}
         aria-label={strings.hide}
-        className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full text-ink-faint hover:bg-sand"
+        className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full text-plum active:bg-plum-deep/10"
       >
         <X className="h-4 w-4" />
       </button>
-      <h2 className="pr-8 font-serif text-[1.125rem] font-medium tracking-[-0.01em] text-ink">
+      <h2 className="pr-10 font-serif text-[1.125rem] font-medium tracking-[-0.01em] text-plum-deep">
         {strings.title}
       </h2>
 
       {promptEvent ? (
         <>
-          <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-muted">{strings.installBody}</p>
+          <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-plum">{strings.installBody}</p>
           <button
             type="button"
             onClick={install}
-            className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-plum px-4 py-2.5 text-[0.9375rem] font-medium text-bg active:bg-plum-deep"
+            className={`mt-4 ${PRIMARY_BUTTON}`}
           >
             <Plus className="h-4 w-4" /> {strings.installButton}
           </button>
         </>
       ) : platform === 'ios' ? (
-        <ol className="mt-3 space-y-2.5 text-[0.9375rem] leading-snug text-ink">
+        <ol className="mt-3 space-y-2.5 text-[0.9375rem] leading-snug text-plum-deep">
           <li className="flex items-center gap-3">
             <Step n={1} />
             <StepText
@@ -142,7 +143,7 @@ export function AddToHome({ cardPath, strings }: { cardPath: string; strings: Ad
           </li>
         </ol>
       ) : (
-        <ol className="mt-3 space-y-2.5 text-[0.9375rem] leading-snug text-ink">
+        <ol className="mt-3 space-y-2.5 text-[0.9375rem] leading-snug text-plum-deep">
           <li className="flex items-center gap-3">
             <Step n={1} />
             <StepText
@@ -162,7 +163,7 @@ export function AddToHome({ cardPath, strings }: { cardPath: string; strings: Ad
 
 function Step({ n }: { n: number }) {
   return (
-    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-plum-tint text-[0.8125rem] font-semibold text-plum">
+    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-plum-deep text-[0.8125rem] font-semibold text-bg">
       {n}
     </span>
   );

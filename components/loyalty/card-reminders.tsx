@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Bell, BellRing, Loader2 } from 'lucide-react';
+import { PRIMARY_BUTTON, TILE } from './styles';
 import { cardReminderStatus, removeCardReminder, saveCardReminder } from '@/app/card/actions';
 
 type State =
@@ -171,10 +172,10 @@ export function CardReminders({
   if (!vapid || state === 'loading' || state === 'unsupported') return null;
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+    <section className={`${TILE} p-5`}>
       <div className="flex items-center gap-2">
         {state === 'on' ? (
-          <BellRing className="h-4 w-4 text-teal-deep" aria-hidden />
+          <BellRing className="h-4 w-4 text-plum" aria-hidden />
         ) : (
           <Bell className="h-4 w-4 text-plum" aria-hidden />
         )}
@@ -184,28 +185,28 @@ export function CardReminders({
       {state === 'on' ? (
         <div className="mt-2 flex items-start justify-between gap-4">
           <div>
-            <p className="font-medium text-ink">{strings.isOn}</p>
-            <p className="mt-0.5 text-[0.875rem] leading-relaxed text-ink-muted">{strings.isOnBody}</p>
+            <p className="font-medium text-plum-deep">{strings.isOn}</p>
+            <p className="mt-0.5 text-[0.875rem] leading-relaxed text-plum">{strings.isOnBody}</p>
           </div>
           <button
             type="button"
             onClick={turnOff}
             disabled={busy}
-            className="shrink-0 rounded-full border border-line px-3.5 py-2 text-[0.8125rem] font-medium text-ink-muted active:bg-sand disabled:opacity-60"
+            className="shrink-0 rounded-full border border-plum-deep/30 px-3.5 py-2 text-[0.8125rem] font-medium text-plum active:bg-plum-deep/10 disabled:opacity-60"
           >
             {strings.turnOff}
           </button>
         </div>
       ) : (
         <>
-          <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink">{strings.body}</p>
+          <p className="mt-2 text-[0.9375rem] leading-relaxed text-plum-deep">{strings.body}</p>
           {state === 'ios-install' && (
-            <p className="mt-3 rounded-xl bg-sand/60 px-4 py-3 text-[0.875rem] leading-relaxed text-ink">
+            <p className="mt-3 rounded-xl bg-bg px-4 py-3 text-[0.875rem] leading-relaxed text-plum-deep">
               {strings.iosHint}
             </p>
           )}
           {state === 'blocked' && (
-            <p className="mt-3 rounded-xl bg-sand/60 px-4 py-3 text-[0.875rem] leading-relaxed text-ink">
+            <p className="mt-3 rounded-xl bg-bg px-4 py-3 text-[0.875rem] leading-relaxed text-plum-deep">
               {strings.blocked}
             </p>
           )}
@@ -214,7 +215,7 @@ export function CardReminders({
               type="button"
               onClick={turnOn}
               disabled={busy}
-              className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-plum px-4 py-2.5 text-[0.9375rem] font-medium text-bg active:bg-plum-deep disabled:opacity-60"
+              className={`mt-4 ${PRIMARY_BUTTON}`}
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
               {strings.turnOn}

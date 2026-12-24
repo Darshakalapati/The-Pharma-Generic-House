@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { ChevronRight, Users, X } from 'lucide-react';
 import { forgetMeds } from './meds-store';
+import { NAME_FONT, TILE } from './styles';
 
 export interface FamilyStrings {
   title: string;
@@ -96,29 +97,26 @@ export function FamilyCards({
   if (others === null) return null;
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+    <section className={`${TILE} p-5`}>
       <div className="flex items-center gap-2">
         <Users className="h-4 w-4 text-plum" aria-hidden />
         <p className="eyebrow">{strings.title}</p>
       </div>
 
       {others.length === 0 ? (
-        <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink">{strings.body}</p>
+        <p className="mt-2 text-[0.9375rem] leading-relaxed text-plum-deep">{strings.body}</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {others.map((c) => (
             <li key={c.path} className="flex items-stretch gap-2">
               <Link
                 href={c.path}
-                className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 rounded-xl bg-plum-tint px-4 py-2.5 active:opacity-90"
+                className="flex min-h-[3.25rem] min-w-0 flex-1 items-center justify-between gap-3 rounded-xl bg-plum-deep px-4 py-2.5 text-bg active:opacity-90"
               >
-                <span
-                  className="min-w-0 truncate font-medium text-ink"
-                  style={{ fontFamily: 'var(--font-fraunces), var(--font-noto-serif-telugu), serif' }}
-                >
+                <span className="min-w-0 truncate text-[1.0625rem] font-medium" style={NAME_FONT}>
                   {c.name}
                 </span>
-                <span className="inline-flex shrink-0 items-center gap-0.5 text-[0.875rem] font-medium text-plum">
+                <span className="inline-flex shrink-0 items-center gap-0.5 text-[0.875rem] font-medium text-[#E3D3DE]">
                   {strings.open} <ChevronRight className="h-4 w-4" aria-hidden />
                 </span>
               </Link>
@@ -127,7 +125,7 @@ export function FamilyCards({
                 onClick={() => remove(c.path)}
                 aria-label={strings.remove.replace('{name}', c.name)}
                 title={strings.remove.replace('{name}', c.name)}
-                className="grid w-11 shrink-0 place-items-center rounded-xl border border-line text-ink-muted active:bg-sand"
+                className="grid w-12 shrink-0 place-items-center rounded-xl border border-plum-deep/25 text-plum active:bg-plum-deep/10"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
@@ -136,8 +134,8 @@ export function FamilyCards({
         </ul>
       )}
 
-      <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink-muted">{strings.how}</p>
-      <Link href="/join" className="mt-1 inline-block text-[0.875rem] font-medium text-plum">
+      <p className="mt-3 text-[0.875rem] leading-relaxed text-plum">{strings.how}</p>
+      <Link href="/join" className="mt-2 inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-plum-deep underline decoration-plum/40 underline-offset-4">
         {strings.newCard}
       </Link>
     </section>
