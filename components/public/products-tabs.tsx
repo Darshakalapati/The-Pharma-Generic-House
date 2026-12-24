@@ -45,6 +45,7 @@ export function ProductsTabs({
   initialTab,
   initialCategory,
   directoryCategory,
+  directoryPage,
   showTabs,
   openItemId,
 }: {
@@ -52,8 +53,9 @@ export function ProductsTabs({
   directory: DirectoryProduct[];
   initialTab: ListingType;
   initialCategory: string;
-  /** Category chip the directory opens on. */
+  /** Category the directory opens in; empty for its category cards. */
   directoryCategory: string;
+  directoryPage: number;
   /** False while the shelf has nothing worth a tab; the directory stands alone. */
   showTabs: boolean;
   openItemId?: string;
@@ -160,6 +162,7 @@ export function ProductsTabs({
           <MedicineDirectory
             items={directory}
             initialCategory={directoryCategory}
+            initialPage={directoryPage}
             onOpenItem={setDirectoryItem}
           />
         ) : (

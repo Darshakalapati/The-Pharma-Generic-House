@@ -35,7 +35,7 @@ const SHELF_TO_DIRECTORY: Record<string, string> = {
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: { cat?: string; item?: string; tab?: string };
+  searchParams: { cat?: string; item?: string; tab?: string; dcat?: string; p?: string };
 }) {
   const locale = getLocale();
   const dict = getDictionary(locale);
@@ -75,10 +75,12 @@ export default async function ProductsPage({
   // A ?cat= link is a shelf link. With a stocked shelf, honour it by opening
   // that tab. Without one, send it to the matching part of the directory
   // instead, so "Ayurvedic" still shows ayurvedic items rather than nothing.
+  // The directory's own ?dcat= wins; with neither, it opens on its category
+  // cards rather than on a list.
   const directoryCategory =
-    !shelfReady && searchParams.cat
-      ? SHELF_TO_DIRECTORY[searchParams.cat] ?? 'all'
-      : 'all';
+    searchParams.dcat ??
+    (!shelfReady && searchParams.cat ? SHELF_TO_DIRECTORY[searchParams.cat] ?? 'all' : '');
+  const directoryPage = Math.max(1, Number(searchParams.p) || 1);
 
   // An explicit ?tab=featured still opens the shelf either way: search
   // results link to shelf items by id and must keep working.
@@ -117,6 +119,7 @@ export default async function ProductsPage({
             initialTab={initialTab}
             initialCategory={initialCategory}
             directoryCategory={directoryCategory}
+            directoryPage={directoryPage}
             showTabs={shelfReady || initialTab === 'featured'}
             openItemId={searchParams?.item}
           />

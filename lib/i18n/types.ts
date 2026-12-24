@@ -280,6 +280,27 @@ export interface Dictionary {
     letterJump: string;
     /** Contains {name}. */
     askAria: string;
+    /** Heading over the category cards. */
+    browseHeading: string;
+    /** The view that holds every item. */
+    allItems: string;
+    /** Returns to the category cards. */
+    back: string;
+    /** Contains {from}, {to} and {total}. */
+    showing: string;
+    prev: string;
+    next: string;
+    /** Contains {page} and {pages}. */
+    pageOf: string;
+    /** One line under each category card. */
+    blurbs: {
+      medicine: string;
+      herbal: string;
+      surgical: string;
+      wellness: string;
+      general: string;
+      all: string;
+    };
   };
 
   about: {
