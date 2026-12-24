@@ -638,7 +638,7 @@ export default async function CardPage({ params }: Params) {
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-5 pb-[calc(6.75rem+env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
         <header className="flex min-h-11 items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-serif text-[1rem] font-medium leading-tight tracking-[-0.01em]" lang="en" style={NAME_FONT}>
+            <p className="font-serif text-[0.9375rem] font-medium leading-tight tracking-[-0.01em] min-[380px]:text-[1rem]" lang="en" style={NAME_FONT}>
               The Pharma Generic House
             </p>
             <p className="eyebrow mt-1 font-semibold">{s.passbook}</p>
