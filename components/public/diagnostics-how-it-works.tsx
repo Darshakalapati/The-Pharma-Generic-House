@@ -4,10 +4,18 @@ import {
 } from '@/components/public/motion/scroll-reveal';
 import { HerbSprigAccent } from '@/components/public/botanical-accents';
 import { cn } from '@/lib/utils';
+import { fillTemplate } from '@/lib/test-day';
 import type { Dictionary } from '@/lib/i18n/types';
 
 
-export function DiagnosticsHowItWorks({ dict }: { dict: Dictionary }) {
+export function DiagnosticsHowItWorks({
+  dict,
+  params,
+}: {
+  dict: Dictionary;
+  /** Values for the {start}, {end} and {minutes} tokens in the step text. */
+  params: Record<string, string | number>;
+}) {
   const STEPS = dict.diagnostics.steps;
   return (
     <ScrollReveal as="section" className="mt-20 sm:mt-24 bg-bg-elevated border-y border-line">
@@ -39,7 +47,7 @@ export function DiagnosticsHowItWorks({ dict }: { dict: Dictionary }) {
                 {step.title}
               </h3>
               <p className="mt-3 text-[0.9375rem] text-ink-muted leading-[1.5] max-w-[30ch]">
-                {step.body}
+                {fillTemplate(step.body, params)}
               </p>
             </ScrollRevealItem>
           ))}

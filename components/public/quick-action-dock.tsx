@@ -4,6 +4,7 @@ import { TodayCard } from './today-card';
 import { AskTile } from './ask-tile';
 import type { Dictionary } from '@/lib/i18n/types';
 import type { Schedule } from '@/lib/hours';
+import type { TestDay } from '@/lib/test-day';
 import type { Doctor } from '@/lib/types';
 
 const TILE_ICONS = [Pill, Stethoscope, FlaskConical, MessageCircle];
@@ -23,10 +24,12 @@ const TILE_CLASS =
 export function QuickActionDock({
   doctors,
   schedule,
+  testDay,
   dict,
 }: {
   doctors: Doctor[];
   schedule: Schedule;
+  testDay: TestDay;
   dict: Dictionary;
 }) {
   const hrefs = ['/products', '/doctors', '/tests'];
@@ -74,7 +77,7 @@ export function QuickActionDock({
 
           {/* Hairline divider on desktop; the card simply stacks on mobile. */}
           <div className="lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
-            <TodayCard doctors={doctors} schedule={schedule} />
+            <TodayCard doctors={doctors} schedule={schedule} testDay={testDay} />
           </div>
         </div>
       </div>

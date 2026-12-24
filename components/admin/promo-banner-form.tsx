@@ -295,7 +295,7 @@ export function PromoBannerForm({
                   id="pb-sub"
                   rows={2}
                   maxLength={SUBHEADING_MAX}
-                  placeholder="e.g. Walk in for ThyroCare lab tests, 9 AM to 1 PM"
+                  placeholder="e.g. Walk in for ThyroCare lab tests, 10 AM to 12 PM"
                   {...register('subheading')}
                   className={cn('mt-1.5', errors.subheading && 'border-destructive')}
                 />

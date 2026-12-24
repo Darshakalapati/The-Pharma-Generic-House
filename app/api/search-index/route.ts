@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { fetchAllRows } from '@/lib/supabase/fetch-all';
 
 /** Re-fetched at most every 5 minutes; the catalogue changes slowly. */
 export const revalidate = 300;
@@ -24,16 +25,22 @@ export async function GET() {
   try {
     const supabase = createClient();
     const [products, tests, doctors] = await Promise.all([
-      supabase
-        .from('products')
-        .select('id, name, category, listing_type')
-        .eq('in_stock', true)
-        .order('name', { ascending: true }),
+      // In pages: one request stops at 1,000 rows, which hid most of the
+      // directory from search.
+      fetchAllRows<SearchIndex['products'][number]>((from, to) =>
+        supabase
+          .from('products')
+          .select('id, name, category, listing_type')
+          .eq('in_stock', true)
+          .order('name', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, to)
+      ),
       supabase.from('tests').select('id, name, description').eq('is_active', true),
       supabase.from('doctors').select('id, name, specialty').eq('is_active', true),
     ]);
     return NextResponse.json({
-      products: products.data ?? [],
+      products,
       tests: tests.data ?? [],
       doctors: doctors.data ?? [],
     } satisfies SearchIndex);

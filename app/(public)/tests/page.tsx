@@ -10,7 +10,9 @@ import {
   ScrollRevealItem,
 } from '@/components/public/motion/scroll-reveal';
 import { IMG } from '@/lib/images';
-import { getDictionary, getLocale } from '@/lib/i18n';
+import { getDictionary, getLocale, t } from '@/lib/i18n';
+import { getShopSettings } from '@/lib/settings';
+import { testDayOf, testDayParams } from '@/lib/test-day';
 import type { MedicalTest } from '@/lib/types';
 import { pageMetadata } from '@/lib/seo';
 
@@ -27,13 +29,20 @@ export default async function TestsPage({
 }: {
   searchParams?: { book?: string };
 }) {
-  const dict = getDictionary(getLocale());
+  const locale = getLocale();
+  const dict = getDictionary(locale);
   const supabase = createClient();
-  const { data } = await supabase
-    .from('tests')
-    .select('*')
-    .eq('is_active', true)
-    .order('created_at', { ascending: true });
+  const [{ data }, settings] = await Promise.all([
+    supabase
+      .from('tests')
+      .select('*')
+      .eq('is_active', true)
+      .order('created_at', { ascending: true }),
+    getShopSettings(),
+  ]);
+  // The walk-in window and technician time come from Settings, so this page
+  // can never disagree with the home page about them.
+  const testDayText = testDayParams(testDayOf(settings), locale);
 
   const tests: MedicalTest[] = data ?? [];
 
@@ -45,7 +54,7 @@ export default async function TestsPage({
       <ScrollReveal as="section" className="container-public pt-12 sm:pt-16 pb-8">
         <ScrollRevealItem as="div" className="max-w-2xl">
           <p className="font-serif italic text-[1.125rem] text-plum">
-            {dict.diagnostics.sceneOpener}
+            {t(dict.diagnostics.sceneOpener, testDayText)}
           </p>
           <span className="eyebrow eyebrow--teal mt-2 block">
             {dict.diagnostics.eyebrow}
@@ -62,10 +71,10 @@ export default async function TestsPage({
           <ScrollRevealItem as="div" className="rounded-2xl bg-sand border border-line p-7 sm:p-8 flex flex-col">
             <span className="eyebrow eyebrow--teal">{dict.diagnostics.sundayEyebrow}</span>
             <h2 className="font-serif font-medium text-[clamp(1.5rem,3vw,2rem)] mt-3 tracking-[-0.015em] leading-tight">
-              {dict.diagnostics.sundayHeading}
+              {t(dict.diagnostics.sundayHeading, testDayText)}
             </h2>
             <p className="mt-4 text-[1rem] text-ink-muted leading-[1.7]">
-              {dict.diagnostics.sundayBody}
+              {t(dict.diagnostics.sundayBody, testDayText)}
             </p>
             <div className="mt-6">
               <Link href="#tests" className="btn-plum">
@@ -88,7 +97,7 @@ export default async function TestsPage({
       </ScrollReveal>
 
       {/* How it works — three steps, between the Sunday callout and the grid */}
-      <DiagnosticsHowItWorks dict={dict} />
+      <DiagnosticsHowItWorks dict={dict} params={testDayText} />
 
       {/* Tests grid */}
       <ScrollReveal as="section" id="tests" className="container-public mt-20 sm:mt-24 scroll-mt-24">

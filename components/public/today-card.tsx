@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { getOpenStatus, type Schedule } from '@/lib/hours';
 import { getDoctorAvailability, cn } from '@/lib/utils';
+import { fillTemplate, testDayParams, type TestDay } from '@/lib/test-day';
 import { useT } from './i18n/language-provider';
 import type { Doctor } from '@/lib/types';
 
@@ -28,10 +29,12 @@ function daysUntilSunday(weekday: string): number {
 export function TodayCard({
   doctors,
   schedule,
+  testDay,
   className,
 }: {
   doctors: Doctor[];
   schedule: Schedule;
+  testDay: TestDay;
   className?: string;
 }) {
   const { dict, locale } = useT();
@@ -71,7 +74,7 @@ export function TodayCard({
   const untilSunday = daysUntilSunday(weekday);
   const testDayLine =
     untilSunday === 0
-      ? dict.today.testDayToday
+      ? fillTemplate(dict.today.testDayToday, testDayParams(testDay, locale))
       : untilSunday === 1
         ? dict.today.testDayTomorrow
         : dict.today.testDayIn.replace('{n}', String(untilSunday));

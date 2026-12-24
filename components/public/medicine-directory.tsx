@@ -41,7 +41,11 @@ const JUMP_TOLERANCE = 24;
 const JUMP_ATTEMPTS = 10;
 /** Height of a group's sticky letter heading, measured. */
 const HEADING_HEIGHT = 39;
-const LETTERS = [OTHER_KEY, ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+/**
+ * `#` sits last, not first: its names are mostly sizes, counts and codes, and
+ * the list should open on medicines.
+ */
+const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), OTHER_KEY];
 
 /** Category chip labels come from the dictionary; values from constants. */
 function categoryLabel(value: string, dict: Dictionary): string {
@@ -115,7 +119,7 @@ export function MedicineDirectory({
       .map(({ p }) => p);
   }, [searchable, query, category]);
 
-  /** Letter groups, in A–Z order with `#` first. */
+  /** Letter groups, in A–Z order with `#` last. */
   const groups = React.useMemo(() => {
     const map = new Map<string, DirectoryProduct[]>();
     for (const p of filtered) {

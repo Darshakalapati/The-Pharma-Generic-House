@@ -6,7 +6,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
 import { SHOP_NAME, SHOP_TAGLINE } from '@/lib/constants';
-import { SITE_URL } from '@/lib/seo';
+import { SHARE_IMAGE, SITE_URL } from '@/lib/seo';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -57,12 +57,14 @@ export const metadata: Metadata = {
     title: `${SHOP_NAME} — Medicines, doctors, tests — under one roof.`,
     description:
       'Trusted pharmacy in Vijayawada. Medicines, ayurvedic remedies, cosmetics, doctor consultations and lab tests — with WhatsApp support.',
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${SHOP_NAME} — Medicines, doctors, tests — under one roof.`,
     description:
       'Trusted pharmacy in Vijayawada. Medicines, ayurvedic remedies, cosmetics, doctor consultations and lab tests — with WhatsApp support.',
+    images: [SHARE_IMAGE.url],
   },
   icons: {
     icon: [

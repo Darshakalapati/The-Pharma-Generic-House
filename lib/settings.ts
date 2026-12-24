@@ -6,6 +6,7 @@ import {
 } from '@/lib/constants';
 import type { ShopSettings } from '@/lib/types';
 import { coerceSchedule, SHOP_HOURS_SCHEDULE, type Schedule } from '@/lib/hours';
+import { TEST_DAY_DEFAULTS, isClockTime } from '@/lib/test-day';
 
 const DEFAULTS: ShopSettings = {
   reservation_pickup_enabled: false,
@@ -21,6 +22,9 @@ const DEFAULTS: ShopSettings = {
   contrast_line2_en: '',
   contrast_line1_te: '',
   contrast_line2_te: '',
+  test_day_start: TEST_DAY_DEFAULTS.start,
+  test_day_end: TEST_DAY_DEFAULTS.end,
+  technician_minutes: TEST_DAY_DEFAULTS.technicianMinutes,
 };
 
 export async function getShopSettings(): Promise<ShopSettings> {
@@ -44,6 +48,10 @@ export async function getShopSettings(): Promise<ShopSettings> {
       contrast_line2_en: extractString(map.get('contrast_line2_en')) ?? '',
       contrast_line1_te: extractString(map.get('contrast_line1_te')) ?? '',
       contrast_line2_te: extractString(map.get('contrast_line2_te')) ?? '',
+      test_day_start: extractClock(map.get('test_day_start')) ?? DEFAULTS.test_day_start,
+      test_day_end: extractClock(map.get('test_day_end')) ?? DEFAULTS.test_day_end,
+      technician_minutes:
+        extractMinutes(map.get('technician_minutes')) ?? DEFAULTS.technician_minutes,
     };
   } catch {
     return DEFAULTS;
@@ -69,6 +77,18 @@ function extractNumber(v: unknown): number | null {
     return Number.isFinite(n) ? n : null;
   }
   return null;
+}
+
+/** A stored "HH:MM"; anything else falls back to the default. */
+function extractClock(v: unknown): string | null {
+  const s = extractString(v);
+  return s !== null && isClockTime(s) ? s : null;
+}
+
+/** A positive whole number of minutes. */
+function extractMinutes(v: unknown): number | null {
+  const n = extractNumber(v);
+  return n !== null && n >= 1 ? Math.round(n) : null;
 }
 
 function extractString(v: unknown): string | null {

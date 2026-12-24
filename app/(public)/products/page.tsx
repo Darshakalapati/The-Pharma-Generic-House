@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { fetchAllRows } from '@/lib/supabase/fetch-all';
 import { getShopSettings, getSchedule } from '@/lib/settings';
 import { getDictionary, getLocale } from '@/lib/i18n';
 import { ProductsTabs } from '@/components/public/products-tabs';
@@ -37,21 +38,25 @@ export default async function ProductsPage({
   // Two queries, two shapes. The shelf needs whole rows for its photo cards;
   // the directory is ~4,000 rows and takes only the four columns it renders,
   // which is the difference between a small payload and a very large one.
-  const [featuredRes, directoryRes] = await Promise.all([
+  // It is also read in pages: one request stops at 1,000 rows.
+  const [featuredRes, directory] = await Promise.all([
     supabase
       .from('products')
       .select('*')
       .eq('listing_type', 'featured')
       .order('created_at', { ascending: false }),
-    supabase
-      .from('products')
-      .select('id, name, category, in_stock')
-      .eq('listing_type', 'directory')
-      .order('name', { ascending: true }),
+    fetchAllRows<DirectoryProduct>((from, to) =>
+      supabase
+        .from('products')
+        .select('id, name, category, in_stock')
+        .eq('listing_type', 'directory')
+        .order('name', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, to)
+    ),
   ]);
 
   const featured: Product[] = featuredRes.data ?? [];
-  const directory: DirectoryProduct[] = directoryRes.data ?? [];
   const initialCategory = searchParams.cat ?? 'all';
 
   // A ?cat= link is a shelf link, so honour it by opening that tab; otherwise

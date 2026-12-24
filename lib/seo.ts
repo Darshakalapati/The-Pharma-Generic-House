@@ -8,14 +8,27 @@ import { SHOP_NAME } from '@/lib/constants';
 export const SITE_URL = 'https://www.pharmagenerichouse.com';
 
 /**
+ * The link-preview card, rendered by app/opengraph-image.tsx. Named here so
+ * every page carries it: without an image a link shared on WhatsApp shows as
+ * bare text.
+ */
+export const SHARE_IMAGE = {
+  url: '/opengraph-image',
+  width: 1200,
+  height: 630,
+  alt: `${SHOP_NAME} — Medicines, doctors, tests — under one roof.`,
+};
+
+/**
  * Build a public page's metadata.
  *
  * Titles are passed whole and set as `absolute`: each one already ends in the
  * shop name, so letting the root layout's `%s · The Pharma Generic House`
  * template run would repeat it.
  *
- * `openGraph` is replaced wholesale by Next when a page declares it — only
- * the file-based OG image is inherited — so the site-wide fields are repeated
+ * `openGraph` is replaced wholesale by Next when a page declares it — and
+ * that includes the image from app/opengraph-image.tsx, which is NOT
+ * inherited — so the site-wide fields and the share image are both repeated
  * here rather than left to the root layout.
  */
 export function pageMetadata({
@@ -39,11 +52,13 @@ export function pageMetadata({
       url: path,
       title,
       description,
+      images: [SHARE_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      images: [SHARE_IMAGE.url],
     },
   };
 }

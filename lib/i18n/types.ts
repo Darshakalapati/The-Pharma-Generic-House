@@ -221,7 +221,6 @@ export interface Dictionary {
     heading: string;
     sub: string;
     visit: string;
-    hoursLine: string;
   };
 
   footer: {

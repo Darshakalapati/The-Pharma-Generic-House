@@ -83,7 +83,7 @@ export const en = {
   today: {
     eyebrow: 'Today at the shop',
     noDoctors: 'No doctor visits today',
-    testDayToday: 'Today is Test Day · 9 AM – 1 PM',
+    testDayToday: 'Today is Test Day · {start} – {end}',
     testDayTomorrow: 'Test Day tomorrow',
     testDayIn: 'Sunday Test Day in {n} days',
     book: 'Book →',
@@ -181,19 +181,19 @@ export const en = {
   },
 
   diagnostics: {
-    sceneOpener: 'Sunday, 9 AM.',
+    sceneOpener: 'Sunday, {start}.',
     eyebrow: 'Diagnostics · Associated with ThyroCare',
     heading: 'Lab tests, every Sunday at our shop.',
     body:
-      'Walk in any Sunday between 9 AM and 1 PM and our certified ThyroCare technician will collect your samples on-site. Need a test on another day? The technician arrives at the shop within 45 minutes — or visits your home anywhere in Vijayawada. Reports are delivered to you on WhatsApp.',
+      'Walk in any Sunday between {start} and {end} and our certified ThyroCare technician will collect your samples on-site. Need a test on another day? The technician arrives at the shop within {minutes} minutes — or visits your home anywhere in Vijayawada. Reports are delivered to you on WhatsApp.',
     bookTest: 'Book a Test',
     showing: 'Showing {shown} of {total} tests.',
     viewAll: 'View all diagnostics →',
     pageHeading: 'Lab tests at the shop or your home.',
     sundayEyebrow: 'Sunday is Test Day',
-    sundayHeading: 'Walk-in collection from 9 AM to 1 PM.',
+    sundayHeading: 'Walk-in collection from {start} to {end}.',
     sundayBody:
-      'Every Sunday, our certified ThyroCare technician collects samples right at the shop. Need a test on another day? The technician arrives within 45 minutes — or visits your home anywhere in Vijayawada. Reports are delivered on WhatsApp within 24–48 hours.',
+      'Every Sunday, our certified ThyroCare technician collects samples right at the shop. Need a test on another day? The technician arrives within {minutes} minutes — or visits your home anywhere in Vijayawada. Reports are delivered on WhatsApp within 24–48 hours.',
     seeAllTests: 'See all tests',
     availableEyebrow: 'Available Tests',
     availableHeading: 'All tests offered.',
@@ -208,7 +208,7 @@ export const en = {
       },
       {
         title: 'Sunday walk-in or home visit',
-        body: 'Every Sunday 9 AM to 1 PM, walk in for on-site sample collection. Any other day, our ThyroCare technician arrives within 45 minutes — or comes to your home.',
+        body: 'Every Sunday {start} to {end}, walk in for on-site sample collection. Any other day, our ThyroCare technician arrives within {minutes} minutes — or comes to your home.',
       },
       {
         title: 'Reports on WhatsApp',
@@ -263,7 +263,6 @@ export const en = {
     heading: "Have a question? We're here to help.",
     sub: 'Call us, message on WhatsApp, or visit the shop. We respond quickly.',
     visit: 'Visit',
-    hoursLine: 'Mon–Sat 9 AM – 10 PM · Sun 9 AM – 2 PM',
   },
 
   footer: {
@@ -316,7 +315,7 @@ export const en = {
     p1: 'The Pharma Generic House began as a small neighbourhood medical store in Vijayawada with one simple goal — to make trusted medicines, honest advice, and quality healthcare accessible to everyone who walks in.',
     p2: "Today, the shop is run by people who know most of their customers by name, remember which children need the cherry-flavoured cough syrup, and won't hesitate to suggest a generic when it works just as well as the brand.",
     p3: 'Our shelves carry general medicines for everyday needs, prescription pharma including cold-chain stored items, classical Ayurvedic preparations, and a curated selection of cosmetic and personal care brands — all chosen with care.',
-    p4: 'Alongside the shelves, we host visiting doctors through the week — a Nadi specialist on Mondays, Wednesdays, and Fridays; a physiotherapist on Tuesdays, Thursdays, and Saturdays; and a homeopath available on request. Sundays are for diagnostics — a certified ThyroCare technician runs our Sunday Test Day from 9 AM to 1 PM, and can visit homes across Vijayawada on other days too.',
+    p4: 'Alongside the shelves, we host visiting doctors through the week, by appointment. Sundays are for diagnostics — a certified ThyroCare technician runs our Sunday Test Day from {start} to {end}, and can visit homes across Vijayawada on other days too.',
     p5: "We're here for the long term — same shop, same people, same shelves you can rely on.",
     valuesEyebrow: 'What we stand for',
     valuesHeading: "Three things we don't compromise on.",
@@ -336,7 +335,7 @@ export const en = {
     ],
     closingHeading: 'Come visit, or send us a message.',
     closingBody:
-      "We're open six days a week, with doctors on rotation through the week and a Sunday lab day.",
+      "We're open all week, with doctors on rotation through the week and a Sunday lab day.",
     contactUs: 'Contact us',
     browseShelves: 'Browse the shelves →',
   },

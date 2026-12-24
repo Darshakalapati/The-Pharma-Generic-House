@@ -160,7 +160,7 @@ export function AnnouncementForm({
             <Input
               id="ann-text"
               maxLength={TEXT_MAX}
-              placeholder="e.g. Sunday is Test Day — walk in for lab tests, 9 AM to 1 PM"
+              placeholder="e.g. Sunday is Test Day — walk in for lab tests, 10 AM to 12 PM"
               {...register('text')}
               className={cn('mt-1.5', errors.text && 'border-destructive')}
             />

@@ -14,6 +14,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getShopSettings, getSchedule } from '@/lib/settings';
 import { getDictionary, getLocale, t } from '@/lib/i18n';
 import { formatHoursSegments } from '@/lib/hours';
+import { testDayOf, testDayParams } from '@/lib/test-day';
 import { whatsappLink, telLink } from '@/lib/utils';
 import { IMG } from '@/lib/images';
 import { WhatsAppGlyph } from '@/components/public/whatsapp-glyph';
@@ -119,6 +120,8 @@ export default async function HomePage() {
   const dict = getDictionary(locale);
   const [settings, schedule] = await Promise.all([getShopSettings(), getSchedule()]);
   const hoursSegments = formatHoursSegments(schedule, dict);
+  const testDay = testDayOf(settings);
+  const testDayText = testDayParams(testDay, locale);
 
   // hero_photos and family_members arrive with migrations 0009 / 0010. Until
   // those are applied the queries just return an error and `data` is null, and
@@ -192,7 +195,7 @@ export default async function HomePage() {
 
       {/* SECTION 1.5 — QUICK ACTIONS + TODAY ─────────────────────── */}
       <div id="today">
-        <QuickActionDock doctors={docs} schedule={schedule} dict={dict} />
+        <QuickActionDock doctors={docs} schedule={schedule} testDay={testDay} dict={dict} />
       </div>
 
       {/* Hero settles into the trust bar on a shallow curve. */}
@@ -289,7 +292,7 @@ export default async function HomePage() {
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
             <div>
               <ScrollRevealItem as="p" className="font-serif italic text-[1.125rem] text-plum">
-                {dict.diagnostics.sceneOpener}
+                {t(dict.diagnostics.sceneOpener, testDayText)}
               </ScrollRevealItem>
               <ScrollRevealItem as="span" className="eyebrow eyebrow--teal mt-2 block">
                 {dict.diagnostics.eyebrow}
@@ -298,7 +301,7 @@ export default async function HomePage() {
                 {dict.diagnostics.heading}
               </ScrollRevealItem>
               <ScrollRevealItem as="p" className="mt-5 text-[1.0625rem] text-ink-muted leading-[1.75]">
-                {dict.diagnostics.body}
+                {t(dict.diagnostics.body, testDayText)}
               </ScrollRevealItem>
               <ScrollRevealItem as="div" className="mt-7">
                 <Magnetic>

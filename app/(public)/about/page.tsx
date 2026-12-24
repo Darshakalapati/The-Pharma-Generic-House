@@ -2,7 +2,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ShieldCheck, HeartHandshake, MapPin, ArrowRight } from 'lucide-react';
 import { IMG } from '@/lib/images';
-import { getDictionary, getLocale } from '@/lib/i18n';
+import { getDictionary, getLocale, t } from '@/lib/i18n';
+import { getShopSettings } from '@/lib/settings';
+import { testDayOf, testDayParams } from '@/lib/test-day';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
@@ -14,8 +16,10 @@ export const metadata = pageMetadata({
 });
 
 
-export default function AboutPage() {
-  const dict = getDictionary(getLocale());
+export default async function AboutPage() {
+  const locale = getLocale();
+  const dict = getDictionary(locale);
+  const testDayText = testDayParams(testDayOf(await getShopSettings()), locale);
   const VALUES = dict.about.values.map((v, i) => ({
     icon: [ShieldCheck, HeartHandshake, MapPin][i],
     ...v,
@@ -45,7 +49,7 @@ export default function AboutPage() {
             {dict.about.p3}
           </p>
           <p className="mt-5 text-[1.0625rem] leading-[1.8] text-ink-muted">
-            {dict.about.p4}
+            {t(dict.about.p4, testDayText)}
           </p>
           <p className="mt-5 text-[1.0625rem] leading-[1.8] text-ink-muted">
             {dict.about.p5}

@@ -171,6 +171,12 @@ export interface ShopSettings {
   contrast_line2_en: string;
   contrast_line1_te: string;
   contrast_line2_te: string;
+  /** Sunday walk-in window for lab tests (24-hour "HH:MM") and how many
+   *  minutes the technician takes to reach the shop on other days. Every
+   *  public sentence that mentions them is filled from these three. */
+  test_day_start: string;
+  test_day_end: string;
+  technician_minutes: number;
 }
 
 export type AnnouncementColor = 'plum' | 'teal';

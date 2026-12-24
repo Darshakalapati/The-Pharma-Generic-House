@@ -24,10 +24,12 @@ import { ASPECT } from '@/lib/image-crop';
 import {
   DAY_ORDER,
   SHOP_HOURS_SCHEDULE,
+  formatClock,
   formatHoursSummary,
   type DayKey,
   type Schedule,
 } from '@/lib/hours';
+import { clockToMinutes, isClockTime } from '@/lib/test-day';
 import type { ShopSettings } from '@/lib/types';
 
 /** Placeholders, so the admin can see the wording they'd be replacing. */
@@ -59,6 +61,10 @@ export function SettingsForm({
   const [savingShop, setSavingShop] = React.useState(false);
   const [schedule, setSchedule] = React.useState<Schedule>(initialSchedule ?? SHOP_HOURS_SCHEDULE);
   const [savingHours, setSavingHours] = React.useState(false);
+  const [testStart, setTestStart] = React.useState(settings.test_day_start);
+  const [testEnd, setTestEnd] = React.useState(settings.test_day_end);
+  const [techMinutes, setTechMinutes] = React.useState(String(settings.technician_minutes));
+  const [savingTestDay, setSavingTestDay] = React.useState(false);
   const [diagnosticsPhoto, setDiagnosticsPhoto] = React.useState<string | null>(
     settings.diagnostics_photo_url || null
   );
@@ -109,6 +115,36 @@ export function SettingsForm({
       toast.error('Could not save hours. Have you run migration 0014 in Supabase?');
     } finally {
       setSavingHours(false);
+    }
+  };
+
+  const saveTestDay = async () => {
+    if (
+      !isClockTime(testStart) ||
+      !isClockTime(testEnd) ||
+      clockToMinutes(testStart) >= clockToMinutes(testEnd)
+    ) {
+      toast.error('The walk-in window needs a start time that is earlier than its end time.');
+      return;
+    }
+    const minutes = Number(techMinutes);
+    if (techMinutes.trim() === '' || !Number.isFinite(minutes) || minutes < 1 || minutes > 600) {
+      toast.error('Technician arrival must be a number of minutes, for example 45.');
+      return;
+    }
+    setSavingTestDay(true);
+    try {
+      await Promise.all([
+        upsert('test_day_start', testStart),
+        upsert('test_day_end', testEnd),
+        upsert('technician_minutes', Math.round(minutes)),
+      ]);
+      toast.success('Sunday Test Day saved.');
+      router.refresh();
+    } catch {
+      toast.error('Could not save the Sunday Test Day times.');
+    } finally {
+      setSavingTestDay(false);
     }
   };
 
@@ -381,6 +417,71 @@ export function SettingsForm({
         <Button className="mt-5" disabled={savingHours} onClick={saveHours}>
           <Save className="h-4 w-4" />
           {savingHours ? 'Saving...' : 'Save opening hours'}
+        </Button>
+      </section>
+
+      {/* Sunday Test Day — the one place the lab-test times are typed. */}
+      <section className="surface-card p-6 sm:p-8">
+        <h2 className="font-serif text-xl font-semibold text-brand-ink">Sunday Test Day</h2>
+        <p className="mt-1 text-sm text-brand-muted">
+          The walk-in time for lab tests, and how soon the technician reaches the shop
+          on other days. The home page, the lab tests page and the About page all take
+          their wording from these.
+        </p>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          <div>
+            <Label htmlFor="test_day_start">Walk-in starts</Label>
+            <Input
+              id="test_day_start"
+              type="time"
+              value={testStart}
+              onChange={(e) => setTestStart(e.target.value)}
+              className="mt-1.5"
+            />
+          </div>
+          <div>
+            <Label htmlFor="test_day_end">Walk-in ends</Label>
+            <Input
+              id="test_day_end"
+              type="time"
+              value={testEnd}
+              onChange={(e) => setTestEnd(e.target.value)}
+              className="mt-1.5"
+            />
+          </div>
+          <div>
+            <Label htmlFor="technician_minutes">Technician arrives within (minutes)</Label>
+            <Input
+              id="technician_minutes"
+              type="number"
+              min={1}
+              max={600}
+              step={1}
+              value={techMinutes}
+              onChange={(e) => setTechMinutes(e.target.value)}
+              className="mt-1.5"
+            />
+          </div>
+        </div>
+
+        {isClockTime(testStart) && isClockTime(testEnd) && (
+          <p className="mt-4 text-xs text-brand-muted">
+            Customers will see:{' '}
+            <span className="text-brand-ink">
+              Walk-in collection from {formatClock(testStart)} to {formatClock(testEnd)}
+            </span>
+          </p>
+        )}
+        <p className="mt-2 text-xs text-brand-muted">
+          Two things are typed by hand and do not follow these automatically: the
+          announcement bar (Announcements) and the &ldquo;Sunday lab tests&rdquo; answer
+          (FAQs). If you change the times here, change them there too.
+        </p>
+
+        <Button className="mt-5" disabled={savingTestDay} onClick={saveTestDay}>
+          <Save className="h-4 w-4" />
+          {savingTestDay ? 'Saving...' : 'Save Sunday Test Day'}
         </Button>
       </section>
 
