@@ -38,7 +38,7 @@ export function CardLanguageToggle({
       disabled={pending}
       aria-label={ariaLabel}
       lang={locale === 'en' ? 'te' : 'en'}
-      className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-[0.9375rem] font-medium text-ink shadow-soft transition-colors active:bg-sand disabled:opacity-60"
+      className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-plum-deep/30 px-3.5 text-[0.9375rem] font-medium text-plum-deep transition-colors active:bg-plum-deep/10 disabled:opacity-60"
     >
       <Languages className="h-4 w-4 text-plum" aria-hidden />
       {label}

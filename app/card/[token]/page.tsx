@@ -265,7 +265,7 @@ export default async function CardPage({ params }: Params) {
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <h1
-                className="break-words font-serif text-[1.875rem] font-medium leading-[1.1] tracking-[-0.02em]"
+                className="break-words font-serif text-[1.875rem] font-medium leading-[1.1] tracking-[-0.02em] text-bg"
                 style={NAME_FONT}
               >
                 {customer.name}
@@ -390,7 +390,7 @@ export default async function CardPage({ params }: Params) {
   const shopPanel = (
     <>
       <div>
-        <h2 className="font-serif text-[1.625rem] font-medium leading-tight tracking-[-0.02em]">{s.shopTitle}</h2>
+        <h2 className="font-serif text-[1.625rem] font-medium leading-tight tracking-[-0.02em] text-plum-deep">{s.shopTitle}</h2>
         <div className="mt-2 min-h-[1.5rem] text-plum">
           <CardShopStatus schedule={schedule} words={statusWords} />
         </div>
@@ -494,7 +494,7 @@ export default async function CardPage({ params }: Params) {
     <>
       <section className={`${TILE} p-5`}>
         <p className="eyebrow">{s.monthlyVisits}</p>
-        <h2 className="mt-2 font-serif text-[1.375rem] font-medium leading-tight tracking-[-0.015em]">{text.title}</h2>
+        <h2 className="mt-2 font-serif text-[1.375rem] font-medium leading-tight tracking-[-0.015em] text-plum-deep">{text.title}</h2>
         <p className="mt-1 text-[0.9375rem] text-plum">{text.detail}</p>
         <StreakMeter
           tone="plum"
@@ -638,7 +638,7 @@ export default async function CardPage({ params }: Params) {
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-5 pb-[calc(6.75rem+env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
         <header className="flex min-h-11 items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-serif text-[1.0625rem] font-medium leading-tight tracking-[-0.01em]" lang="en" style={NAME_FONT}>
+            <p className="font-serif text-[1rem] font-medium leading-tight tracking-[-0.01em]" lang="en" style={NAME_FONT}>
               The Pharma Generic House
             </p>
             <p className="eyebrow mt-1 font-semibold">{s.passbook}</p>

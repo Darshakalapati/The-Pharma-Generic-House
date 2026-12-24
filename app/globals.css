@@ -663,7 +663,19 @@
 
 /* Loyalty card: the button a home-screen quick action points at. */
 .loyalty-page .card-shortcut-target {
-  outline: 3px solid var(--teal, #2A9B8E);
+  outline: 3px solid #4A1E42;
   outline-offset: 3px;
   transition: outline-color 0.3s ease;
+}
+
+/* Loyalty card: the full-screen QR code. Hidden unless open, and still a
+   full-screen sheet on old phones whose browser has no <dialog>. */
+.card-qr-dialog:not([open]) {
+  display: none;
+}
+.card-qr-dialog[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: auto;
 }
