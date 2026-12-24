@@ -73,6 +73,9 @@ export const viewport: Viewport = {
   themeColor: '#FAF6F0',
   width: 'device-width',
   initialScale: 1,
+  // Lets the bar at the bottom reach the edge of the screen on phones with a
+  // home indicator; the bar and the page pad themselves by the safe area.
+  viewportFit: 'cover',
 };
 
 /**

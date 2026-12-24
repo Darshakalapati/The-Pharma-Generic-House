@@ -134,7 +134,7 @@ export function AddToHome({ cardPath, strings }: { cardPath: string; strings: Ad
             <Step n={1} />
             <StepText
               text={strings.iosStep1}
-              icon={<Share className="inline h-4 w-4 -translate-y-0.5 text-[#007AFF]" aria-label="Share" />}
+              icon={<Share className="inline h-4 w-4 -translate-y-0.5 text-plum" aria-label="Share" />}
             />
           </li>
           <li className="flex items-center gap-3">
