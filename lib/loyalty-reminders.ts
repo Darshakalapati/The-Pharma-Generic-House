@@ -114,23 +114,58 @@ export interface TestRun {
   notSetUp?: boolean;
 }
 
+/** A one-off message staff send to one card's phones. */
+export type CardMessage = 'test' | 'ready';
+
 /**
- * Send one test notification to every phone that has reminders on for a
- * card. Staff use it at the counter to check a customer's phone; it changes
- * nothing on the card and does not count as that day's reminder.
+ * What a one-off message says on the phone. As with reminders, a phone that
+ * holds several family cards is told whose message it is, and each kind has
+ * its own tag so it never replaces a reminder that is still on screen.
  */
-export async function sendTestReminder(db: SupabaseClient, customerId: string): Promise<TestRun> {
+export function cardMessagePayload(opts: {
+  kind: CardMessage;
+  locale: CardLocale;
+  name: string;
+  cardToken: string;
+  customerId: string;
+  shared: boolean;
+}): { title: string; body: string; url: string; tag: string } {
+  const s = cardStrings(opts.locale);
+  const who = opts.shared ? firstName(opts.name) : '';
+  return {
+    title: SHOP_NAME,
+    body: `${who ? `${who}: ` : ''}${opts.kind === 'ready' ? s.pushReady : s.pushTest}`,
+    url: cardPath(opts.cardToken),
+    tag: opts.kind === 'ready' ? `pgh-card-ready-${opts.customerId.slice(0, 8)}` : 'pgh-card-test',
+  };
+}
+
+/**
+ * "Your medicines are ready" as a WhatsApp message, for a customer whose
+ * phone has no reminders on. English first, then Telugu.
+ */
+export function orderReadyWhatsAppText(name: string): string {
+  const who = firstName(name);
+  return (
+    `Hello${who ? ` ${who}` : ''},\n\n` +
+    `${cardStrings('en').pushReady}\n\n${cardStrings('te').pushReady}\n\n` +
+    'The Pharma Generic House'
+  );
+}
+
+/** Send one message to every phone that has reminders on for a card. */
+async function pushToCard(db: SupabaseClient, customerId: string, kind: CardMessage): Promise<TestRun> {
   const run: TestRun = { phones: 0, sent: 0, failed: 0, removed: 0 };
 
   const [{ data: customer, error: cErr }, { data: subs, error: sErr }] = await Promise.all([
-    db.from('loyalty_customers').select('card_token').eq('id', customerId).maybeSingle(),
+    db.from('loyalty_customers').select('name, card_token').eq('id', customerId).maybeSingle(),
     db.from('loyalty_push_subscriptions').select('id, customer_id, endpoint, keys, locale').eq('customer_id', customerId),
   ]);
   if (cErr) throw new Error(cErr.message);
   if (sErr) throw new Error(sErr.message);
-  const token = (customer as { card_token: string } | null)?.card_token;
+  const card = customer as { name: string | null; card_token: string } | null;
   const phones = (subs as StoredSub[] | null) ?? [];
-  if (!token) throw new Error('Card not found');
+  if (!card?.card_token) throw new Error('Card not found');
   run.phones = phones.length;
   if (phones.length === 0) return run;
 
@@ -144,25 +179,41 @@ export async function sendTestReminder(db: SupabaseClient, customerId: string): 
     process.env.VAPID_PRIVATE_KEY
   );
 
+  // Which of these phones also hold another family member's card.
+  const sharedPhones = new Set<string>();
+  const { data: others } = await db
+    .from('loyalty_push_subscriptions')
+    .select('customer_id, endpoint')
+    .in('endpoint', phones.map((p) => p.endpoint));
+  for (const o of (others as { customer_id: string; endpoint: string }[] | null) ?? []) {
+    if (o.customer_id !== customerId) sharedPhones.add(o.endpoint);
+  }
+
   const dead: string[] = [];
   await Promise.all(
     phones.map(async (sub) => {
-      const payload = JSON.stringify({
-        title: SHOP_NAME,
-        body: cardStrings(sub.locale === 'te' ? 'te' : 'en').pushTest,
-        url: cardPath(token),
-        // Its own tag, so a test never replaces a real reminder on the phone.
-        tag: 'pgh-card-test',
-      });
+      const payload = JSON.stringify(
+        cardMessagePayload({
+          kind,
+          locale: sub.locale === 'te' ? 'te' : 'en',
+          name: card.name ?? '',
+          cardToken: card.card_token,
+          customerId,
+          shared: sharedPhones.has(sub.endpoint),
+        })
+      );
       try {
-        await sendPush({ endpoint: sub.endpoint, keys: sub.keys }, payload, { TTL: 60 * 10 });
+        // A test is only useful now; "ready" is worth delivering all day.
+        await sendPush({ endpoint: sub.endpoint, keys: sub.keys }, payload, {
+          TTL: kind === 'ready' ? 60 * 60 * 12 : 60 * 10,
+        });
         run.sent++;
       } catch (err) {
         const status = (err as { statusCode?: number }).statusCode;
         if (status === 404 || status === 410) dead.push(sub.id);
         else {
           run.failed++;
-          console.error('[loyalty-reminders] test push failed:', status ?? err);
+          console.error(`[loyalty-reminders] ${kind} push failed:`, status ?? err);
         }
       }
     })
@@ -173,6 +224,20 @@ export async function sendTestReminder(db: SupabaseClient, customerId: string): 
     run.removed = dead.length;
   }
   return run;
+}
+
+/**
+ * Send one test notification to every phone that has reminders on for a
+ * card. Staff use it at the counter to check a customer's phone; it changes
+ * nothing on the card and does not count as that day's reminder.
+ */
+export function sendTestReminder(db: SupabaseClient, customerId: string): Promise<TestRun> {
+  return pushToCard(db, customerId, 'test');
+}
+
+/** Tell the customer's phone that their medicines are packed and ready. */
+export function sendOrderReady(db: SupabaseClient, customerId: string): Promise<TestRun> {
+  return pushToCard(db, customerId, 'ready');
 }
 
 /** Read every row of a filtered query, past PostgREST's 1,000-row page. */

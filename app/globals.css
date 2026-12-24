@@ -660,3 +660,10 @@
   letter-spacing: 0;
 }
 
+
+/* Loyalty card: the button a home-screen quick action points at. */
+.loyalty-page .card-shortcut-target {
+  outline: 3px solid var(--teal, #2A9B8E);
+  outline-offset: 3px;
+  transition: outline-color 0.3s ease;
+}

@@ -20,6 +20,22 @@ export function GET(_req: Request, { params }: { params: { token: string } }) {
       // stays inside the installed app.
       scope: '/card/',
       display: 'standalone',
+      // Android: press and hold the card's icon for these. Each opens the
+      // card with that button brought into view (components/loyalty/card-shortcut).
+      shortcuts: [
+        {
+          name: 'Order my medicines',
+          short_name: 'Order',
+          url: `${start}?do=order`,
+          icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
+        },
+        {
+          name: 'Call the shop',
+          short_name: 'Call',
+          url: `${start}?do=call`,
+          icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
+        },
+      ],
       background_color: '#FAF6F0',
       theme_color: '#FAF6F0',
       icons: [

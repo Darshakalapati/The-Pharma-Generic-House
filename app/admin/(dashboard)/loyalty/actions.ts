@@ -10,7 +10,7 @@ import {
   unredeemReward,
 } from '@/lib/loyalty-server';
 import { normaliseCode, toTenDigits, tokenFromScan } from '@/lib/loyalty';
-import { sendTestReminder, type TestRun } from '@/lib/loyalty-reminders';
+import { sendOrderReady, sendTestReminder, type TestRun } from '@/lib/loyalty-reminders';
 
 /**
  * Staff-side loyalty actions. Each one checks for a signed-in user and then
@@ -213,6 +213,22 @@ export async function sendTestReminderAction(
     return { ok: true, ...run };
   } catch (err) {
     console.error('[loyalty] test reminder failed:', err);
+    return { ok: false, error: 'failed' };
+  }
+}
+
+/** Tell the customer's phone that their medicines are packed and ready. */
+export async function sendOrderReadyAction(
+  customerId: string
+): Promise<({ ok: true } & TestRun) | { ok: false; error: string }> {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(customerId)) return { ok: false, error: 'notFound' };
+    const db = await staffDb();
+    const run = await sendOrderReady(db, customerId);
+    if (run.removed > 0) refresh(customerId);
+    return { ok: true, ...run };
+  } catch (err) {
+    console.error('[loyalty] order-ready message failed:', err);
     return { ok: false, error: 'failed' };
   }
 }

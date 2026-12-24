@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ChevronRight, Users, X } from 'lucide-react';
+import { forgetMeds } from './meds-store';
 
 export interface FamilyStrings {
   title: string;
@@ -87,6 +88,8 @@ export function FamilyCards({
 
   const remove = (path: string) => {
     write(read().filter((c) => c.path !== path));
+    // Their medicines list was kept on this phone too; it goes with the card.
+    forgetMeds(path);
     setOthers((list) => (list ?? []).filter((c) => c.path !== path));
   };
 

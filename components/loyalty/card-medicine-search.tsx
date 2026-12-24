@@ -1,12 +1,17 @@
 'use client';
 
 import * as React from 'react';
-import { Loader2, MessageCircle, Search } from 'lucide-react';
+import { Check, Loader2, MessageCircle, Plus, Search } from 'lucide-react';
+import { useMeds } from './meds-store';
 
 export interface MedicineSearchStrings {
   title: string;
   placeholder: string;
   onList: string;
+  /** "Add {name} to my medicines" */
+  add: string;
+  /** "{name} is in my medicines" */
+  added: string;
   ask: string;
   /** "Hello, this is {name}. Is this available: {item}?" with {name} already filled in. */
   askText: string;
@@ -33,13 +38,17 @@ const fold = (text: string) => text.toLowerCase().replace(/[^a-z0-9\u0C00-\u0C7F
  * asks the customer to confirm.
  */
 export function CardMedicineSearch({
+  cardPath,
   whatsapp,
   strings,
 }: {
+  /** This card's path: results can be added to its "My medicines" list. */
+  cardPath: string;
   /** Shop WhatsApp number for wa.me, digits only. */
   whatsapp: string;
   strings: MedicineSearchStrings;
 }) {
+  const { meds, add, has } = useMeds(cardPath);
   const [query, setQuery] = React.useState('');
   const [load, setLoad] = React.useState<Load>('idle');
   const items = React.useRef<{ item: Item; key: string }[]>([]);
@@ -124,10 +133,33 @@ export function CardMedicineSearch({
               <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
                 {matches.map((m) => (
                   <li key={m.id} className="bg-white px-4 py-3">
-                    <p className="break-words text-[0.9375rem] font-medium leading-snug text-ink" lang="en">
-                      {m.name}
-                    </p>
-                    <div className="mt-1 flex items-center justify-between gap-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="min-w-0 break-words pt-0.5 text-[0.9375rem] font-medium leading-snug text-ink" lang="en">
+                        {m.name}
+                      </p>
+                      {meds !== null &&
+                        (has(m.name) ? (
+                          <span
+                            role="img"
+                            aria-label={strings.added.replace('{name}', m.name)}
+                            title={strings.added.replace('{name}', m.name)}
+                            className="-mr-1.5 -mt-1.5 grid h-11 w-11 shrink-0 place-items-center text-teal-deep"
+                          >
+                            <Check className="h-5 w-5" aria-hidden />
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => add(m.name)}
+                            aria-label={strings.add.replace('{name}', m.name)}
+                            title={strings.add.replace('{name}', m.name)}
+                            className="-mr-1.5 -mt-1.5 grid h-11 w-11 shrink-0 place-items-center rounded-full text-plum active:bg-sand"
+                          >
+                            <Plus className="h-5 w-5" aria-hidden />
+                          </button>
+                        ))}
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
                       <span className="text-[0.8125rem] text-teal-deep">{strings.onList}</span>
                       <a
                         href={askLink(m.name)}

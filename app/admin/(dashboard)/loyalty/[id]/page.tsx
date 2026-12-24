@@ -7,6 +7,7 @@ import { LoyaltyTestReminder } from '@/components/admin/loyalty-test-reminder';
 import { StreakMeter } from '@/components/loyalty/streak-meter';
 import { createClient } from '@/lib/supabase/server';
 import { loadCard } from '@/lib/loyalty-server';
+import { orderReadyWhatsAppText } from '@/lib/loyalty-reminders';
 import {
   cardLevel,
   cardPath,
@@ -73,7 +74,11 @@ export default async function AdminLoyaltyCustomerPage({
         justCreated={searchParams.new === '1'}
       />
 
-      <LoyaltyTestReminder customerId={customer.id} phones={reminderPhones ?? 0} />
+      <LoyaltyTestReminder
+        customerId={customer.id}
+        phones={reminderPhones ?? 0}
+        readyLink={whatsappLink(`91${customer.phone}`, orderReadyWhatsAppText(customer.name))}
+      />
 
       <section className="mt-6 rounded-2xl border border-brand-line bg-white p-5 shadow-soft">
         <h2 className="font-serif text-lg font-semibold text-brand-ink">Months</h2>

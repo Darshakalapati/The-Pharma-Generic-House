@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CalendarDays, FlaskConical, Gift, MapPin, MessageCircle, Phone, ShieldCheck, Sparkles, Tag, Users } from 'lucide-react';
+import { CalendarDays, FlaskConical, Gift, MapPin, MessageCircle, Phone, ShieldCheck, Sparkles, Stethoscope, Tag, Users } from 'lucide-react';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { activeOffers, loadCard } from '@/lib/loyalty-server';
@@ -41,6 +41,8 @@ import { CardLanguageToggle } from '@/components/loyalty/card-language-toggle';
 import { CardShopStatus } from '@/components/loyalty/card-shop-status';
 import { CardMedicineSearch } from '@/components/loyalty/card-medicine-search';
 import { FamilyCards } from '@/components/loyalty/family-cards';
+import { CardOrder } from '@/components/loyalty/card-order';
+import { CardShortcut } from '@/components/loyalty/card-shortcut';
 
 export const dynamic = 'force-dynamic';
 
@@ -179,6 +181,8 @@ export default async function CardPage({ params }: Params) {
         </Link>
       )}
 
+      <CardShortcut />
+
       <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pt-[max(1.25rem,env(safe-area-inset-top))]">
         <div className="flex justify-end">
           <CardLanguageToggle locale={locale} label={s.switchTo} ariaLabel={s.switchAria} />
@@ -273,18 +277,27 @@ export default async function CardPage({ params }: Params) {
             <CardShopStatus schedule={schedule} words={{ status: dict.status, days: dict.common.days }} />
           </div>
 
-          <a
-            href={whatsappLink(shopWhatsApp, fill(s.orderText, { name: customer.name }))}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1F7A4D] px-4 py-2.5 text-[0.9375rem] font-medium text-white active:opacity-90"
-          >
-            <MessageCircle className="h-4 w-4" /> {s.orderButton}
-          </a>
-          <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink-muted">{s.orderHint}</p>
+          <div className="mt-4">
+            <CardOrder
+              cardPath={cardPath(customer.card_token)}
+              whatsapp={shopWhatsApp}
+              strings={{
+                button: s.orderButton,
+                hint: s.orderHint,
+                text: fill(s.orderText, { name: customer.name }),
+                medsTitle: s.medsTitle,
+                medsEmpty: s.medsEmpty,
+                medsPrivacy: s.medsPrivacy,
+                medsAddPlaceholder: s.medsAddPlaceholder,
+                medsAdd: s.medsAdd,
+                medsRemove: s.medsRemove,
+                medsInOrder: s.medsInOrder,
+              }}
+            />
+          </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            <a href={telLink(shopPhone)} className={SHOP_ACTION}>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <a id="card-call" href={telLink(shopPhone)} className={SHOP_ACTION}>
               <Phone className="h-5 w-5 text-plum" aria-hidden />
               {s.callShop}
             </a>
@@ -306,16 +319,23 @@ export default async function CardPage({ params }: Params) {
               <FlaskConical className="h-5 w-5 text-plum" aria-hidden />
               {s.labTest}
             </a>
+            <Link href="/doctors" className={SHOP_ACTION}>
+              <Stethoscope className="h-5 w-5 text-plum" aria-hidden />
+              {s.doctor}
+            </Link>
           </div>
           <p className="mt-2 text-[0.8125rem] text-ink-muted">{s.labNote}</p>
 
           <div className="mt-5 border-t border-line pt-5">
             <CardMedicineSearch
+              cardPath={cardPath(customer.card_token)}
               whatsapp={shopWhatsApp}
               strings={{
                 title: s.medSearchTitle,
                 placeholder: s.medSearchPlaceholder,
                 onList: s.medSearchOnList,
+                add: s.medSearchAdd,
+                added: s.medSearchAdded,
                 ask: s.askOnWhatsApp,
                 askText: fill(s.medSearchAskText, { name: customer.name }),
                 none: s.medSearchNone,
@@ -497,7 +517,7 @@ export default async function CardPage({ params }: Params) {
 }
 
 const SHOP_ACTION =
-  'flex min-h-[4.25rem] flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-white px-2 py-2.5 text-center text-[0.875rem] font-medium leading-tight text-ink active:bg-sand';
+  'flex min-h-[3.25rem] scroll-mt-24 items-center justify-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5 text-center text-[0.9375rem] font-medium leading-tight text-ink active:bg-sand';
 
 /** "Next medicine day · 8 January · 6 days left", under the month's status. */
 function MedicineDayLine({ day, s, locale }: { day: MedicineDay; s: CardStrings; locale: 'en' | 'te' }) {
