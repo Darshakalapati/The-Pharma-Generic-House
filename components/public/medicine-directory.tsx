@@ -81,9 +81,12 @@ function fill(template: string, params: Record<string, string | number>): string
  */
 export function MedicineDirectory({
   items,
+  initialCategory,
   onOpenItem,
 }: {
   items: DirectoryProduct[];
+  /** Chip to open on; anything that is not a directory category means "all". */
+  initialCategory?: string;
   /** Hands the row to the shared quick-view, which copes with no image. */
   onOpenItem: (item: DirectoryProduct) => void;
 }) {
@@ -93,7 +96,15 @@ export function MedicineDirectory({
   const inputRef = React.useRef<HTMLInputElement | null>(null);
 
   const [query, setQuery] = React.useState('');
-  const [category, setCategory] = React.useState('all');
+  const startCategory = DIRECTORY_CATEGORIES.some((c) => c.value === initialCategory)
+    ? initialCategory!
+    : 'all';
+  const [category, setCategory] = React.useState(startCategory);
+  // A category link followed while already on this page changes the prop, not
+  // the component, so the chip has to follow it.
+  React.useEffect(() => {
+    setCategory(startCategory);
+  }, [startCategory]);
 
   // Autofocus on desktop only: stealing focus on a phone throws up the
   // keyboard and hides the list the visitor came to look at.

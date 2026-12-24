@@ -5,6 +5,7 @@ import {
   Leaf,
   Sparkles,
   Stethoscope,
+  ScrollText,
   ArrowRight,
   Phone,
   MapPin,
@@ -65,12 +66,15 @@ const FEATURED_TEST_NAMES = [
   'Complete Blood Count (CBC)',
 ];
 
+// Drawn panels, not photographs. These used to be stock pictures of pills, two
+// of which did not even match their label; until there are real shelf photos
+// an honest brand panel is the better tile.
 const PRODUCT_TILES = [
-  { image: IMG.categories.general, href: '/products?tab=directory' },
-  { image: IMG.categories.pharma, href: '/products?cat=pharma' },
-  { image: IMG.categories.ayurvedic, href: '/products?cat=ayurvedic' },
-  { image: IMG.categories.cosmetic, href: '/products?cat=cosmetic' },
-];
+  { icon: Pill, tone: 'plum', href: '/products?tab=directory' },
+  { icon: ScrollText, tone: 'teal', href: '/products?cat=pharma' },
+  { icon: Leaf, tone: 'teal', href: '/products?cat=ayurvedic' },
+  { icon: Sparkles, tone: 'plum', href: '/products?cat=cosmetic' },
+] as const;
 
 /**
  * Opening hours for the wide, single-line contexts (trust bar, contact CTA).
@@ -374,14 +378,24 @@ export default async function HomePage() {
             <Link href={tile.href} className="card-soft overflow-hidden flex flex-col h-full group">
               {/* shrink-0 so the fixed 4:3 frame survives the card being
                   stretched to match its tallest sibling. */}
-              <div className="relative aspect-[4/3] shrink-0 bg-sand overflow-hidden">
-                <Image
-                  src={tile.image}
-                  alt={dict.shelves.tiles[i].title}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover img-hover-zoom"
-                />
+              <div
+                aria-hidden
+                className={
+                  'relative aspect-[4/3] shrink-0 overflow-hidden grid place-items-center ' +
+                  (tile.tone === 'plum' ? 'bg-plum-tint' : 'bg-teal-tint')
+                }
+              >
+                {/* Two hairline rings, off-centre, so the panel is not flat. */}
+                <span className="absolute -right-10 -top-12 h-44 w-44 rounded-full border border-white/70" />
+                <span className="absolute -left-14 -bottom-16 h-56 w-56 rounded-full border border-white/70" />
+                <span className="relative grid h-20 w-20 place-items-center rounded-full bg-bg-elevated shadow-soft transition-transform duration-300 ease-smooth group-hover:scale-105">
+                  <tile.icon
+                    className={
+                      'h-9 w-9 ' + (tile.tone === 'plum' ? 'text-plum' : 'text-teal-deep')
+                    }
+                    strokeWidth={1.5}
+                  />
+                </span>
               </div>
               <div className="p-6 flex flex-1 flex-col">
                 {/* Two lines reserved. "Ayurvedic" is one line and "Cosmetic &

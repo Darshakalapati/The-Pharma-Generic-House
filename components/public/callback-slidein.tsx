@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { X } from 'lucide-react';
+import { X, Phone } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { CallbackForm } from './callback-form';
 import { useT } from './i18n/language-provider';
@@ -20,6 +20,14 @@ const SCROLL_TRIGGER = 0.5;
 /** How often to re-check once something is covering the screen. */
 const RETRY_MS = 800;
 const SUCCESS_CLOSE_MS = 3000;
+/**
+ * How long the full card stays up before it folds into a small button.
+ *
+ * The card is fixed to a corner, so left open it sits on top of whatever the
+ * visitor scrolls past for the rest of the page. Anyone who touches it keeps
+ * it; everyone else gets the page back, with the offer one tap away.
+ */
+const COLLAPSE_MS = 9000;
 /** ?preview_callback=1 — lets the owner see the prompt without incognito. */
 const PREVIEW_PARAM = 'preview_callback';
 const PREVIEW_DELAY_MS = 1000;
@@ -70,6 +78,16 @@ export function CallbackSlideIn({
   const { dict } = useT();
   const reduced = useReducedMotion();
   const [open, setOpen] = React.useState(false);
+  const [collapsed, setCollapsed] = React.useState(false);
+  // Sticky: once the visitor has hovered, tapped or focused the card it is
+  // theirs, and the timer must never fold it away mid-typing.
+  const engaged = React.useRef(false);
+  const engage = React.useCallback(() => {
+    engaged.current = true;
+  }, []);
+  // Not sticky: a pointer resting on the card only holds the timer off, so a
+  // card that happens to open under the cursor can still fold away later.
+  const hovering = React.useRef(false);
   const settled = React.useRef(false);
   // Set during the first effect, before anything can be dismissed, so the
   // dismiss handler knows whether it is allowed to write to storage.
@@ -158,17 +176,65 @@ export function CallbackSlideIn({
     };
   }, []);
 
+  React.useEffect(() => {
+    if (!open || collapsed) return;
+    let timer: number;
+    const tick = () => {
+      if (engaged.current) return;
+      if (hovering.current) {
+        timer = window.setTimeout(tick, 2000);
+        return;
+      }
+      setCollapsed(true);
+    };
+    timer = window.setTimeout(tick, COLLAPSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, collapsed]);
+
   const dismiss = () => {
     remember();
     setOpen(false);
+  };
+
+  const expand = () => {
+    engaged.current = true;
+    setCollapsed(false);
   };
 
   const [before, after] = dict.callback.slideSub.split('{phone}');
 
   return (
     <AnimatePresence>
-      {open && (
+      {open && collapsed && (
+        <motion.button
+          key="pill"
+          type="button"
+          onClick={expand}
+          aria-label={dict.callback.submit}
+          // Same corner as the card, at a fraction of its footprint. On a
+          // phone it is the icon alone: page text there is left-aligned, and
+          // a labelled button would sit on top of it.
+          className="fixed left-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-[45] inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-line bg-bg-elevated text-[0.875rem] font-medium text-plum shadow-elevated transition-colors hover:border-plum md:bottom-5 md:left-5 md:w-auto md:pl-3.5 md:pr-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <Phone className="h-4 w-4" aria-hidden />
+          <span className="hidden md:inline">{dict.callback.submit}</span>
+        </motion.button>
+      )}
+      {open && !collapsed && (
         <motion.div
+          key="card"
+          onPointerEnter={() => {
+            hovering.current = true;
+          }}
+          onPointerLeave={() => {
+            hovering.current = false;
+          }}
+          onPointerDown={engage}
+          onFocusCapture={engage}
           // Bottom-left on desktop, clear of the WhatsApp float at bottom-right;
           // full width above the sticky action bar on phones. z-[45] puts it
           // over the float and the bar but under every dialog.

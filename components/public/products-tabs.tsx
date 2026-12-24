@@ -44,12 +44,18 @@ export function ProductsTabs({
   directory,
   initialTab,
   initialCategory,
+  directoryCategory,
+  showTabs,
   openItemId,
 }: {
   featured: Product[];
   directory: DirectoryProduct[];
   initialTab: ListingType;
   initialCategory: string;
+  /** Category chip the directory opens on. */
+  directoryCategory: string;
+  /** False while the shelf has nothing worth a tab; the directory stands alone. */
+  showTabs: boolean;
   openItemId?: string;
 }) {
   const { dict } = useT();
@@ -124,7 +130,7 @@ export function ProductsTabs({
   return (
     <div>
       {/* Same underline-tab treatment as the category filters below. */}
-      <div className="border-b border-line">
+      <div className={cn('border-b border-line', !showTabs && 'hidden')}>
         <ul className="-mx-1 flex items-stretch gap-1 px-1">
           {TABS.map((t) => {
             const active = tab === t.value;
@@ -149,9 +155,13 @@ export function ProductsTabs({
         </ul>
       </div>
 
-      <div className="mt-6">
+      <div className={showTabs ? 'mt-6' : undefined}>
         {tab === 'directory' ? (
-          <MedicineDirectory items={directory} onOpenItem={setDirectoryItem} />
+          <MedicineDirectory
+            items={directory}
+            initialCategory={directoryCategory}
+            onOpenItem={setDirectoryItem}
+          />
         ) : (
           <ProductGrid
             products={featured}

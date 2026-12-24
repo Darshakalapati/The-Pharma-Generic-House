@@ -157,6 +157,8 @@ function VideoCard({ video, onPlay }: { video: Video; onPlay: () => void }) {
             decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 ease-smooth group-hover:scale-[1.03]"
           />
+        ) : video.video_source === 'upload' ? (
+          <VideoFrameCover src={video.video_url} />
         ) : (
           <div className="h-full w-full grid place-items-center text-white/40">
             <Play className="h-10 w-10" />
@@ -195,6 +197,60 @@ function VideoCard({ video, onPlay }: { video: Video; onPlay: () => void }) {
         )}
       </div>
     </article>
+  );
+}
+
+/**
+ * A frame of the video itself, for uploads that have no cover image.
+ *
+ * Without one every card was a black rectangle. A muted, metadata-only
+ * <video> with a `#t=` fragment makes the browser fetch just enough to paint
+ * that frame (the fragment is also what persuades iOS Safari to paint
+ * anything at all before playback). It is never played here: the play button
+ * opens the modal as before.
+ *
+ * Mounted only once the card is near the viewport, so a visitor who never
+ * scrolls this far downloads nothing. A cover uploaded in the admin still
+ * wins, and is the better choice when the first seconds are not flattering.
+ */
+function VideoFrameCover({ src }: { src: string }) {
+  const ref = React.useRef<HTMLDivElement | null>(null);
+  const [near, setNear] = React.useState(false);
+
+  React.useEffect(() => {
+    const node = ref.current;
+    if (!node || near) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '600px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [near]);
+
+  return (
+    <div ref={ref} className="h-full w-full">
+      {near && (
+        <video
+          src={src.includes('#') ? src : `${src}#t=0.5`}
+          preload="metadata"
+          muted
+          playsInline
+          tabIndex={-1}
+          aria-hidden
+          className="pointer-events-none h-full w-full object-cover"
+        />
+      )}
+    </div>
   );
 }
 

@@ -24,6 +24,14 @@ export const metadata = pageMetadata({
   path: '/products',
 });
 
+/** Where each shelf category lives in the salt-name directory. */
+const SHELF_TO_DIRECTORY: Record<string, string> = {
+  general: 'medicine',
+  pharma: 'medicine',
+  ayurvedic: 'herbal',
+  cosmetic: 'wellness',
+};
+
 export default async function ProductsPage({
   searchParams,
 }: {
@@ -59,10 +67,24 @@ export default async function ProductsPage({
   const featured: Product[] = featuredRes.data ?? [];
   const initialCategory = searchParams.cat ?? 'all';
 
-  // A ?cat= link is a shelf link, so honour it by opening that tab; otherwise
-  // the directory leads, since it is what most people are looking for.
+  // The shelf earns its tab once it holds at least one photographed product.
+  // Until then it is a near-empty page, and every category link on the site
+  // (home tiles, footer) used to land visitors on it.
+  const shelfReady = featured.some((p) => !!p.image_url);
+
+  // A ?cat= link is a shelf link. With a stocked shelf, honour it by opening
+  // that tab. Without one, send it to the matching part of the directory
+  // instead, so "Ayurvedic" still shows ayurvedic items rather than nothing.
+  const directoryCategory =
+    !shelfReady && searchParams.cat
+      ? SHELF_TO_DIRECTORY[searchParams.cat] ?? 'all'
+      : 'all';
+
+  // An explicit ?tab=featured still opens the shelf either way: search
+  // results link to shelf items by id and must keep working.
   const initialTab: ListingType =
-    searchParams.tab === 'featured' || (!searchParams.tab && !!searchParams.cat)
+    searchParams.tab === 'featured' ||
+    (shelfReady && !searchParams.tab && !!searchParams.cat)
       ? 'featured'
       : 'directory';
 
@@ -94,6 +116,8 @@ export default async function ProductsPage({
             directory={directory}
             initialTab={initialTab}
             initialCategory={initialCategory}
+            directoryCategory={directoryCategory}
+            showTabs={shelfReady || initialTab === 'featured'}
             openItemId={searchParams?.item}
           />
         </ScrollRevealItem>

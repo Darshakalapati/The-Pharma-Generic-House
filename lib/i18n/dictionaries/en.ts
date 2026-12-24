@@ -289,7 +289,7 @@ export const en = {
   products: {
     eyebrow: 'Catalogue',
     heading: 'Browse our shelves.',
-    sub: "Add what you need to your enquiry list and we'll confirm availability on WhatsApp. Pick up from the shop or arrange home delivery.",
+    sub: "Add what you need to your enquiry list and we'll confirm availability on WhatsApp. Pick up from the shop.",
     searchPlaceholder: 'Search products…',
     all: 'All Products',
     general: 'General Medicine',

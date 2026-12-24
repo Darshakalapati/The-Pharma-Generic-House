@@ -100,6 +100,9 @@ export function HomeHero({
             <KenBurnsPhoto
               slides={slides}
               cycleMs={cycleMs}
+              // No zoom. Enlarging a photograph only shows its softness, and
+              // the current storefront picture has none to spare.
+              zoomScale={1}
               fallbackAlt={dict.hero.photoAlt}
               sizes="(max-width: 768px) 100vw, 50vw"
               priority

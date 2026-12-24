@@ -197,8 +197,11 @@ function ProductCard({
             className="h-full w-full object-cover transition-transform duration-500 ease-smooth hover:scale-[1.04]"
           />
         ) : (
-          <div className="h-full w-full grid place-items-center text-ink-faint text-xs">
-            No image
+          // No photo yet: the shop's mark, quietly, rather than the words
+          // "No image" on a grey square.
+          <div className="h-full w-full grid place-items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="" className="h-20 w-auto opacity-25" />
           </div>
         )}
       </button>
