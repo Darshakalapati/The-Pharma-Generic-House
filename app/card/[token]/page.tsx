@@ -92,6 +92,13 @@ export const viewport: Viewport = {
  *   Family   the other cards kept on this phone
  */
 
+/**
+ * The shop's name in the header: as large as fits on one line beside the
+ * language button on this phone. The name is about 13.3 times its type size
+ * wide, and 9rem is the page padding, the button and the gap between them.
+ */
+const BRAND_SIZE = 'clamp(0.875rem, calc((min(100vw, 28rem) - 9rem) / 13.3), 1.1875rem)';
+
 /** Small light text on the plum passbook. */
 const ON_PLUM_QUIET = 'text-[#E3D3DE]';
 
@@ -613,7 +620,7 @@ export default async function CardPage({ params }: Params) {
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-5 pb-[calc(6.75rem+env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
         <header className="flex min-h-11 items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-serif text-[0.9375rem] font-medium leading-tight tracking-[-0.01em] min-[360px]:text-[1.0625rem] min-[380px]:text-[1.1875rem]" lang="en" style={NAME_FONT}>
+            <p className="font-serif font-medium leading-tight tracking-[-0.01em]" lang="en" style={{ ...NAME_FONT, fontSize: BRAND_SIZE }}>
               The Pharma Generic House
             </p>
             <p className="eyebrow mt-1 font-semibold">{s.passbook}</p>
