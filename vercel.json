@@ -3,6 +3,10 @@
     {
       "path": "/api/digest",
       "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/loyalty-reminders",
+      "schedule": "30 4 * * *"
     }
   ]
 }

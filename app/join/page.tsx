@@ -8,6 +8,9 @@ import {
   STREAK_MONTHS,
   firstName,
 } from '@/lib/loyalty';
+import { cardStrings, fill } from '@/lib/loyalty-i18n';
+import { getLocale } from '@/lib/i18n';
+import { CardLanguageToggle } from '@/components/loyalty/card-language-toggle';
 import { JoinForm } from './join-form';
 
 export const dynamic = 'force-dynamic';
@@ -28,44 +31,60 @@ export default async function JoinPage({
   const ref = typeof searchParams.ref === 'string' ? searchParams.ref : '';
   const referrer = ref ? await findByReferralCode(createAdminClient(), ref) : null;
 
+  const locale = getLocale();
+  const s = cardStrings(locale);
+  const numbers = { pct: LOYALTY_DISCOUNT_PERCENT, total: STREAK_MONTHS };
+
   return (
-    <main className="min-h-[100dvh] bg-bg pb-10">
+    <main className={`min-h-[100dvh] bg-bg pb-10${locale === 'te' ? ' lang-te' : ''}`}>
       <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-5 pt-[max(1.75rem,env(safe-area-inset-top))]">
-        <div className="flex items-center gap-3">
-          <Image src="/logo.png" alt="" width={491} height={498} className="h-10 w-auto" priority />
-          <p className="font-serif text-[1.0625rem] font-medium tracking-[-0.01em] text-ink">
-            The Pharma Generic House
-          </p>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <Image src="/logo.png" alt="" width={491} height={498} className="h-10 w-auto" priority />
+            <p className="font-serif text-[1.0625rem] font-medium leading-tight tracking-[-0.01em] text-ink" lang="en">
+              The Pharma Generic House
+            </p>
+          </div>
+          <CardLanguageToggle locale={locale} label={s.switchTo} ariaLabel={s.switchAria} />
         </div>
 
         <div>
           {referrer ? (
             <p className="eyebrow eyebrow--teal">
-              {firstName(referrer.name)} invited you
+              {fill(s.joinInvited, { name: firstName(referrer.name) })}
             </p>
           ) : (
-            <p className="eyebrow">Free loyalty card</p>
+            <p className="eyebrow">{s.joinEyebrow}</p>
           )}
           <h1 className="mt-2 font-serif text-[2rem] font-medium leading-[1.1] tracking-[-0.02em] text-ink">
-            {referrer
-              ? `${FRIEND_PERCENT}% off a protein powder, on us`
-              : 'Your card, right on your phone'}
+            {referrer ? fill(s.joinTitleInvited, { pct: FRIEND_PERCENT }) : s.joinTitle}
           </h1>
           <ul className="mt-4 space-y-2 text-[0.9375rem] leading-relaxed text-ink-muted">
-            {referrer && (
-              <li>
-                • Your welcome gift: {FRIEND_PERCENT}% off one protein powder, any brand.
-              </li>
-            )}
-            <li>
-              • Buy your monthly medicines here {STREAK_MONTHS} months in a row, and the next 2
-              months are {LOYALTY_DISCOUNT_PERCENT}% off.
-            </li>
-            <li>• Invite friends and earn protein powder rewards.</li>
+            {referrer && <li>• {fill(s.joinBulletWelcome, { pct: FRIEND_PERCENT })}</li>}
+            <li>• {fill(s.joinBulletStreak, numbers)}</li>
+            <li>• {s.joinBulletFriends}</li>
           </ul>
         </div>
 
-        <JoinForm refCode={referrer ? referrer.referral_code : null} badRef={!!ref && !referrer} />
+        <JoinForm
+          refCode={referrer ? referrer.referral_code : null}
+          badRef={!!ref && !referrer}
+          strings={{
+            name: s.formName,
+            namePlaceholder: s.formNamePlaceholder,
+            mobile: s.formMobile,
+            submit: s.formSubmit,
+            finePrint: s.formFinePrint,
+            badRefLink: s.errBadRefLink,
+            errors: {
+              invalidName: s.errInvalidName,
+              invalidPhone: s.errInvalidPhone,
+              exists: s.errExists,
+              badReferrer: s.errBadReferrer,
+              failed: s.errFailed,
+            },
+          }}
+        />
       </div>
     </main>
   );

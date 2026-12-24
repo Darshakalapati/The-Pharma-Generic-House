@@ -7,6 +7,7 @@ import { StreakMeter } from '@/components/loyalty/streak-meter';
 import { createClient } from '@/lib/supabase/server';
 import { loadCard } from '@/lib/loyalty-server';
 import {
+  cardLevel,
   cardPath,
   cardStatus,
   cardWhatsAppText,
@@ -33,6 +34,7 @@ export default async function AdminLoyaltyCustomerPage({
 
   const { customer, visits, rewards, friends, referrerName } = card;
   const status = cardStatus(visits);
+  const levelLabel = { plum: 'Plum', silver: 'Silver', gold: 'Gold' }[cardLevel(status)];
   const cardUrl = `${requestOrigin()}${cardPath(customer.card_token)}`;
   const sendLink = whatsappLink(`91${customer.phone}`, cardWhatsAppText(customer.name, cardUrl));
 
@@ -48,7 +50,7 @@ export default async function AdminLoyaltyCustomerPage({
         title={customer.name}
         description={`${formatPhone(customer.phone)} · Friend code ${customer.referral_code}${
           referrerName ? ` · Invited by ${referrerName}` : ''
-        } · Card since ${formatDate(customer.created_at)}`}
+        } · Card since ${formatDate(customer.created_at)} · ${levelLabel} card`}
       />
 
       <LoyaltyCustomerPanel

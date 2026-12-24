@@ -10,10 +10,13 @@ export function StreakMeter({
   completed,
   current,
   className,
+  offLabel = `${LOYALTY_DISCOUNT_PERCENT}% off`,
 }: {
   completed: number;
   current?: number;
   className?: string;
+  /** Label under the two bonus months; the card passes it in Telugu. */
+  offLabel?: string;
 }) {
   return (
     <div className={cn('w-full', className)}>
@@ -38,8 +41,8 @@ export function StreakMeter({
                 {n}
               </span>
               {bonus && (
-                <span className="text-[0.625rem] font-semibold uppercase tracking-[0.08em] text-teal-deep">
-                  {LOYALTY_DISCOUNT_PERCENT}% off
+                <span className="text-[0.625rem] font-semibold text-center uppercase leading-tight tracking-[0.08em] text-teal-deep">
+                  {offLabel}
                 </span>
               )}
             </li>

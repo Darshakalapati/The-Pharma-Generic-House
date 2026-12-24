@@ -1,29 +1,40 @@
 import type { Metadata, Viewport } from 'next';
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Gift, MessageCircle, Phone, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { Gift, MessageCircle, Phone, ShieldCheck, Sparkles, Tag, Users } from 'lucide-react';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
-import { loadCard } from '@/lib/loyalty-server';
+import { activeOffers, loadCard } from '@/lib/loyalty-server';
 import {
   FRIEND_PERCENT,
+  GOLD_FROM,
   LOYALTY_DISCOUNT_PERCENT,
   REFERRER_PERCENT,
+  REWARD_ITEM,
+  SILVER_FROM,
   STREAK_MONTHS,
+  cardLevel,
   cardPath,
   cardStatus,
   firstName,
   formatMonth,
-  inviteWhatsAppText,
   joinPath,
+  monthsCounted,
   shopMonth,
+  type CardLevel,
 } from '@/lib/loyalty';
+import { cardStrings, fill, type CardStrings } from '@/lib/loyalty-i18n';
+import { getLocale } from '@/lib/i18n';
 import { qrSvg } from '@/lib/qr';
 import { requestOrigin } from '@/lib/request-origin';
-import { SHOP_ADDRESS_LINES, SHOP_PHONE, SHOP_PHONE_TEL } from '@/lib/constants';
+import { SHOP_ADDRESS_LINES, SHOP_PHONE, SHOP_PHONE_TEL, SHOP_WHATSAPP } from '@/lib/constants';
+import { whatsappLink } from '@/lib/utils';
 import { StreakMeter } from '@/components/loyalty/streak-meter';
 import { AddToHome } from '@/components/loyalty/add-to-home';
+import { CardReminders } from '@/components/loyalty/card-reminders';
+import { CardLanguageToggle } from '@/components/loyalty/card-language-toggle';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,14 +55,75 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/**
+ * How the card looks at each level. Same layout throughout — only the
+ * surface and the ink on it change, so the card a customer knows simply
+ * turns silver, then gold.
+ */
+const LEVEL_LOOK: Record<
+  CardLevel,
+  { surface?: CSSProperties; card: string; muted: string; faint: string; ring: string; logo: string; chip: string }
+> = {
+  plum: {
+    card: 'bg-plum-deep text-bg',
+    muted: 'text-bg/70',
+    faint: 'text-bg/60',
+    ring: 'border-white/10',
+    logo: 'bg-bg',
+    chip: 'border-white/25 text-bg/85',
+  },
+  silver: {
+    surface: {
+      background:
+        'linear-gradient(135deg, #F7F7F9 0%, #D9DAE1 38%, #F1F1F4 62%, #C6C8D1 100%)',
+    },
+    card: 'text-ink',
+    muted: 'text-ink/70',
+    faint: 'text-ink/55',
+    ring: 'border-black/[0.07]',
+    logo: 'bg-white',
+    chip: 'border-black/20 text-ink/80',
+  },
+  gold: {
+    surface: {
+      background:
+        'linear-gradient(135deg, #F8ECC4 0%, #DFB95F 38%, #F3E2A8 62%, #C99B3B 100%)',
+    },
+    card: 'text-[#2A0F25]',
+    muted: 'text-[#2A0F25]/75',
+    faint: 'text-[#2A0F25]/60',
+    ring: 'border-[#2A0F25]/10',
+    logo: 'bg-white/90',
+    chip: 'border-[#2A0F25]/30 text-[#2A0F25]/85',
+  },
+};
+
+/** Bold the "60% off" / "60% తగ్గింపు" runs inside a sentence. */
+function Emphasised({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\d+%(?: off| తగ్గింపు)?)/).map((part, i) =>
+        /^\d+%/.test(part) ? <strong key={i}>{part}</strong> : <span key={i}>{part}</span>
+      )}
+    </>
+  );
+}
+
 export default async function CardPage({ params }: Params) {
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(params.token)) notFound();
 
-  const card = await loadCard(createAdminClient(), { token: params.token });
+  const db = createAdminClient();
+  const [card, offers] = await Promise.all([loadCard(db, { token: params.token }), activeOffers(db)]);
   if (!card) notFound();
+
+  const locale = getLocale();
+  const s = cardStrings(locale);
 
   const { customer, visits, rewards, friends, referrerName } = card;
   const status = cardStatus(visits);
+  const level = cardLevel(status);
+  const look = LEVEL_LOOK[level];
+  const counted = monthsCounted(status);
   const origin = requestOrigin();
   const cardUrl = `${origin}${cardPath(customer.card_token)}`;
   const joinUrl = `${origin}${joinPath(customer.referral_code)}`;
@@ -64,10 +136,23 @@ export default async function CardPage({ params }: Params) {
 
   const available = rewards.filter((r) => r.status === 'available');
   const waitingFriends = friends.filter((f) => !f.purchased);
-  const member = formatMonth(shopMonth(new Date(customer.created_at)));
+  const member = formatMonth(shopMonth(new Date(customer.created_at)), locale);
+  const levelName = level === 'gold' ? s.levelGold : level === 'silver' ? s.levelSilver : s.levelPlum;
+  const nextLevelNote =
+    counted < SILVER_FROM
+      ? fill(s.silverFrom, { n: SILVER_FROM })
+      : counted < GOLD_FROM
+        ? fill(s.goldFrom, { n: GOLD_FROM })
+        : null;
+  const itemName = (item: string) =>
+    item === REWARD_ITEM ? s.proteinPowder : locale === 'en' ? item.toLowerCase() : item;
 
   return (
-    <main className="min-h-[100dvh] bg-bg pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <main
+      className={`min-h-[100dvh] bg-bg pb-[max(2rem,env(safe-area-inset-bottom))]${
+        locale === 'te' ? ' lang-te' : ''
+      }`}
+    >
       {user && (
         <Link
           href={`/admin/loyalty/${customer.id}`}
@@ -78,29 +163,34 @@ export default async function CardPage({ params }: Params) {
       )}
 
       <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pt-[max(1.25rem,env(safe-area-inset-top))]">
+        <div className="flex justify-end">
+          <CardLanguageToggle locale={locale} label={s.switchTo} ariaLabel={s.switchAria} />
+        </div>
+
         {/* The card itself */}
         <section
-          className="relative overflow-hidden rounded-[1.5rem] bg-plum-deep p-6 text-bg shadow-elevated"
-          aria-label="Loyalty card"
+          className={`relative overflow-hidden rounded-[1.5rem] p-6 shadow-elevated ${look.card}`}
+          style={look.surface}
+          aria-label={`${s.loyaltyCard} — ${levelName}`}
         >
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full border border-white/10"
+            className={`pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full border ${look.ring}`}
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-4 -top-8 h-32 w-32 rounded-full border border-white/10"
+            className={`pointer-events-none absolute -right-4 -top-8 h-32 w-32 rounded-full border ${look.ring}`}
           />
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-bg">
+            <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${look.logo}`}>
               <Image src="/logo.png" alt="" width={491} height={498} className="h-8 w-auto" priority />
             </span>
             <div className="leading-tight">
-              <p className="font-serif text-[1rem] font-medium tracking-[-0.01em]">
+              <p className="font-serif text-[1rem] font-medium tracking-[-0.01em]" lang="en">
                 The Pharma Generic House
               </p>
-              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-bg/70">
-                Loyalty card
+              <p className={`mt-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em] ${look.muted}`}>
+                {s.loyaltyCard}
               </p>
             </div>
           </div>
@@ -108,13 +198,18 @@ export default async function CardPage({ params }: Params) {
           <p className="mt-8 font-serif text-[1.875rem] font-medium leading-[1.1] tracking-[-0.02em]">
             {customer.name}
           </p>
+          <p
+            className={`mt-3 inline-flex rounded-full border px-3 py-1 text-[0.6875rem] font-semibold uppercase leading-[1.4] tracking-[0.14em] ${look.chip}`}
+          >
+            {levelName}
+          </p>
           <div className="mt-4 flex items-end justify-between gap-4 text-[0.8125rem]">
             <div>
-              <p className="text-bg/60">Member since</p>
+              <p className={look.faint}>{s.memberSince}</p>
               <p className="font-medium">{member}</p>
             </div>
             <div className="text-right">
-              <p className="text-bg/60">Friend code</p>
+              <p className={look.faint}>{s.friendCode}</p>
               <p className="font-medium tracking-[0.06em]">{customer.referral_code}</p>
             </div>
           </div>
@@ -125,46 +220,48 @@ export default async function CardPage({ params }: Params) {
           <div
             className="aspect-square w-full max-w-[13rem] [&_svg]:h-full [&_svg]:w-full"
             role="img"
-            aria-label="Your card QR code"
+            aria-label={s.qrAria}
             dangerouslySetInnerHTML={{ __html: qr }}
           />
-          <p className="mt-4 text-center text-[0.9375rem] font-medium text-ink">
-            Show this at the counter every month
-          </p>
+          <p className="mt-4 text-center text-[0.9375rem] font-medium text-ink">{s.showAtCounter}</p>
         </section>
 
         {/* This month */}
         <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-          <p className="eyebrow">Monthly visits</p>
-          <StatusLine status={status} />
+          <p className="eyebrow">{s.monthlyVisits}</p>
+          <StatusLine status={status} s={s} />
           <StreakMeter
             className="mt-5"
-            completed={status.state === 'done' ? status.thisMonthPosition : status.completed}
+            completed={counted}
             current={status.thisMonthPosition}
+            offLabel={fill(s.pctOff, { pct: LOYALTY_DISCOUNT_PERCENT })}
           />
-          <p className="mt-5 text-[0.8125rem] leading-relaxed text-ink-muted">
-            Buy your monthly medicines here for {STREAK_MONTHS} months in a row, and your next 2
-            months are {LOYALTY_DISCOUNT_PERCENT}% off the whole bill. One visit counts per month.
-            Missing a month starts the count again.
+          {nextLevelNote && (
+            <p className="mt-4 text-[0.8125rem] font-medium text-plum">{nextLevelNote}</p>
+          )}
+          <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink-muted">
+            {fill(s.rules, { total: STREAK_MONTHS, pct: LOYALTY_DISCOUNT_PERCENT })}
           </p>
         </section>
 
         {/* Rewards */}
         {(available.length > 0 || waitingFriends.length > 0) && (
           <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-            <p className="eyebrow">Your rewards</p>
+            <p className="eyebrow">{s.yourRewards}</p>
             <ul className="mt-3 space-y-3">
               {available.map((r) => (
                 <li key={r.id} className="flex items-start gap-3 rounded-xl bg-teal-tint p-4">
                   <Gift className="mt-0.5 h-5 w-5 shrink-0 text-teal-deep" />
                   <div>
                     <p className="font-medium text-ink">
-                      {r.percent}% off one {r.item.toLowerCase()}
+                      {fill(s.rewardLine, { pct: r.percent, item: itemName(r.item) })}
                     </p>
                     <p className="mt-0.5 text-[0.8125rem] text-ink-muted">
                       {r.kind === 'friend_welcome'
-                        ? `Welcome gift${referrerName ? ` — invited by ${referrerName}` : ''}. Ready at the counter.`
-                        : 'For inviting a friend. Ready at the counter.'}
+                        ? referrerName
+                          ? fill(s.welcomeGiftFrom, { name: referrerName })
+                          : s.welcomeGift
+                        : s.forInviting}
                     </p>
                   </div>
                 </li>
@@ -173,10 +270,11 @@ export default async function CardPage({ params }: Params) {
                 <li key={f.id} className="flex items-start gap-3 rounded-xl bg-sand/60 p-4">
                   <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-plum-soft" />
                   <div>
-                    <p className="font-medium text-ink">{firstName(f.name)} joined with your code</p>
+                    <p className="font-medium text-ink">
+                      {fill(s.friendJoined, { name: firstName(f.name) })}
+                    </p>
                     <p className="mt-0.5 text-[0.8125rem] text-ink-muted">
-                      Your {REFERRER_PERCENT}% off a protein powder unlocks after their first
-                      purchase.
+                      {fill(s.friendPending, { pct: REFERRER_PERCENT })}
                     </p>
                   </div>
                 </li>
@@ -185,33 +283,111 @@ export default async function CardPage({ params }: Params) {
           </section>
         )}
 
+        {/* Offers from the shop — edited in Admin › Loyalty cards › Offers */}
+        {offers.length > 0 && (
+          <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+            <div className="flex items-center gap-2">
+              <Tag className="h-4 w-4 text-plum" aria-hidden />
+              <p className="eyebrow">{s.offersTitle}</p>
+            </div>
+            <ul className="mt-3 space-y-3">
+              {offers.map((o) => {
+                const title = (locale === 'te' && o.title_te?.trim()) || o.title_en;
+                const text = (locale === 'te' && o.body_te?.trim()) || o.body_en?.trim() || '';
+                const until = o.ends_on
+                  ? new Intl.DateTimeFormat(locale === 'te' ? 'te-IN' : 'en-IN', {
+                      day: 'numeric',
+                      month: 'long',
+                      timeZone: 'UTC',
+                    }).format(new Date(`${o.ends_on}T00:00:00Z`))
+                  : null;
+                return (
+                  <li key={o.id} className="rounded-xl bg-plum-tint p-4">
+                    <p className="font-serif text-[1.125rem] font-medium leading-snug tracking-[-0.01em] text-ink">
+                      {title}
+                    </p>
+                    {text && (
+                      <p className="mt-1 whitespace-pre-line text-[0.9375rem] leading-relaxed text-ink-muted">
+                        {text}
+                      </p>
+                    )}
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                      <a
+                        href={whatsappLink(SHOP_WHATSAPP, fill(s.offerWhatsAppText, { title }))}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-[0.9375rem] font-medium text-plum"
+                      >
+                        <MessageCircle className="h-4 w-4" /> {s.askOnWhatsApp}
+                      </a>
+                      {until && (
+                        <span className="text-[0.8125rem] text-ink-muted">
+                          {fill(s.offerUntil, { date: until })}
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
         {/* Invite */}
         <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-plum" />
-            <p className="eyebrow">Invite a friend</p>
+            <p className="eyebrow">{s.inviteTitle}</p>
           </div>
           <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink">
-            Your friend gets <strong>{FRIEND_PERCENT}% off</strong> a protein powder. After their
-            first purchase, you get <strong>{REFERRER_PERCENT}% off</strong> one too.
+            <Emphasised text={fill(s.inviteBody, { friend: FRIEND_PERCENT, you: REFERRER_PERCENT })} />
           </p>
           <a
-            href={`https://wa.me/?text=${encodeURIComponent(inviteWhatsAppText(joinUrl))}`}
+            href={`https://wa.me/?text=${encodeURIComponent(
+              fill(s.inviteText, { pct: FRIEND_PERCENT, url: joinUrl })
+            )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1F7A4D] text-[0.9375rem] font-medium text-white active:opacity-90"
+            className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1F7A4D] px-4 py-2.5 text-[0.9375rem] font-medium text-white active:opacity-90"
           >
-            <MessageCircle className="h-4 w-4" /> Share on WhatsApp
+            <MessageCircle className="h-4 w-4" /> {s.share}
           </a>
           {friends.length > 0 && (
             <p className="mt-3 text-center text-[0.8125rem] text-ink-muted">
-              {friends.length} {friends.length === 1 ? 'friend has' : 'friends have'} joined with
-              your code
+              {friends.length === 1 ? s.friendsJoinedOne : fill(s.friendsJoinedMany, { n: friends.length })}
             </p>
           )}
         </section>
 
-        <AddToHome cardPath={cardPath(customer.card_token)} />
+        <CardReminders
+          token={customer.card_token}
+          locale={locale}
+          strings={{
+            title: s.remindTitle,
+            body: s.remindBody,
+            turnOn: s.remindOn,
+            isOn: s.remindIsOn,
+            isOnBody: s.remindIsOnBody,
+            turnOff: s.remindOff,
+            iosHint: s.remindIosHint,
+            blocked: s.remindBlocked,
+            failed: s.remindFailed,
+          }}
+        />
+
+        <AddToHome
+          cardPath={cardPath(customer.card_token)}
+          strings={{
+            title: s.homeTitle,
+            installBody: s.homeInstallBody,
+            installButton: s.homeInstallButton,
+            iosStep1: s.homeIosStep1,
+            iosStep2: s.homeIosStep2,
+            androidStep1: s.homeAndroidStep1,
+            androidStep2: s.homeAndroidStep2,
+            hide: s.homeHide,
+          }}
+        />
 
         <footer className="px-1 pt-2 text-center text-[0.8125rem] leading-relaxed text-ink-muted">
           <a href={`tel:${SHOP_PHONE_TEL}`} className="inline-flex items-center gap-1.5 font-medium text-plum">
@@ -224,34 +400,30 @@ export default async function CardPage({ params }: Params) {
   );
 }
 
-function StatusLine({ status }: { status: ReturnType<typeof cardStatus> }) {
+function StatusLine({ status, s }: { status: ReturnType<typeof cardStatus>; s: CardStrings }) {
+  const pct = LOYALTY_DISCOUNT_PERCENT;
+  const n = status.thisMonthPosition;
   let title: string;
   let detail: string;
 
   if (status.thisMonthDiscount > 0) {
-    title =
-      status.state === 'done'
-        ? `${LOYALTY_DISCOUNT_PERCENT}% off this month`
-        : `Your ${LOYALTY_DISCOUNT_PERCENT}% month is here`;
-    detail =
-      status.state === 'done'
-        ? `Month ${status.thisMonthPosition} — every bill this month is ${LOYALTY_DISCOUNT_PERCENT}% off.`
-        : `Visit this month and your whole bill is ${LOYALTY_DISCOUNT_PERCENT}% off.`;
+    title = fill(status.state === 'done' ? s.discountDoneTitle : s.discountDueTitle, { pct });
+    detail = fill(status.state === 'done' ? s.discountDoneDetail : s.discountDueDetail, { pct, n });
   } else if (status.state === 'done') {
-    title = `Month ${status.thisMonthPosition} of ${STREAK_MONTHS} done`;
-    const left = STREAK_MONTHS - status.thisMonthPosition;
+    title = fill(s.doneTitle, { n, total: STREAK_MONTHS });
+    const left = STREAK_MONTHS - n;
     detail =
       left === 0
-        ? `Come back next month for ${LOYALTY_DISCOUNT_PERCENT}% off.`
-        : `${left} more ${left === 1 ? 'month' : 'months'} to your ${LOYALTY_DISCOUNT_PERCENT}% months.`;
+        ? fill(s.doneNextDiscount, { pct })
+        : left === 1
+          ? fill(s.doneMoreOne, { pct })
+          : fill(s.doneMoreMany, { pct, left });
   } else if (status.state === 'due') {
-    title = `Month ${status.thisMonthPosition} is waiting`;
-    detail = 'Visit this month to keep your streak going.';
+    title = fill(s.dueTitle, { n });
+    detail = s.dueDetail;
   } else {
-    title = status.streakBroken ? 'Start a new streak' : 'Start your 12 months';
-    detail = status.streakBroken
-      ? 'A month was missed, so the count starts again with your next visit.'
-      : 'Your first visit counts as month 1.';
+    title = status.streakBroken ? s.startAgainTitle : fill(s.startTitle, { total: STREAK_MONTHS });
+    detail = status.streakBroken ? s.brokenDetail : s.startDetail;
   }
 
   return (

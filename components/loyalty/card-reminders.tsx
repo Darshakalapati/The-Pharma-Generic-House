@@ -1,0 +1,224 @@
+'use client';
+
+import * as React from 'react';
+import { Bell, BellRing, Loader2 } from 'lucide-react';
+import { removeCardReminder, saveCardReminder } from '@/app/card/actions';
+
+type State =
+  | 'loading'
+  /** This browser can never show notifications (and it is not an iPhone waiting to be installed). */
+  | 'unsupported'
+  /** iPhone in Safari: notifications only work once the card is on the home screen. */
+  | 'ios-install'
+  | 'off'
+  | 'on'
+  | 'blocked';
+
+export interface ReminderStrings {
+  title: string;
+  body: string;
+  turnOn: string;
+  isOn: string;
+  isOnBody: string;
+  turnOff: string;
+  iosHint: string;
+  blocked: string;
+  failed: string;
+}
+
+/** VAPID keys are base64url; the browser wants raw bytes. */
+function keyBytes(base64: string): Uint8Array<ArrayBuffer> {
+  const padding = '='.repeat((4 - (base64.length % 4)) % 4);
+  const raw = window.atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+  const out = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+const SW_URL = '/card-sw.js';
+const SW_SCOPE = '/card/';
+
+/**
+ * "Remind me every month" on the customer's card.
+ *
+ * Turning it on registers the card's own service worker (scope /card/),
+ * asks the phone for notification permission, and saves the subscription
+ * against this card. The reminders themselves are sent by the daily job in
+ * app/api/loyalty-reminders.
+ *
+ * Renders nothing when the server has no VAPID key or the browser cannot do
+ * push at all, so the card never shows a button that cannot work.
+ */
+export function CardReminders({
+  token,
+  locale,
+  strings,
+}: {
+  token: string;
+  locale: 'en' | 'te';
+  strings: ReminderStrings;
+}) {
+  const vapid = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '';
+  const [state, setState] = React.useState<State>('loading');
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState(false);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const ua = navigator.userAgent;
+      const ios = /iPhone|iPad|iPod/.test(ua) || (ua.includes('Mac') && 'ontouchend' in document);
+      const standalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true;
+      const supported =
+        'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+      let next: State;
+      if (!supported) next = ios && !standalone ? 'ios-install' : 'unsupported';
+      else if (Notification.permission === 'denied') next = 'blocked';
+      else {
+        next = 'off';
+        try {
+          const reg = await navigator.serviceWorker.getRegistration(SW_SCOPE);
+          const sub = reg && reg.scope.endsWith(SW_SCOPE) ? await reg.pushManager.getSubscription() : null;
+          if (sub && Notification.permission === 'granted') {
+            next = 'on';
+            // Keep the saved row current (language may have changed, or the
+            // row may have been pruned). Best-effort.
+            const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+            void saveCardReminder({
+              token,
+              endpoint: json.endpoint ?? '',
+              keys: { p256dh: json.keys?.p256dh ?? '', auth: json.keys?.auth ?? '' },
+              locale,
+            });
+          }
+        } catch {
+          /* stays 'off' */
+        }
+      }
+      if (!cancelled) setState(next);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, locale]);
+
+  const turnOn = async () => {
+    setBusy(true);
+    setError(false);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setState(permission === 'denied' ? 'blocked' : 'off');
+        return;
+      }
+      const reg = await navigator.serviceWorker.register(SW_URL, { scope: SW_SCOPE });
+      // subscribe() needs an active worker; `ready` resolves once this page's
+      // most specific registration (the /card/ one) has one.
+      await navigator.serviceWorker.ready;
+      const sub =
+        (await reg.pushManager.getSubscription()) ??
+        (await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: keyBytes(vapid),
+        }));
+      const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+      const res = await saveCardReminder({
+        token,
+        endpoint: json.endpoint ?? '',
+        keys: { p256dh: json.keys?.p256dh ?? '', auth: json.keys?.auth ?? '' },
+        locale,
+      });
+      if (!res.ok) throw new Error('save failed');
+      setState('on');
+    } catch (err) {
+      console.warn('[card] reminders could not be turned on:', err);
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const turnOff = async () => {
+    setBusy(true);
+    try {
+      const reg = await navigator.serviceWorker.getRegistration(SW_SCOPE);
+      // getRegistration falls back to a wider scope (the admin worker at /) if
+      // the card's own worker is missing — never touch that one.
+      const sub = reg && reg.scope.endsWith(SW_SCOPE) ? await reg.pushManager.getSubscription() : null;
+      if (sub) {
+        await removeCardReminder({ token, endpoint: sub.endpoint });
+        await sub.unsubscribe();
+      }
+      setState('off');
+    } catch {
+      /* leave as is */
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!vapid || state === 'loading' || state === 'unsupported') return null;
+
+  return (
+    <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+      <div className="flex items-center gap-2">
+        {state === 'on' ? (
+          <BellRing className="h-4 w-4 text-teal-deep" aria-hidden />
+        ) : (
+          <Bell className="h-4 w-4 text-plum" aria-hidden />
+        )}
+        <p className="eyebrow">{strings.title}</p>
+      </div>
+
+      {state === 'on' ? (
+        <div className="mt-2 flex items-start justify-between gap-4">
+          <div>
+            <p className="font-medium text-ink">{strings.isOn}</p>
+            <p className="mt-0.5 text-[0.875rem] leading-relaxed text-ink-muted">{strings.isOnBody}</p>
+          </div>
+          <button
+            type="button"
+            onClick={turnOff}
+            disabled={busy}
+            className="shrink-0 rounded-full border border-line px-3.5 py-2 text-[0.8125rem] font-medium text-ink-muted active:bg-sand disabled:opacity-60"
+          >
+            {strings.turnOff}
+          </button>
+        </div>
+      ) : (
+        <>
+          <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink">{strings.body}</p>
+          {state === 'ios-install' && (
+            <p className="mt-3 rounded-xl bg-sand/60 px-4 py-3 text-[0.875rem] leading-relaxed text-ink">
+              {strings.iosHint}
+            </p>
+          )}
+          {state === 'blocked' && (
+            <p className="mt-3 rounded-xl bg-sand/60 px-4 py-3 text-[0.875rem] leading-relaxed text-ink">
+              {strings.blocked}
+            </p>
+          )}
+          {state === 'off' && (
+            <button
+              type="button"
+              onClick={turnOn}
+              disabled={busy}
+              className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-plum px-4 py-2.5 text-[0.9375rem] font-medium text-bg active:bg-plum-deep disabled:opacity-60"
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
+              {strings.turnOn}
+            </button>
+          )}
+          {error && (
+            <p role="alert" className="mt-3 text-[0.875rem] text-plum-deep">
+              {strings.failed}
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

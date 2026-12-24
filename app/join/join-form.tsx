@@ -6,22 +6,32 @@ import { Loader2 } from 'lucide-react';
 import { SHOP_PHONE, SHOP_PHONE_TEL } from '@/lib/constants';
 import { joinLoyalty, type JoinResult } from './actions';
 
-const MESSAGES: Record<Exclude<JoinResult, { ok: true }>['error'], string> = {
-  invalidName: 'Please enter your name.',
-  invalidPhone: 'Please enter a 10-digit mobile number.',
-  exists:
-    'This number already has a card. Ask us at the counter and we will send it to you on WhatsApp.',
-  badReferrer: 'That invite code was not found. You can still get a card without it.',
-  failed: 'Something went wrong. Please try again, or ask us at the counter.',
-};
+export interface JoinStrings {
+  name: string;
+  namePlaceholder: string;
+  mobile: string;
+  submit: string;
+  finePrint: string;
+  badRefLink: string;
+  errors: Record<Exclude<JoinResult, { ok: true }>['error'], string>;
+}
 
-export function JoinForm({ refCode, badRef }: { refCode: string | null; badRef: boolean }) {
+export function JoinForm({
+  refCode,
+  badRef,
+  strings,
+}: {
+  refCode: string | null;
+  badRef: boolean;
+  strings: JoinStrings;
+}) {
+  const MESSAGES = strings.errors;
   const router = useRouter();
   const [name, setName] = React.useState('');
   const [phone, setPhone] = React.useState('');
   const [website, setWebsite] = React.useState('');
   const [error, setError] = React.useState<string | null>(
-    badRef ? 'That invite link was not recognised. You can still get a card.' : null
+    badRef ? strings.badRefLink : null
   );
   const [busy, setBusy] = React.useState(false);
 
@@ -48,7 +58,7 @@ export function JoinForm({ refCode, badRef }: { refCode: string | null; badRef: 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-soft">
       <label className="flex flex-col gap-1.5">
-        <span className="text-[0.875rem] font-medium text-ink">Your name</span>
+        <span className="text-[0.875rem] font-medium text-ink">{strings.name}</span>
         <input
           className={field}
           value={name}
@@ -57,11 +67,11 @@ export function JoinForm({ refCode, badRef }: { refCode: string | null; badRef: 
           required
           minLength={2}
           maxLength={80}
-          placeholder="e.g. Ravi Kumar"
+          placeholder={strings.namePlaceholder}
         />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className="text-[0.875rem] font-medium text-ink">Mobile number</span>
+        <span className="text-[0.875rem] font-medium text-ink">{strings.mobile}</span>
         <div className="flex">
           <span className="grid h-14 place-items-center rounded-l-xl border border-r-0 border-line bg-sand/60 px-3.5 text-[1.0625rem] text-ink-muted">
             +91
@@ -100,12 +110,12 @@ export function JoinForm({ refCode, badRef }: { refCode: string | null; badRef: 
       <button
         type="submit"
         disabled={busy}
-        className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-plum text-[1.0625rem] font-medium text-bg active:bg-plum-deep disabled:opacity-60"
+        className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-plum px-4 py-2.5 text-[1.0625rem] font-medium text-bg active:bg-plum-deep disabled:opacity-60"
       >
-        {busy && <Loader2 className="h-4 w-4 animate-spin" />} Get my card
+        {busy && <Loader2 className="h-4 w-4 animate-spin" />} {strings.submit}
       </button>
       <p className="text-center text-[0.8125rem] leading-relaxed text-ink-muted">
-        Free. We use your number only for your card. Questions?{' '}
+        {strings.finePrint}{' '}
         <a href={`tel:${SHOP_PHONE_TEL}`} className="font-medium text-plum">
           {SHOP_PHONE}
         </a>

@@ -1,10 +1,23 @@
 import Link from 'next/link';
-import { Printer } from 'lucide-react';
+import { MessageCircle, Printer, Tag } from 'lucide-react';
 import { PageHeader } from '@/components/admin/page-header';
 import { LoyaltyConsole } from '@/components/admin/loyalty-console';
 import { createClient } from '@/lib/supabase/server';
-import { formatPhone, shopMonth, type LoyaltyCustomer } from '@/lib/loyalty';
-import { formatDate } from '@/lib/utils';
+import {
+  LOYALTY_DISCOUNT_PERCENT,
+  REMINDER_DAYS,
+  cardPath,
+  formatMonth,
+  formatPhone,
+  lastDayOfMonth,
+  reminderWhatsAppText,
+  shopMonth,
+  type DueMember,
+  type LoyaltyCustomer,
+} from '@/lib/loyalty';
+import { membersDue } from '@/lib/loyalty-server';
+import { requestOrigin } from '@/lib/request-origin';
+import { formatDate, whatsappLink } from '@/lib/utils';
 
 export const metadata = { title: 'Loyalty cards' };
 export const dynamic = 'force-dynamic';
@@ -31,6 +44,21 @@ export default async function AdminLoyaltyPage() {
 
   const tableMissing = cards.error?.code === '42P01';
 
+  // Members with a streak at stake: came in last month, not yet this month.
+  let due: DueMember[] = [];
+  let remindersOn = 0;
+  if (!tableMissing) {
+    try {
+      due = await membersDue(supabase);
+      const { data: subs } = await supabase.from('loyalty_push_subscriptions').select('customer_id');
+      remindersOn = new Set(((subs as { customer_id: string }[] | null) ?? []).map((r) => r.customer_id)).size;
+    } catch (err) {
+      console.error('[admin/loyalty] could not load the reminder list:', err);
+    }
+  }
+  const origin = requestOrigin();
+  const DUE_SHOWN = 60;
+
   const stats = [
     { label: 'Cards', value: cards.count ?? 0 },
     { label: 'Visits this month', value: visitsThisMonth.count ?? 0 },
@@ -51,6 +79,13 @@ export default async function AdminLoyaltyPage() {
         title="Loyalty cards"
         description="Scan a customer's card each month. 12 months in a row, then 2 months at 50% off. Friends invited get protein powder rewards."
         actions={
+          <>
+          <Link
+            href="/admin/loyalty/offers"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-brand-line bg-white px-4 text-sm font-medium text-brand-ink hover:bg-brand-cream-warm"
+          >
+            <Tag className="h-4 w-4" /> Card offers
+          </Link>
           <Link
             href="/admin/loyalty-poster"
             target="_blank"
@@ -58,6 +93,7 @@ export default async function AdminLoyaltyPage() {
           >
             <Printer className="h-4 w-4" /> Counter QR poster
           </Link>
+          </>
         }
       />
 
@@ -78,6 +114,61 @@ export default async function AdminLoyaltyPage() {
           </div>
 
           <LoyaltyConsole />
+
+          <section className="mt-8">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 className="font-serif text-lg font-semibold text-brand-ink">
+                Not visited yet in {formatMonth(month)}
+                {due.length > 0 && <span className="ml-2 text-brand-muted">({due.length})</span>}
+              </h2>
+              <p className="text-xs text-brand-muted">
+                {remindersOn} {remindersOn === 1 ? 'member has' : 'members have'} phone reminders on ·
+                sent on the {REMINDER_DAYS.map((d) => `${d}th`).join(' and ')}
+              </p>
+            </div>
+            {due.length === 0 ? (
+              <p className="rounded-2xl border border-brand-line bg-white p-5 text-sm text-brand-muted">
+                Nobody is waiting. Everyone who came in last month has already come in this month.
+              </p>
+            ) : (
+              <>
+                <p className="mb-3 text-sm text-brand-muted">
+                  These members came in last month. If they miss {formatMonth(month)}, their count goes
+                  back to the start. Tap WhatsApp to send a reminder from the shop phone.
+                </p>
+                <ul className="divide-y divide-brand-line overflow-hidden rounded-2xl border border-brand-line bg-white">
+                  {due.slice(0, DUE_SHOWN).map((m) => (
+                    <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+                      <Link href={`/admin/loyalty/${m.id}`} className="min-w-0 flex-1 hover:underline">
+                        <span className="block truncate text-sm font-medium text-brand-ink">{m.name}</span>
+                        <span className="block text-xs text-brand-muted">
+                          {formatPhone(m.phone)} · Month {m.position} waiting
+                          {m.discount > 0 ? ` · ${LOYALTY_DISCOUNT_PERCENT}% month` : ''}
+                        </span>
+                      </Link>
+                      <a
+                        href={whatsappLink(
+                          `91${m.phone}`,
+                          reminderWhatsAppText(m.name, m.position, month, `${origin}${cardPath(m.card_token)}`)
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#25D366] px-3 text-xs font-medium text-white hover:bg-[#1ebe5b]"
+                      >
+                        <MessageCircle className="h-4 w-4" /> Remind
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                {due.length > DUE_SHOWN && (
+                  <p className="mt-2 text-xs text-brand-muted">
+                    Showing the {DUE_SHOWN} longest streaks of {due.length}. Last day to visit:{' '}
+                    {lastDayOfMonth(month)} {formatMonth(month)}.
+                  </p>
+                )}
+              </>
+            )}
+          </section>
 
           <section className="mt-8">
             <h2 className="mb-3 font-serif text-lg font-semibold text-brand-ink">Newest cards</h2>

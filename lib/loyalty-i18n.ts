@@ -1,0 +1,246 @@
+/**
+ * English and Telugu text for the loyalty card, the join page and the
+ * reminder notifications.
+ *
+ * Kept apart from lib/i18n (the public site's dictionary) on purpose: the
+ * card pages live outside the public layout, and this file has no
+ * `next/headers` import, so client components and the cron route can both
+ * use it. The language itself is still the site's `lang` cookie — switching
+ * on the card switches the website too, and the other way round.
+ *
+ * Templates use {token} placeholders; `fill()` replaces them. In the two
+ * "add to home screen" steps, {icon} marks where the browser's icon goes and
+ * *asterisks* mark the menu item to show in bold.
+ */
+
+export type CardLocale = 'en' | 'te';
+
+export function fill(template: string, params: Record<string, string | number> = {}): string {
+  return template.replace(/\{(\w+)\}/g, (match, key) =>
+    key in params ? String(params[key]) : match
+  );
+}
+
+const en = {
+  switchTo: 'తెలుగు',
+  switchAria: 'తెలుగులో చూడండి',
+
+  loyaltyCard: 'Loyalty card',
+  levelPlum: 'Member',
+  levelSilver: 'Silver member',
+  levelGold: 'Gold member',
+  memberSince: 'Member since',
+  friendCode: 'Friend code',
+  qrAria: 'Your card QR code',
+  showAtCounter: 'Show this at the counter every month',
+
+  monthlyVisits: 'Monthly visits',
+  discountDoneTitle: '{pct}% off this month',
+  discountDueTitle: 'Your {pct}% month is here',
+  discountDoneDetail: 'Month {n} — every bill this month is {pct}% off.',
+  discountDueDetail: 'Visit this month and your whole bill is {pct}% off.',
+  doneTitle: 'Month {n} of {total} done',
+  doneNextDiscount: 'Come back next month for {pct}% off.',
+  doneMoreOne: '1 more month to your {pct}% months.',
+  doneMoreMany: '{left} more months to your {pct}% months.',
+  dueTitle: 'Month {n} is waiting',
+  dueDetail: 'Visit this month to keep your streak going.',
+  startTitle: 'Start your {total} months',
+  startAgainTitle: 'Start a new streak',
+  startDetail: 'Your first visit counts as month 1.',
+  brokenDetail: 'A month was missed, so the count starts again with your next visit.',
+  rules:
+    'Buy your monthly medicines here for {total} months in a row, and your next 2 months are {pct}% off the whole bill. One visit counts per month. Missing a month starts the count again.',
+  pctOff: '{pct}% off',
+  silverFrom: 'Silver from month {n}',
+  goldFrom: 'Gold from month {n}',
+
+  yourRewards: 'Your rewards',
+  rewardLine: '{pct}% off one {item}',
+  proteinPowder: 'protein powder',
+  welcomeGift: 'Welcome gift. Ready at the counter.',
+  welcomeGiftFrom: 'Welcome gift — invited by {name}. Ready at the counter.',
+  forInviting: 'For inviting a friend. Ready at the counter.',
+  friendJoined: '{name} joined with your code',
+  friendPending: 'Your {pct}% off a protein powder unlocks after their first purchase.',
+
+  offersTitle: 'Offers for members',
+  offerUntil: 'Until {date}',
+  askOnWhatsApp: 'Ask on WhatsApp',
+  offerWhatsAppText: 'Hello, I saw this offer on my loyalty card: {title}',
+
+  inviteTitle: 'Invite a friend',
+  inviteBody:
+    'Your friend gets {friend}% off a protein powder. After their first purchase, you get {you}% off one too.',
+  share: 'Share on WhatsApp',
+  friendsJoinedOne: '1 friend has joined with your code',
+  friendsJoinedMany: '{n} friends have joined with your code',
+  inviteText:
+    'I buy my medicines at The Pharma Generic House, Governerpeta, Vijayawada. Join with my link and get {pct}% off a protein powder:\n\n{url}',
+
+  remindTitle: 'Monthly reminder',
+  remindBody: 'We will remind you before the month ends, so you never lose your streak.',
+  remindOn: 'Turn on reminders',
+  remindIsOn: 'Reminders are on',
+  remindIsOnBody: 'We will remind you on this phone if a month is about to be missed.',
+  remindOff: 'Turn off',
+  remindIosHint:
+    'On iPhone, add this card to your home screen first. Then open it from there to turn on reminders.',
+  remindBlocked:
+    "Notifications are blocked for this site. Allow them in your phone's settings to get reminders.",
+  remindFailed: 'Could not turn on reminders. Please try again.',
+
+  homeTitle: 'Keep this card on your phone',
+  homeInstallBody: 'Add it to your home screen and it opens like an app.',
+  homeInstallButton: 'Add to home screen',
+  homeIosStep1: 'Open this page in *Safari* and tap {icon} at the bottom',
+  homeIosStep2: 'Choose *Add to Home Screen*',
+  homeAndroidStep1: 'Tap {icon} at the top of Chrome',
+  homeAndroidStep2: 'Choose *Add to Home screen*',
+  homeHide: 'Hide this tip',
+
+  joinEyebrow: 'Free loyalty card',
+  joinInvited: '{name} invited you',
+  joinTitle: 'Your card, right on your phone',
+  joinTitleInvited: '{pct}% off a protein powder, on us',
+  joinBulletWelcome: 'Your welcome gift: {pct}% off one protein powder, any brand.',
+  joinBulletStreak:
+    'Buy your monthly medicines here {total} months in a row, and the next 2 months are {pct}% off.',
+  joinBulletFriends: 'Invite friends and earn protein powder rewards.',
+  formName: 'Your name',
+  formNamePlaceholder: 'e.g. Ravi Kumar',
+  formMobile: 'Mobile number',
+  formSubmit: 'Get my card',
+  formFinePrint: 'Free. We use your number only for your card. Questions?',
+  errInvalidName: 'Please enter your name.',
+  errInvalidPhone: 'Please enter a 10-digit mobile number.',
+  errExists:
+    'This number already has a card. Ask us at the counter and we will send it to you on WhatsApp.',
+  errBadReferrer: 'That invite code was not found. You can still get a card without it.',
+  errFailed: 'Something went wrong. Please try again, or ask us at the counter.',
+  errBadRefLink: 'That invite link was not recognised. You can still get a card.',
+
+  finderTitle: "Your card isn't saved on this phone",
+  finderBody:
+    'Open the card link we sent you on WhatsApp, or ask us at the counter to send it again.',
+  finderCall: 'Call {phone}',
+  finderNew: 'New here? Get a card',
+
+  pushDue: 'Month {n} is waiting. Visit by {day} {month} to keep your streak.',
+  pushDiscount: 'Your {pct}% off month is here. Visit by {day} {month} to use it.',
+};
+
+export type CardStrings = typeof en;
+
+const te: CardStrings = {
+  switchTo: 'English',
+  switchAria: 'View in English',
+
+  loyaltyCard: 'లాయల్టీ కార్డ్',
+  levelPlum: 'మెంబర్',
+  levelSilver: 'సిల్వర్ మెంబర్',
+  levelGold: 'గోల్డ్ మెంబర్',
+  memberSince: 'చేరిన నెల',
+  friendCode: 'ఫ్రెండ్ కోడ్',
+  qrAria: 'మీ కార్డ్ QR కోడ్',
+  showAtCounter: 'ప్రతి నెలా కౌంటర్‌లో ఇది చూపించండి',
+
+  monthlyVisits: 'నెలవారీ కొనుగోళ్లు',
+  discountDoneTitle: 'ఈ నెల {pct}% తగ్గింపు',
+  discountDueTitle: 'మీ {pct}% తగ్గింపు నెల వచ్చేసింది',
+  discountDoneDetail: '{n}వ నెల — ఈ నెలలో ప్రతి బిల్లుపై {pct}% తగ్గింపు.',
+  discountDueDetail: 'ఈ నెల రండి — మీ మొత్తం బిల్లుపై {pct}% తగ్గింపు.',
+  doneTitle: '{total} నెలల్లో {n}వ నెల పూర్తయింది',
+  doneNextDiscount: 'వచ్చే నెల రండి — {pct}% తగ్గింపు మీదే.',
+  doneMoreOne: 'ఇంకా 1 నెల — తర్వాత {pct}% తగ్గింపు నెలలు.',
+  doneMoreMany: 'ఇంకా {left} నెలలు — తర్వాత {pct}% తగ్గింపు నెలలు.',
+  dueTitle: '{n}వ నెల మిగిలి ఉంది',
+  dueDetail: 'మీ వరుస కొనసాగాలంటే ఈ నెలలో ఒకసారి రండి.',
+  startTitle: 'మీ {total} నెలలు మొదలుపెట్టండి',
+  startAgainTitle: 'మళ్లీ మొదలుపెట్టండి',
+  startDetail: 'మీ మొదటి కొనుగోలు 1వ నెలగా లెక్కలోకి వస్తుంది.',
+  brokenDetail: 'ఒక నెల తప్పిపోయింది, కాబట్టి మీ తదుపరి కొనుగోలుతో లెక్క మళ్లీ మొదలవుతుంది.',
+  rules:
+    'వరుసగా {total} నెలలు మీ నెలవారీ మందులు ఇక్కడే తీసుకోండి — తర్వాతి 2 నెలలు మొత్తం బిల్లుపై {pct}% తగ్గింపు. నెలకు ఒక కొనుగోలు లెక్కలోకి వస్తుంది. ఒక నెల తప్పితే లెక్క మళ్లీ మొదలవుతుంది.',
+  pctOff: '{pct}% ఆఫ్',
+  silverFrom: '{n}వ నెల నుంచి సిల్వర్',
+  goldFrom: '{n}వ నెల నుంచి గోల్డ్',
+
+  yourRewards: 'మీ రివార్డులు',
+  rewardLine: 'ఒక {item}‌పై {pct}% తగ్గింపు',
+  proteinPowder: 'ప్రోటీన్ పౌడర్',
+  welcomeGift: 'స్వాగత బహుమతి. కౌంటర్‌లో అడగండి.',
+  welcomeGiftFrom: 'స్వాగత బహుమతి — {name} ఆహ్వానించారు. కౌంటర్‌లో అడగండి.',
+  forInviting: 'స్నేహితుడిని ఆహ్వానించినందుకు. కౌంటర్‌లో అడగండి.',
+  friendJoined: '{name} మీ కోడ్‌తో చేరారు',
+  friendPending: 'వారి మొదటి కొనుగోలు తర్వాత ప్రోటీన్ పౌడర్‌పై మీకు {pct}% తగ్గింపు లభిస్తుంది.',
+
+  offersTitle: 'మెంబర్లకు ఆఫర్లు',
+  offerUntil: '{date} వరకు',
+  askOnWhatsApp: 'WhatsApp లో అడగండి',
+  offerWhatsAppText: 'నమస్తే, నా లాయల్టీ కార్డ్‌లో ఈ ఆఫర్ చూశాను: {title}',
+
+  inviteTitle: 'స్నేహితుడిని ఆహ్వానించండి',
+  inviteBody:
+    'మీ స్నేహితుడికి ప్రోటీన్ పౌడర్‌పై {friend}% తగ్గింపు. వారి మొదటి కొనుగోలు తర్వాత మీకు కూడా {you}% తగ్గింపు.',
+  share: 'WhatsApp లో షేర్ చేయండి',
+  friendsJoinedOne: '1 స్నేహితుడు మీ కోడ్‌తో చేరారు',
+  friendsJoinedMany: '{n} మంది స్నేహితులు మీ కోడ్‌తో చేరారు',
+  inviteText:
+    'నేను నా మందులు ది ఫార్మా జెనెరిక్ హౌస్ (గవర్నర్‌పేట, విజయవాడ) లో తీసుకుంటాను. నా లింక్‌తో చేరి ప్రోటీన్ పౌడర్‌పై {pct}% తగ్గింపు పొందండి:\n\n{url}',
+
+  remindTitle: 'నెలవారీ రిమైండర్',
+  remindBody: 'నెల ముగిసే ముందు మేము గుర్తు చేస్తాం — మీ వరుస తప్పిపోదు.',
+  remindOn: 'రిమైండర్లు ఆన్ చేయండి',
+  remindIsOn: 'రిమైండర్లు ఆన్‌లో ఉన్నాయి',
+  remindIsOnBody: 'ఏదైనా నెల తప్పిపోయేలా ఉంటే ఈ ఫోన్‌లో గుర్తు చేస్తాం.',
+  remindOff: 'ఆఫ్ చేయండి',
+  remindIosHint:
+    'iPhone లో ముందుగా ఈ కార్డ్‌ని హోమ్ స్క్రీన్‌కి యాడ్ చేయండి. తర్వాత అక్కడి నుంచి తెరిచి రిమైండర్లు ఆన్ చేయండి.',
+  remindBlocked:
+    'ఈ సైట్‌కి నోటిఫికేషన్లు బ్లాక్ అయ్యాయి. రిమైండర్ల కోసం ఫోన్ సెట్టింగ్స్‌లో అనుమతించండి.',
+  remindFailed: 'రిమైండర్లు ఆన్ కాలేదు. మళ్లీ ప్రయత్నించండి.',
+
+  homeTitle: 'ఈ కార్డ్‌ని మీ ఫోన్‌లో ఉంచుకోండి',
+  homeInstallBody: 'హోమ్ స్క్రీన్‌కి యాడ్ చేస్తే యాప్ లాగా తెరుచుకుంటుంది.',
+  homeInstallButton: 'హోమ్ స్క్రీన్‌కి యాడ్ చేయండి',
+  homeIosStep1: 'ఈ పేజీని *Safari* లో తెరిచి, కింద ఉన్న {icon} నొక్కండి',
+  homeIosStep2: '*Add to Home Screen* ఎంచుకోండి',
+  homeAndroidStep1: 'Chrome పైన ఉన్న {icon} నొక్కండి',
+  homeAndroidStep2: '*Add to Home screen* ఎంచుకోండి',
+  homeHide: 'ఈ సూచన దాచండి',
+
+  joinEyebrow: 'ఉచిత లాయల్టీ కార్డ్',
+  joinInvited: '{name} మిమ్మల్ని ఆహ్వానించారు',
+  joinTitle: 'మీ కార్డ్, మీ ఫోన్‌లోనే',
+  joinTitleInvited: 'ప్రోటీన్ పౌడర్‌పై {pct}% తగ్గింపు — మా తరఫున',
+  joinBulletWelcome: 'మీ స్వాగత బహుమతి: ఏ బ్రాండ్ అయినా ఒక ప్రోటీన్ పౌడర్‌పై {pct}% తగ్గింపు.',
+  joinBulletStreak:
+    'వరుసగా {total} నెలలు మీ నెలవారీ మందులు ఇక్కడే తీసుకోండి — తర్వాతి 2 నెలలు {pct}% తగ్గింపు.',
+  joinBulletFriends: 'స్నేహితులను ఆహ్వానించి ప్రోటీన్ పౌడర్ రివార్డులు పొందండి.',
+  formName: 'మీ పేరు',
+  formNamePlaceholder: 'ఉదా. రవి కుమార్',
+  formMobile: 'మొబైల్ నంబర్',
+  formSubmit: 'నా కార్డ్ పొందండి',
+  formFinePrint: 'ఉచితం. మీ నంబర్‌ని మీ కార్డ్ కోసం మాత్రమే వాడతాం. సందేహాలా?',
+  errInvalidName: 'దయచేసి మీ పేరు రాయండి.',
+  errInvalidPhone: 'దయచేసి 10 అంకెల మొబైల్ నంబర్ రాయండి.',
+  errExists: 'ఈ నంబర్‌కి ఇప్పటికే కార్డ్ ఉంది. కౌంటర్‌లో అడగండి — WhatsApp లో పంపిస్తాం.',
+  errBadReferrer: 'ఆ ఆహ్వాన కోడ్ దొరకలేదు. అది లేకుండా కూడా కార్డ్ పొందవచ్చు.',
+  errFailed: 'ఏదో పొరపాటు జరిగింది. మళ్లీ ప్రయత్నించండి, లేదా కౌంటర్‌లో అడగండి.',
+  errBadRefLink: 'ఆ ఆహ్వాన లింక్ సరిగ్గా లేదు. అయినా కార్డ్ పొందవచ్చు.',
+
+  finderTitle: 'మీ కార్డ్ ఈ ఫోన్‌లో సేవ్ కాలేదు',
+  finderBody: 'మేము WhatsApp లో పంపిన కార్డ్ లింక్ తెరవండి, లేదా కౌంటర్‌లో అడిగితే మళ్లీ పంపిస్తాం.',
+  finderCall: '{phone} కి కాల్ చేయండి',
+  finderNew: 'కొత్తవారా? కార్డ్ పొందండి',
+
+  pushDue: '{n}వ నెల మిగిలి ఉంది. మీ వరుస కొనసాగాలంటే {month} {day} లోపు రండి.',
+  pushDiscount: 'మీ {pct}% తగ్గింపు నెల వచ్చేసింది. {month} {day} లోపు రండి.',
+};
+
+const STRINGS: Record<CardLocale, CardStrings> = { en, te };
+
+export function cardStrings(locale: CardLocale): CardStrings {
+  return STRINGS[locale] ?? en;
+}

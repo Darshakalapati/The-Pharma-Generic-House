@@ -17,9 +17,13 @@ import {
   firstName,
   nextPosition,
   normaliseCode,
+  previousMonth,
   shopMonth,
+  shopToday,
   toTenDigits,
   type CustomerSource,
+  type DueMember,
+  type LoyaltyOffer,
   type LoyaltyCustomer,
   type LoyaltyReward,
   type LoyaltyVisit,
@@ -384,4 +388,104 @@ export async function unredeemReward(db: Db, rewardId: string): Promise<{ ok: tr
     .update({ status: 'available', redeemed_at: null })
     .eq('id', rewardId);
   return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+/* ------------------------------------------------------------------ */
+/* Offers                                                              */
+/* ------------------------------------------------------------------ */
+
+/** Offers to show on cards today: switched on, and not past their last day. */
+export async function activeOffers(db: Db, now: Date = new Date()): Promise<LoyaltyOffer[]> {
+  const today = shopToday(now);
+  const { data, error } = await db
+    .from('loyalty_offers')
+    .select('*')
+    .eq('is_active', true)
+    .or(`ends_on.is.null,ends_on.gte.${today}`)
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: false })
+    .limit(6);
+  // Migration 0022 not run yet → simply no offers, never a broken card.
+  if (error) return [];
+  return (data as LoyaltyOffer[] | null) ?? [];
+}
+
+/* ------------------------------------------------------------------ */
+/* Members due this month                                              */
+/* ------------------------------------------------------------------ */
+
+/** Read every row of a filtered query, past PostgREST's 1,000-row page. */
+async function allRows<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) throw new Error(String((error as { message?: string }).message ?? error));
+    const rows = (data as T[] | null) ?? [];
+    out.push(...rows);
+    if (rows.length < 1000) return out;
+  }
+}
+
+/**
+ * Members with a streak to protect: they came in last month and have not
+ * come in yet this month. Longest streak first, so the people with the most
+ * to lose are at the top of the staff list.
+ */
+export async function membersDue(db: Db, now: Date = new Date()): Promise<DueMember[]> {
+  const month = shopMonth(now);
+  const prev = previousMonth(month);
+
+  const [last, current] = await Promise.all([
+    allRows<{ customer_id: string; cycle_position: number }>((from, to) =>
+      db
+        .from('loyalty_visits')
+        .select('customer_id, cycle_position')
+        .eq('visit_month', prev)
+        .order('customer_id')
+        .range(from, to)
+    ),
+    allRows<{ customer_id: string }>((from, to) =>
+      db
+        .from('loyalty_visits')
+        .select('customer_id')
+        .eq('visit_month', month)
+        .order('customer_id')
+        .range(from, to)
+    ),
+  ]);
+
+  const visited = new Set(current.map((v) => v.customer_id));
+  const waiting = last.filter((v) => !visited.has(v.customer_id));
+  if (waiting.length === 0) return [];
+
+  const positions = new Map(
+    waiting.map((v) => [
+      v.customer_id,
+      nextPosition({ visit_month: prev, cycle_position: v.cycle_position }, month),
+    ])
+  );
+
+  const customers: Pick<LoyaltyCustomer, 'id' | 'name' | 'phone' | 'card_token'>[] = [];
+  const ids = [...positions.keys()];
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await db
+      .from('loyalty_customers')
+      .select('id, name, phone, card_token')
+      .in('id', ids.slice(i, i + 200));
+    if (error) throw new Error(error.message);
+    customers.push(...((data as typeof customers | null) ?? []));
+  }
+
+  return customers
+    .map((c) => {
+      const position = positions.get(c.id) ?? 1;
+      return { ...c, position, discount: discountForPosition(position) };
+    })
+    .sort((a, b) => {
+      // A finished cycle wraps to 1; those members still count as long streaks.
+      const rank = (m: DueMember) => (m.position === 1 ? 15 : m.position);
+      return rank(b) - rank(a) || a.name.localeCompare(b.name);
+    });
 }

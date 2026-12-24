@@ -67,6 +67,32 @@ export interface LoyaltyReward {
   redeemed_at: string | null;
 }
 
+/** An offer shown on every member's card; edited in /admin/loyalty/offers. */
+export interface LoyaltyOffer {
+  id: string;
+  title_en: string;
+  title_te: string | null;
+  body_en: string | null;
+  body_te: string | null;
+  is_active: boolean;
+  /** Last day it shows, 'YYYY-MM-DD' in shop time; null = until switched off. */
+  ends_on: string | null;
+  sort_order: number;
+  created_at: string;
+}
+
+/** A member who came in last month and has not come in yet this month. */
+export interface DueMember {
+  id: string;
+  name: string;
+  phone: string;
+  card_token: string;
+  /** The month of the cycle a visit this month would count as (2–14, or 1). */
+  position: number;
+  /** 50 when that month is a discount month, else 0. */
+  discount: number;
+}
+
 /* ------------------------------------------------------------------ */
 /* Months in shop time                                                 */
 /* ------------------------------------------------------------------ */
@@ -83,6 +109,16 @@ export function shopMonth(now: Date = new Date()): string {
   return `${y}-${m}-01`;
 }
 
+/** Today in shop time as 'YYYY-MM-DD'. */
+export function shopToday(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
+
 function monthIndex(month: string): number {
   const [y, m] = month.split('-').map(Number);
   return y * 12 + (m - 1);
@@ -93,11 +129,40 @@ export function monthsBetween(a: string, b: string): number {
   return monthIndex(b) - monthIndex(a);
 }
 
-/** "December 2026" from 'YYYY-MM-01'. */
-export function formatMonth(month: string): string {
+/** "December 2026" from 'YYYY-MM-01' (or "డిసెంబర్ 2026" for Telugu). */
+export function formatMonth(month: string, locale: 'en' | 'te' = 'en'): string {
   const [y, m] = month.split('-').map(Number);
-  return new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' }).format(
+  return new Intl.DateTimeFormat(locale === 'te' ? 'te-IN' : 'en-IN', {
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(Date.UTC(y, m - 1, 15)));
+}
+
+/** "December" / "డిసెంబర్" from 'YYYY-MM-01'. */
+export function monthName(month: string, locale: 'en' | 'te' = 'en'): string {
+  const [y, m] = month.split('-').map(Number);
+  return new Intl.DateTimeFormat(locale === 'te' ? 'te-IN' : 'en-IN', { month: 'long' }).format(
     new Date(Date.UTC(y, m - 1, 15))
+  );
+}
+
+/** The month before `month`, as 'YYYY-MM-01'. */
+export function previousMonth(month: string): string {
+  const [y, m] = month.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 2, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-01`;
+}
+
+/** 28–31: the last calendar day of `month`. */
+export function lastDayOfMonth(month: string): number {
+  const [y, m] = month.split('-').map(Number);
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+/** Day of the month (1–31) in shop time. */
+export function shopDay(now: Date = new Date()): number {
+  return Number(
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', day: 'numeric' }).format(now)
   );
 }
 
@@ -247,5 +312,62 @@ export function inviteWhatsAppText(joinUrl: string): string {
   return (
     `I buy my medicines at The Pharma Generic House, Governerpeta, Vijayawada. ` +
     `Join with my link and get ${FRIEND_PERCENT}% off a protein powder:\n\n${joinUrl}`
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Card levels                                                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The card changes colour as the streak grows:
+ *   plum   months 0–5
+ *   silver months 6–11
+ *   gold   months 12–14 (the twelfth month and the two 50% months)
+ * A broken streak, or a new cycle after month 14, goes back to plum.
+ */
+export type CardLevel = 'plum' | 'silver' | 'gold';
+export const SILVER_FROM = 6;
+export const GOLD_FROM = 12;
+
+/** Months that count in the live streak right now (0–14). */
+export function monthsCounted(status: Pick<CardStatus, 'state' | 'completed' | 'thisMonthPosition'>): number {
+  return status.state === 'done' ? status.thisMonthPosition : status.completed;
+}
+
+export function cardLevel(status: Pick<CardStatus, 'state' | 'completed' | 'thisMonthPosition'>): CardLevel {
+  const n = monthsCounted(status);
+  return n >= GOLD_FROM ? 'gold' : n >= SILVER_FROM ? 'silver' : 'plum';
+}
+
+/* ------------------------------------------------------------------ */
+/* Monthly reminders                                                   */
+/* ------------------------------------------------------------------ */
+
+/** Days of the month (shop time) on which reminder notifications go out. */
+export const REMINDER_DAYS = [20, 27];
+
+/**
+ * What staff send on WhatsApp to a member who has not come in yet this month.
+ * English first, then Telugu, so it reads for everyone.
+ */
+export function reminderWhatsAppText(
+  name: string,
+  position: number,
+  month: string,
+  cardUrl: string
+): string {
+  const who = firstName(name);
+  const day = lastDayOfMonth(month);
+  const discount = discountForPosition(position) > 0;
+  const en = discount
+    ? `your ${LOYALTY_DISCOUNT_PERCENT}% off month is here. Visit us by ${day} ${monthName(month)} to use it.`
+    : `month ${position} of your loyalty card is waiting. Visit us by ${day} ${monthName(month)} to keep your streak.`;
+  const te = discount
+    ? `మీ ${LOYALTY_DISCOUNT_PERCENT}% తగ్గింపు నెల వచ్చేసింది. ${monthName(month, 'te')} ${day} లోపు రండి.`
+    : `మీ లాయల్టీ కార్డ్ ${position}వ నెల మిగిలి ఉంది. మీ వరుస కొనసాగాలంటే ${monthName(month, 'te')} ${day} లోపు రండి.`;
+  return (
+    `Hello${who ? ` ${who}` : ''}, ${en}\n\n${te}\n\n` +
+    `The Pharma Generic House\n${cardUrl}`
   );
 }

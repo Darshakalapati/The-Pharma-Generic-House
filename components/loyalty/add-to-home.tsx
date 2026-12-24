@@ -23,7 +23,38 @@ const DISMISS_KEY = 'pgh-card-home-hint-dismissed';
  * Also remembers the card link on this phone, so a later visit to /card on
  * the same phone can find it again.
  */
-export function AddToHome({ cardPath }: { cardPath: string }) {
+export interface AddToHomeStrings {
+  title: string;
+  installBody: string;
+  installButton: string;
+  iosStep1: string;
+  iosStep2: string;
+  androidStep1: string;
+  androidStep2: string;
+  hide: string;
+}
+
+/**
+ * Render a step template: {icon} becomes the given icon, *text* becomes bold.
+ * Lets the same sentence be reordered freely in Telugu.
+ */
+function StepText({ text, icon }: { text: string; icon?: React.ReactNode }) {
+  return (
+    <span>
+      {text.split(/(\{icon\}|\*[^*]+\*)/).map((part, i) =>
+        part === '{icon}' ? (
+          <React.Fragment key={i}>{icon}</React.Fragment>
+        ) : part.startsWith('*') && part.endsWith('*') && part.length > 2 ? (
+          <strong key={i}>{part.slice(1, -1)}</strong>
+        ) : (
+          <React.Fragment key={i}>{part}</React.Fragment>
+        )
+      )}
+    </span>
+  );
+}
+
+export function AddToHome({ cardPath, strings }: { cardPath: string; strings: AddToHomeStrings }) {
   const [platform, setPlatform] = React.useState<Platform | null>(null);
   const [standalone, setStandalone] = React.useState(true);
   const [dismissed, setDismissed] = React.useState(false);
@@ -76,59 +107,52 @@ export function AddToHome({ cardPath }: { cardPath: string }) {
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Hide this tip"
+        aria-label={strings.hide}
         className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full text-ink-faint hover:bg-sand"
       >
         <X className="h-4 w-4" />
       </button>
       <h2 className="pr-8 font-serif text-[1.125rem] font-medium tracking-[-0.01em] text-ink">
-        Keep this card on your phone
+        {strings.title}
       </h2>
 
       {promptEvent ? (
         <>
-          <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-muted">
-            Add it to your home screen and it opens like an app.
-          </p>
+          <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-muted">{strings.installBody}</p>
           <button
             type="button"
             onClick={install}
-            className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-plum text-[0.9375rem] font-medium text-bg active:bg-plum-deep"
+            className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-plum px-4 py-2.5 text-[0.9375rem] font-medium text-bg active:bg-plum-deep"
           >
-            <Plus className="h-4 w-4" /> Add to home screen
+            <Plus className="h-4 w-4" /> {strings.installButton}
           </button>
         </>
       ) : platform === 'ios' ? (
         <ol className="mt-3 space-y-2.5 text-[0.9375rem] leading-snug text-ink">
           <li className="flex items-center gap-3">
             <Step n={1} />
-            <span>
-              Open this page in <strong>Safari</strong> and tap{' '}
-              <Share className="inline h-4 w-4 -translate-y-0.5 text-[#007AFF]" aria-label="Share" />{' '}
-              at the bottom
-            </span>
+            <StepText
+              text={strings.iosStep1}
+              icon={<Share className="inline h-4 w-4 -translate-y-0.5 text-[#007AFF]" aria-label="Share" />}
+            />
           </li>
           <li className="flex items-center gap-3">
             <Step n={2} />
-            <span>
-              Choose <strong>Add to Home Screen</strong>
-            </span>
+            <StepText text={strings.iosStep2} />
           </li>
         </ol>
       ) : (
         <ol className="mt-3 space-y-2.5 text-[0.9375rem] leading-snug text-ink">
           <li className="flex items-center gap-3">
             <Step n={1} />
-            <span>
-              Tap <MoreVertical className="inline h-4 w-4 -translate-y-0.5" aria-label="menu" /> at
-              the top of Chrome
-            </span>
+            <StepText
+              text={strings.androidStep1}
+              icon={<MoreVertical className="inline h-4 w-4 -translate-y-0.5" aria-label="menu" />}
+            />
           </li>
           <li className="flex items-center gap-3">
             <Step n={2} />
-            <span>
-              Choose <strong>Add to Home screen</strong>
-            </span>
+            <StepText text={strings.androidStep2} />
           </li>
         </ol>
       )}

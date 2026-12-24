@@ -131,3 +131,68 @@ export async function unredeemRewardAction(customerId: string, rewardId: string)
   refresh(customerId);
   return res;
 }
+
+/* ------------------------------------------------------------------ */
+/* Offers shown on members' cards                                      */
+/* ------------------------------------------------------------------ */
+
+export interface OfferInput {
+  id?: string;
+  title_en: string;
+  title_te?: string;
+  body_en?: string;
+  body_te?: string;
+  ends_on?: string;
+  is_active: boolean;
+}
+
+type OfferResult = { ok: true } | { ok: false; error: string };
+
+export async function saveOffer(input: OfferInput): Promise<OfferResult> {
+  const db = await staffDb();
+  const title = String(input.title_en ?? '').trim();
+  if (title.length < 3) return { ok: false, error: 'Add a title (in English).' };
+  if (title.length > 80) return { ok: false, error: 'Keep the title under 80 characters.' };
+  const ends = String(input.ends_on ?? '').trim();
+  if (ends && !/^\d{4}-\d{2}-\d{2}$/.test(ends)) return { ok: false, error: 'Pick a valid last day.' };
+
+  const clean = (v?: string, max = 400) => {
+    const t = String(v ?? '').trim().slice(0, max);
+    return t === '' ? null : t;
+  };
+  const row = {
+    title_en: title,
+    title_te: clean(input.title_te, 120),
+    body_en: clean(input.body_en),
+    body_te: clean(input.body_te),
+    ends_on: ends || null,
+    is_active: !!input.is_active,
+    updated_at: new Date().toISOString(),
+  };
+
+  const { error } = input.id
+    ? await db.from('loyalty_offers').update(row).eq('id', input.id)
+    : await db.from('loyalty_offers').insert(row);
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/admin/loyalty/offers');
+  return { ok: true };
+}
+
+export async function setOfferActive(id: string, active: boolean): Promise<OfferResult> {
+  const db = await staffDb();
+  const { error } = await db
+    .from('loyalty_offers')
+    .update({ is_active: active, updated_at: new Date().toISOString() })
+    .eq('id', id);
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/admin/loyalty/offers');
+  return { ok: true };
+}
+
+export async function deleteOffer(id: string): Promise<OfferResult> {
+  const db = await staffDb();
+  const { error } = await db.from('loyalty_offers').delete().eq('id', id);
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/admin/loyalty/offers');
+  return { ok: true };
+}
