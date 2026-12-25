@@ -539,7 +539,7 @@ export const en = {
     heading: 'This page has moved on.',
     line: "The medicines are still here — let's get you back.",
     home: 'Home',
-    products: 'Products',
+    products: 'Medicines',
     contact: 'Contact',
     whatsappCta: 'Message us on WhatsApp',
   },

@@ -129,7 +129,10 @@ export function HomeHero({
                   cycleMs={cycleMs}
                   zoomScale={1}
                   fallbackAlt={dict.hero.photoAlt}
-                  sizes="(max-width: 720px) 100vw, 240px"
+                  // The capsule is tall and narrow and the photo covers it, so a
+                  // wide photo is drawn about 520px across even though only a
+                  // 140px slice shows. Asking for that width keeps it sharp.
+                  sizes="(max-width: 720px) 100vw, 560px"
                   priority
                 />
               </div>

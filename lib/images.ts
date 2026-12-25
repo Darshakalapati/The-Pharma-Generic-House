@@ -17,6 +17,8 @@ export const IMG = {
     pillsCloseup: base('photo-1631549916768-4119b2e5f926') + opt(1000),
     mortarPestle: base('photo-1471864190281-a93a3070b6de') + opt(1000),
     interior: base('photo-1584308666744-24d5c474f2ae') + opt(1400),
+    // Same photo, larger: the About page shows it across the full screen.
+    interiorWide: base('photo-1584308666744-24d5c474f2ae') + opt(2400),
   },
   diagnostics: {
     bloodTest: base('photo-1579165466741-7f35e4755660') + opt(1200),

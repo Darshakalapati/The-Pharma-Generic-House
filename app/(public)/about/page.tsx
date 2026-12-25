@@ -69,7 +69,7 @@ export default async function AboutPage() {
       {/* Wide photo of the shop */}
       <Rise as="section" className="panelw aboutphoto">
         <div className="ph">
-          <Image src={IMG.pharmacy.interior} alt={dict.aboutTeaser.photoAlt} fill sizes="100vw" />
+          <Image src={IMG.pharmacy.interiorWide} alt={dict.aboutTeaser.photoAlt} fill sizes="100vw" />
         </div>
       </Rise>
 
