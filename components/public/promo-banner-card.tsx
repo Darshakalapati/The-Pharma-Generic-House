@@ -144,8 +144,10 @@ function TextBanner({ banner, className }: { banner: PromoBanner; className?: st
       {/* Content — text-left on tablet+, centered on mobile */}
       <div className="relative h-full flex items-center">
         <div className="w-full p-8 sm:p-10 lg:p-12 lg:pr-[40%] flex flex-col items-center text-center sm:items-start sm:text-left max-w-3xl">
+          {/* text-inherit: a heading otherwise takes the site's dark ink, which
+              is unreadable on the plum and teal backgrounds. */}
           {banner.headline && (
-            <h3 className="font-serif font-medium text-[clamp(1.5rem,4vw,2.75rem)] leading-[1.1] tracking-[-0.015em]">
+            <h3 className="font-serif font-medium text-inherit text-[clamp(1.5rem,4vw,2.75rem)] leading-[1.1] tracking-[-0.015em]">
               {banner.headline}
             </h3>
           )}

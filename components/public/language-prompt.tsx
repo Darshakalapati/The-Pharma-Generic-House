@@ -55,13 +55,8 @@ export function LanguagePrompt() {
   if (!show) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-label={dict.langPrompt.question}
-      // Sits above the mobile action bar so it is never half-hidden by it.
-      className="fixed inset-x-4 bottom-[calc(72px+env(safe-area-inset-bottom,0px))] z-[46] mx-auto flex max-w-sm items-center gap-3 rounded-xl border border-line bg-bg-elevated px-4 py-3 shadow-elevated md:bottom-5"
-    >
-      <p className="min-w-0 flex-1 text-[0.9375rem] text-ink">{dict.langPrompt.question}</p>
+    <div id="lang-prompt" role="dialog" aria-label={dict.langPrompt.question}>
+      <p>{dict.langPrompt.question}</p>
       <button
         type="button"
         onClick={() => {
@@ -69,14 +64,14 @@ export function LanguagePrompt() {
           remember();
           router.refresh();
         }}
-        className="shrink-0 rounded-full bg-plum px-3 py-1.5 text-[0.8125rem] font-medium text-white"
+        className="yes"
       >
         {dict.langPrompt.yes}
       </button>
       <button
         type="button"
         onClick={remember}
-        className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[0.8125rem] font-medium text-ink-muted hover:border-plum hover:text-ink"
+        className="no"
       >
         {dict.langPrompt.no}
       </button>

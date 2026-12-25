@@ -47,7 +47,15 @@ export function TodayCard({
     return () => window.clearInterval(id);
   }, []);
 
-  if (!now) return null;
+  // The time is only known in the browser. Until then the card holds its
+  // place with its heading, so the row beside it does not jump.
+  if (!now) {
+    return (
+      <div className={cn('today', className)}>
+        <div className="hd3">{dict.today.eyebrow}</div>
+      </div>
+    );
+  }
 
   const status = getOpenStatus(schedule, now, dict);
   const dateLabel = new Intl.DateTimeFormat(locale === 'te' ? 'te-IN' : 'en-IN', {
@@ -79,44 +87,43 @@ export function TodayCard({
         ? dict.today.testDayTomorrow
         : dict.today.testDayIn.replace('{n}', String(untilSunday));
 
-  const dotClass =
-    status.state === 'open'
-      ? 'bg-teal'
-      : status.state === 'closing-soon'
-        ? 'bg-[#D4A24C]'
-        : 'bg-ink-faint';
-
   return (
-    <div className={cn('flex flex-col', className)}>
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="eyebrow">{dict.today.eyebrow}</span>
-        <span className="text-[0.75rem] text-ink-faint whitespace-nowrap">{dateLabel}</span>
+    <div className={cn('today', className)}>
+      <div className="hd3">
+        {dict.today.eyebrow}
+        <span>{dateLabel}</span>
       </div>
 
-      <div className="mt-4 divide-y divide-line text-[0.875rem]">
-        <p className="flex items-center gap-2 pb-3 text-ink">
-          <span aria-hidden className={cn('block h-2 w-2 shrink-0 rounded-full', dotClass)} />
+      <p>
+        <span
+          className={cn(
+            'open',
+            status.state === 'closing-soon' && 'soon',
+            status.state === 'closed' && 'shut'
+          )}
+        >
+          <i aria-hidden />
           {status.label}
-        </p>
+        </span>
+      </p>
 
-        {todaysDoctors.length === 0 ? (
-          <p className="py-3 text-ink-muted">{dict.today.noDoctors}</p>
-        ) : (
-          todaysDoctors.map(({ doctor, availability }) => (
-            <p key={doctor.id} className="flex flex-wrap gap-x-2 py-3 text-ink-muted">
-              <span className="text-ink">{doctor.name}</span>
-              {availability.timeRange && <span>{availability.timeRange}</span>}
-            </p>
-          ))
-        )}
+      {todaysDoctors.length === 0 ? (
+        <p>{dict.today.noDoctors}</p>
+      ) : (
+        todaysDoctors.map(({ doctor, availability }) => (
+          <p key={doctor.id}>
+            <b>{doctor.name}</b>
+            {availability.timeRange && <span>{availability.timeRange}</span>}
+          </p>
+        ))
+      )}
 
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-ink-muted">
-          <span>{testDayLine}</span>
-          <Link href="/tests" className="link-underline link-plum whitespace-nowrap">
-            {dict.today.book}
-          </Link>
-        </p>
-      </div>
+      <p>
+        <span>{testDayLine}</span>
+        <Link href="/tests" className="tlink sm">
+          {dict.today.book}
+        </Link>
+      </p>
     </div>
   );
 }

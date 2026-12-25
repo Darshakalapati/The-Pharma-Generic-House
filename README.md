@@ -35,7 +35,7 @@ Browser ──► Next.js on Vercel ──► Supabase
 
 ```
 app/
-  (public)/        Home, Products, Doctors, Tests, About, Contact, Privacy, Terms
+  (public)/        Home, Products, Doctors, Tests, Loyalty, About, Contact, Privacy, Terms
   admin/           /admin/login and the signed-in dashboard (one folder per manager)
   api/             search index and admin endpoints
   sitemap.ts, robots.ts, opengraph-image.tsx
@@ -76,7 +76,9 @@ The site is deployed on Vercel from this repository. Add the variables from `.en
 
 ## Design
 
-Fraunces (headings) and Inter (body), with a plum `#6B2C5F`, teal `#2A9B8E` and cream `#FAF6F0` palette. It uses hairline borders and generous whitespace.
+The public site uses the "Fresh clinic" look: Plus Jakarta Sans (Noto Sans Telugu for Telugu), deep teal `#0E6B61` and plum `#6B2C5F` on white, with soft mint and lilac panels and rounded shapes. Its styles live in `app/fresh-clinic.css`, and every rule there sits under the `.fc` class on the public layout's wrapper.
+
+The admin panel and the loyalty card pages (`/join`, `/card`) keep the earlier look in `app/globals.css`: Fraunces and Inter, with plum `#6B2C5F`, teal `#2A9B8E` and cream `#FAF6F0`.
 
 ---
 

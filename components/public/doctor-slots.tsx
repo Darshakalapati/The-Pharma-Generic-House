@@ -30,33 +30,20 @@ export function DoctorSlots({
   }, [doctor, dict]);
 
   // Fixed min-height keeps sibling cards aligned through every state.
-  if (doctor.is_on_request) {
-    return (
-      <div className={cn('min-h-[3.75rem] pt-3', className)}>
-        <p className="text-[0.8125rem] text-ink-muted">{dict.doctors.byRequest}</p>
-      </div>
-    );
-  }
+  // An on-request doctor has no timetable to suggest from; the card's own
+  // button and label already say so.
+  if (doctor.is_on_request || !slots || slots.length === 0) return null;
 
   return (
-    <div className={cn('min-h-[3.75rem] pt-3', className)}>
-      {slots && slots.length > 0 && (
-        <>
-          <p className="eyebrow text-[0.625rem]">{dict.common.suggestedTimes}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {slots.map((slot) => (
-              <button
-                key={`${slot.date}-${slot.time}`}
-                type="button"
-                onClick={() => onPick(slot)}
-                className="rounded-full border border-line px-2.5 py-1 text-[0.75rem] font-medium text-ink transition-colors hover:border-plum hover:text-plum"
-              >
-                {slot.label}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+    <div className={cn('sug', className)}>
+      <span className="st">{dict.common.suggestedTimes}</span>
+      <span className="slots">
+        {slots.map((slot) => (
+          <button key={`${slot.date}-${slot.time}`} type="button" onClick={() => onPick(slot)}>
+            {slot.label}
+          </button>
+        ))}
+      </span>
     </div>
   );
 }

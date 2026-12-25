@@ -2,10 +2,6 @@ import { createClient } from '@/lib/supabase/server';
 import { getShopSettings } from '@/lib/settings';
 import { getDictionary, getLocale } from '@/lib/i18n';
 import { DoctorList } from '@/components/public/doctor-list';
-import {
-  ScrollReveal,
-  ScrollRevealItem,
-} from '@/components/public/motion/scroll-reveal';
 import type { Doctor } from '@/lib/types';
 import { pageMetadata } from '@/lib/seo';
 
@@ -37,18 +33,16 @@ export default async function DoctorsPage({
 
   return (
     <>
-      <ScrollReveal as="section" className="container-public pt-12 sm:pt-16 pb-8">
-        <ScrollRevealItem as="div" className="max-w-2xl">
-          <span className="eyebrow">{dict.doctors.pageEyebrow}</span>
-          <h1 className="h-hero mt-4 text-balance">{dict.doctors.pageHeading}</h1>
-          <p className="mt-5 text-[1.0625rem] text-ink-muted leading-[1.7]">
-            {dict.doctors.pageSub}
-          </p>
-        </ScrollRevealItem>
-      </ScrollReveal>
+      <section className="pagehead">
+        <div className="wrap">
+          <p className="kick">{dict.doctors.pageEyebrow}</p>
+          <h1 className="h1">{dict.doctors.pageHeading}</h1>
+          <p className="lead">{dict.doctors.pageSub}</p>
+        </div>
+      </section>
 
-      <ScrollReveal as="section" className="container-public mt-6 sm:mt-10 pb-16">
-        <ScrollRevealItem>
+      <section className="doclist">
+        <div className="wrap">
           <DoctorList
             doctors={doctors}
             whatsappNumber={settings.shop_whatsapp}
@@ -56,8 +50,8 @@ export default async function DoctorsPage({
             openDate={searchParams?.date}
             openTime={searchParams?.time}
           />
-        </ScrollRevealItem>
-      </ScrollReveal>
+        </div>
+      </section>
     </>
   );
 }

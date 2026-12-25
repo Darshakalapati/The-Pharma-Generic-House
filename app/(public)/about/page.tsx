@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ShieldCheck, HeartHandshake, MapPin, ArrowRight } from 'lucide-react';
 import { IMG } from '@/lib/images';
+import { Rise } from '@/components/public/motion/scroll-reveal';
 import { getDictionary, getLocale, t } from '@/lib/i18n';
 import { getShopSettings } from '@/lib/settings';
 import { testDayOf, testDayParams } from '@/lib/test-day';
@@ -26,93 +27,68 @@ export default async function AboutPage() {
   }));
   return (
     <>
-      {/* Hero */}
-      <section className="container-public pt-12 sm:pt-16 pb-8">
-        <div className="max-w-3xl">
-          <span className="eyebrow">{dict.about.eyebrow}</span>
-          <h1 className="h-hero mt-4 text-balance">
-            {dict.about.heading}
-          </h1>
-        </div>
-      </section>
-
-      {/* Long-form narrative — single column, max 65ch */}
-      <section className="container-public mt-10 sm:mt-14">
-        <div className="max-w-narrow mx-auto">
-          <p className="text-[1.0625rem] leading-[1.8] text-ink">
-            {dict.about.p1}
-          </p>
-          <p className="mt-5 text-[1.0625rem] leading-[1.8] text-ink-muted">
-            {dict.about.p2}
-          </p>
-          <p className="mt-5 text-[1.0625rem] leading-[1.8] text-ink-muted">
-            {dict.about.p3}
-          </p>
-          <p className="mt-5 text-[1.0625rem] leading-[1.8] text-ink-muted">
-            {t(dict.about.p4, testDayText)}
-          </p>
-          <p className="mt-5 text-[1.0625rem] leading-[1.8] text-ink-muted">
-            {dict.about.p5}
-          </p>
+      <section className="pagehead about">
+        <div className="wrap">
+          <div className="a">
+            <p className="kick">{dict.about.eyebrow}</p>
+            <h1 className="h1">{dict.about.heading}</h1>
+            <p className="lead">{dict.about.p1}</p>
+            <p className="lead">{dict.about.p2}</p>
+          </div>
+          <div className="b">
+            <p className="lead">{dict.about.p3}</p>
+            <p className="lead">{t(dict.about.p4, testDayText)}</p>
+            <p className="lead">{dict.about.p5}</p>
+          </div>
         </div>
       </section>
 
       {/* Values */}
-      <section className="container-public mt-20 sm:mt-24">
-        <div className="max-w-2xl">
-          <span className="eyebrow">{dict.about.valuesEyebrow}</span>
-          <h2 className="h-section mt-4">{dict.about.valuesHeading}</h2>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
-          {VALUES.map((v) => (
-            <div key={v.title} className="card-soft p-7">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-plum-tint text-plum">
-                <v.icon className="h-5 w-5" />
-              </span>
-              <h3 className="h-card mt-5">{v.title}</h3>
-              <p className="mt-2 text-[0.95rem] text-ink-muted leading-[1.65]">
-                {v.body}
-              </p>
+      <Rise as="section" className="panelw">
+        <div className="panel mint aboutvals">
+          <div className="wrap">
+            <div className="hk">
+              <p className="kick">{dict.about.valuesEyebrow}</p>
+              <h2 className="h2">{dict.about.valuesHeading}</h2>
             </div>
-          ))}
+            <div className="g3">
+              {VALUES.map((v, i) => (
+                <div key={v.title} className={i === 1 ? 'val lilac' : 'val'}>
+                  <span className={i === 1 ? 'ico s lilac' : 'ico s mint'}>
+                    <v.icon className="i" aria-hidden />
+                  </span>
+                  <b>{v.title}</b>
+                  <span className="t">{v.body}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      </section>
+      </Rise>
 
-      {/* Full-bleed photo */}
-      <section className="mt-20 sm:mt-28 border-y border-line">
-        <div className="relative aspect-[16/7] bg-sand overflow-hidden">
-          <Image
-            src={IMG.pharmacy.interior}
-            alt={dict.aboutTeaser.photoAlt}
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
+      {/* Wide photo of the shop */}
+      <Rise as="section" className="panelw aboutphoto">
+        <div className="ph">
+          <Image src={IMG.pharmacy.interior} alt={dict.aboutTeaser.photoAlt} fill sizes="100vw" />
         </div>
-      </section>
+      </Rise>
 
-      {/* Closing CTA */}
-      <section className="container-public mt-20 sm:mt-24 pb-16">
-        <div className="max-w-narrow mx-auto text-center">
-          <h2 className="h-section">{dict.about.closingHeading}</h2>
-          <p className="mt-4 text-[1.0625rem] text-ink-muted leading-[1.7]">
-            {dict.about.closingBody}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link href="/contact" className="btn-plum">
+      {/* Closing invitation */}
+      <Rise as="section" className="sec aboutclose">
+        <div className="wrap">
+          <h2 className="h2">{dict.about.closingHeading}</h2>
+          <p className="lead">{dict.about.closingBody}</p>
+          <div className="acts">
+            <Link href="/contact" className="btn teal">
               {dict.about.contactUs}
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="i" aria-hidden />
             </Link>
-            <Link
-              href="/products"
-              className="link-underline link-plum text-[0.95rem]"
-            >
+            <Link href="/products" className="tlink">
               {dict.about.browseShelves}
             </Link>
           </div>
         </div>
-      </section>
+      </Rise>
     </>
   );
 }

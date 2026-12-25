@@ -6,10 +6,6 @@ import { ProductsTabs } from '@/components/public/products-tabs';
 import { EnquiryCartProvider } from '@/components/public/enquiry-cart-context';
 import { EnquiryCartPanel } from '@/components/public/enquiry-cart-panel';
 import { CallbackSlideIn } from '@/components/public/callback-slidein';
-import {
-  ScrollReveal,
-  ScrollRevealItem,
-} from '@/components/public/motion/scroll-reveal';
 import { WhatsAppGlyph } from '@/components/public/whatsapp-glyph';
 import { whatsappLink } from '@/lib/utils';
 import { SHOP_WHATSAPP, PRESCRIPTION_WA_TEXT, PRESCRIPTION_WA_TEXT_TE } from '@/lib/constants';
@@ -35,7 +31,7 @@ const SHELF_TO_DIRECTORY: Record<string, string> = {
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: { cat?: string; item?: string; tab?: string; dcat?: string; p?: string };
+  searchParams: { cat?: string; item?: string; tab?: string; dcat?: string; p?: string; q?: string };
 }) {
   const locale = getLocale();
   const dict = getDictionary(locale);
@@ -90,42 +86,43 @@ export default async function ProductsPage({
       ? 'featured'
       : 'directory';
 
+  // A search typed on the home page arrives as ?q= and opens the directory on
+  // its results.
+  const directoryQuery = (searchParams.q ?? '').trim().slice(0, 80);
+
+  const intro = (
+    <>
+      <p className="kick">{dict.products.eyebrow}</p>
+      <h1 className="h1">{dict.products.heading}</h1>
+      <p className="lead">{dict.products.sub}</p>
+      <a
+        href={whatsappLink(SHOP_WHATSAPP, rxText)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn plum sm"
+      >
+        <WhatsAppGlyph className="wa" />
+        {dict.hero.sendRx}
+      </a>
+    </>
+  );
+
   return (
     <EnquiryCartProvider>
-      <ScrollReveal as="section" className="container-public pt-12 sm:pt-16 pb-8">
-        <ScrollRevealItem as="div" className="max-w-2xl">
-          <span className="eyebrow">{dict.products.eyebrow}</span>
-          <h1 className="h-hero mt-4 text-balance">{dict.products.heading}</h1>
-          <p className="mt-5 text-[1.0625rem] text-ink-muted leading-[1.7]">
-            {dict.products.sub}
-          </p>
-          <a
-            href={whatsappLink(SHOP_WHATSAPP, rxText)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-teal mt-6 h-12 w-full sm:h-10 sm:w-auto"
-          >
-            <WhatsAppGlyph className="h-4 w-4" />
-            {dict.hero.sendRx}
-          </a>
-        </ScrollRevealItem>
-      </ScrollReveal>
+      <ProductsTabs
+        featured={featured}
+        directory={directory}
+        initialTab={initialTab}
+        initialCategory={initialCategory}
+        directoryCategory={directoryCategory}
+        directoryPage={directoryPage}
+        directoryQuery={initialTab === 'directory' ? directoryQuery : ''}
+        intro={intro}
+        showTabs={shelfReady || initialTab === 'featured'}
+        openItemId={searchParams?.item}
+      />
 
-      <ScrollReveal as="section" className="container-public mt-6 sm:mt-10 pb-16">
-        <ScrollRevealItem>
-          <ProductsTabs
-            featured={featured}
-            directory={directory}
-            initialTab={initialTab}
-            initialCategory={initialCategory}
-            directoryCategory={directoryCategory}
-            directoryPage={directoryPage}
-            showTabs={shelfReady || initialTab === 'featured'}
-            openItemId={searchParams?.item}
-          />
-        </ScrollRevealItem>
-      </ScrollReveal>
-
+      {/* Slide-in enquiry panel */}
       <EnquiryCartPanel
         whatsappNumber={settings.shop_whatsapp}
         reservationEnabled={settings.reservation_pickup_enabled}

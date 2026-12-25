@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Magnetic } from '@/components/public/motion/magnetic';
 import { useT } from './i18n/language-provider';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,7 +9,7 @@ import { toast } from 'sonner';
 import { Store, Home } from 'lucide-react';
 import { BookingModal, FieldError } from './booking-modal';
 import { submitTestBooking } from '@/app/(public)/actions';
-import { isValidPhoneIN, formatDate, dayOfWeek, cn } from '@/lib/utils';
+import { isValidPhoneIN, formatDate, dayOfWeek } from '@/lib/utils';
 import type { MedicalTest } from '@/lib/types';
 
 const formSchema = z.object({
@@ -103,61 +102,49 @@ export function TestBookingDialog({
     <BookingModal
       open={open}
       onOpenChange={onOpenChange}
-      eyebrow="Book a test"
+      eyebrow={dict.fresh.bookATest}
       title={test.name}
       subtitle={
         test.price == null || test.price === 0 ? dict.diagnostics.walkIn : undefined
       }
     >
-      <form onSubmit={handleSubmit(submit)} className="space-y-4">
-        {/* Collection toggle */}
-        <div>
-          <label className="form-label">{dict.forms.whereCollect}</label>
-          <div className="grid grid-cols-2 gap-2">
+      <form onSubmit={handleSubmit(submit)} noValidate>
+        <div className="field">
+          <span>{dict.forms.whereCollect}</span>
+          <div className="seg">
             <button
               type="button"
               onClick={() => setValue('collection_type', 'shop')}
-              className={cn(
-                'inline-flex items-center justify-center gap-2 h-11 rounded-md border text-[0.9375rem] font-medium transition-all',
-                collectionType === 'shop'
-                  ? 'bg-plum text-white border-plum'
-                  : 'bg-bg-elevated text-ink border-line hover:border-plum hover:text-plum'
-              )}
+              aria-pressed={collectionType === 'shop'}
             >
-              <Store className="h-4 w-4" />
-              At the shop
+              <Store className="i" aria-hidden />
+              {dict.forms.atShop}
             </button>
             <button
               type="button"
               onClick={() => setValue('collection_type', 'home')}
-              className={cn(
-                'inline-flex items-center justify-center gap-2 h-11 rounded-md border text-[0.9375rem] font-medium transition-all',
-                collectionType === 'home'
-                  ? 'bg-plum text-white border-plum'
-                  : 'bg-bg-elevated text-ink border-line hover:border-plum hover:text-plum'
-              )}
+              aria-pressed={collectionType === 'home'}
             >
-              <Home className="h-4 w-4" />
-              Home collection
+              <Home className="i" aria-hidden />
+              {dict.forms.homeCollection}
             </button>
           </div>
         </div>
 
-        <div>
-          <label htmlFor="tb-name" className="form-label">{dict.forms.fullName}</label>
+        <label className="field" htmlFor="tb-name">
+          {dict.forms.fullName}
           <input
             id="tb-name"
             autoComplete="name"
             placeholder={dict.forms.fullName}
             {...register('patient_name')}
-            className="input-field"
           />
           <FieldError msg={errors.patient_name?.message} dict={dict} />
-        </div>
+        </label>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="tb-phone" className="form-label">{dict.forms.phone}</label>
+        <div className="pair one">
+          <label className="field" htmlFor="tb-phone">
+            {dict.forms.phone}
             <input
               id="tb-phone"
               type="tel"
@@ -165,13 +152,12 @@ export function TestBookingDialog({
               autoComplete="tel"
               placeholder={dict.forms.phonePlaceholder}
               {...register('patient_phone')}
-              className="input-field"
             />
             <FieldError msg={errors.patient_phone?.message} dict={dict} />
-          </div>
-          <div>
-            <label htmlFor="tb-date" className="form-label">{dict.forms.date}</label>
-            <select id="tb-date" {...register('preferred_date')} className="input-field">
+          </label>
+          <label className="field" htmlFor="tb-date">
+            {dict.forms.date}
+            <select id="tb-date" required {...register('preferred_date')}>
               <option value="">{dict.forms.pickDate}</option>
               {dates.map((d) => (
                 <option key={d.value} value={d.value}>
@@ -180,47 +166,45 @@ export function TestBookingDialog({
               ))}
             </select>
             <FieldError msg={errors.preferred_date?.message} dict={dict} />
-          </div>
+          </label>
         </div>
 
         {collectionType === 'home' && (
-          <div>
-            <label htmlFor="tb-address" className="form-label">{dict.forms.homeAddress}</label>
+          <label className="field" htmlFor="tb-address">
+            {dict.forms.homeAddress}
             <textarea
               id="tb-address"
+              className="short"
               rows={2}
               placeholder={dict.forms.addressPlaceholder}
               {...register('patient_address')}
-              className="input-field"
             />
-          </div>
+          </label>
         )}
 
-        <div>
-          <label htmlFor="tb-notes" className="form-label">{dict.forms.notes}</label>
+        <label className="field" htmlFor="tb-notes">
+          {dict.forms.notes}
           <textarea
             id="tb-notes"
+            className="short"
             rows={2}
             placeholder={dict.forms.notesPlaceholder}
             {...register('notes')}
-            className="input-field"
           />
-        </div>
+        </label>
 
-        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-line">
+        <div className="acts">
           <button
             type="button"
+            className="btn soft"
             onClick={() => onOpenChange(false)}
             disabled={submitting}
-            className="btn-plum-outline sm:flex-1"
           >
-            Cancel
+            {dict.forms.cancel}
           </button>
-          <Magnetic className="sm:flex-1">
-          <button type="submit" disabled={submitting} className="btn-plum w-full">
+          <button type="submit" className="btn teal" disabled={submitting}>
             {submitting ? dict.forms.sending : dict.diagnostics.bookTest}
           </button>
-          </Magnetic>
         </div>
       </form>
     </BookingModal>

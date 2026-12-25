@@ -1,13 +1,8 @@
-import {
-  ScrollReveal,
-  ScrollRevealItem,
-} from '@/components/public/motion/scroll-reveal';
+import { Rise } from '@/components/public/motion/scroll-reveal';
 import { KenBurnsPhoto } from '@/components/public/ken-burns-photo';
-import { BottleAccent } from '@/components/public/botanical-accents';
 import type { FamilyMember } from '@/lib/types';
 import type { Dictionary } from '@/lib/i18n/types';
 
-/** Very slow, very small — 30 seconds for a 5% zoom on the portrait. */
 const PORTRAIT_CYCLE_MS = 30000;
 const PORTRAIT_ZOOM = 1.05;
 
@@ -49,60 +44,40 @@ export function FamilyStory({
       : member.quote_attribution?.trim() || member.name;
 
   return (
-    <ScrollReveal as="section" className="container-public relative py-16 lg:py-24">
-      <BottleAccent className="right-0 top-6" />
-
-      <ScrollRevealItem as="div" className="max-w-3xl">
-        <span className="eyebrow">{dict.founder.eyebrow}</span>
-        <h2 className="h-section mt-4 text-balance">{dict.founder.heading}</h2>
-        <p className="mt-6 font-serif italic font-normal text-[1.5rem] leading-[1.4] text-ink-muted text-pretty">
-          {dict.founder.subhead}
-        </p>
-      </ScrollRevealItem>
-
-      <div className="mt-12 grid lg:grid-cols-12 gap-10 lg:gap-14">
-        {/* Portrait */}
-        <ScrollRevealItem as="div" className="lg:col-span-5">
+    <Rise as="section" className="panelw">
+      <div className="panel lilac s-story">
+        <div className="wrap">
           {photo ? (
-            <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-line shadow-card bg-sand">
+            <div className="ph p pic">
               <KenBurnsPhoto
                 slides={[{ id: member?.id ?? 'portrait', image_url: photo, alt_text: name }]}
                 cycleMs={PORTRAIT_CYCLE_MS}
                 zoomScale={PORTRAIT_ZOOM}
                 fallbackAlt={name}
-                sizes="(max-width: 768px) 100vw, 40vw"
+                sizes="(max-width: 768px) 100vw, 340px"
               />
             </div>
           ) : (
-            <div className="aspect-[4/5] rounded-2xl border border-line bg-sand grid place-items-center">
-              <span className="font-serif italic text-[1.0625rem] text-ink-muted">
-                {dict.founder.photoComingSoon}
-              </span>
-            </div>
-          )}
-        </ScrollRevealItem>
-
-        {/* Bio and pull-quote — the pull-quote closes the section */}
-        <ScrollRevealItem as="div" className="lg:col-start-7 lg:col-span-6">
-          <p className="text-[1.0625rem] text-ink leading-[1.7] max-w-[55ch]">{bio}</p>
-
-          {quote && (
-            <figure className="mt-10 py-8 border-y border-line max-w-[40ch]">
-              <blockquote className="font-serif italic font-light text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.3] text-plum text-balance">
-                &ldquo;{quote}&rdquo;
-              </blockquote>
-              <figcaption className="mt-5 text-[0.875rem] uppercase tracking-[0.12em] text-ink-muted">
-                — {attribution}
-              </figcaption>
-            </figure>
+            <div className="slot p pic">{dict.founder.photoComingSoon}</div>
           )}
 
-          {/* Closes the section on the shop's own terms, at the bio's width. */}
-          <p className="mt-8 text-[1.0625rem] text-ink-muted leading-[1.7] max-w-[55ch]">
-            {dict.founder.closingLine}
-          </p>
-        </ScrollRevealItem>
+          <div className="tx">
+            <p className="kick">{dict.founder.eyebrow}</p>
+            <h2 className="h2">{dict.founder.heading}</h2>
+            <p className="lead">{dict.founder.subhead}</p>
+            <p className="bio">{bio}</p>
+
+            {quote && (
+              <figure>
+                <blockquote className="quote">&ldquo;{quote}&rdquo;</blockquote>
+                <figcaption>{attribution}</figcaption>
+              </figure>
+            )}
+
+            <p className="close">{dict.founder.closingLine}</p>
+          </div>
+        </div>
       </div>
-    </ScrollReveal>
+    </Rise>
   );
 }

@@ -193,3 +193,43 @@ export function StaggerGridItem({
     </motion.div>
   );
 }
+
+interface RiseProps extends Omit<HTMLMotionProps<'section'>, 'ref'> {
+  as?: RevealTag;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/**
+ * One block that settles into place the first time it scrolls into view.
+ *
+ * Used by the public pages for whole sections below the first screen. The
+ * first screen itself is never wrapped in this: what a visitor sees on arrival
+ * is drawn at once, with nothing waiting on a script.
+ */
+export function Rise({ as = 'section', className, children, ...props }: RiseProps) {
+  const reduced = useReducedMotion();
+  const Component = revealTags[as];
+
+  if (reduced) {
+    const Tag = as;
+    return (
+      <Tag className={className} {...(props as React.HTMLAttributes<HTMLElement>)}>
+        {children}
+      </Tag>
+    );
+  }
+
+  return (
+    <Component
+      className={className}
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-80px' }}
+      transition={{ duration: 0.5, ease: EASE_OUT }}
+      {...props}
+    >
+      {children}
+    </Component>
+  );
+}

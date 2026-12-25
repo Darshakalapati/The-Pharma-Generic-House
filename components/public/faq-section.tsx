@@ -1,10 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { getDictionary, getLocale } from '@/lib/i18n';
 import { FaqAccordion } from './faq-accordion';
-import {
-  ScrollReveal,
-  ScrollRevealItem,
-} from '@/components/public/motion/scroll-reveal';
+import { Rise } from '@/components/public/motion/scroll-reveal';
 import type { Faq } from '@/lib/types';
 
 /**
@@ -40,19 +37,18 @@ export async function FaqSection() {
   };
 
   return (
-    <ScrollReveal as="section" id="questions" className="container-public mt-20 sm:mt-28">
+    <Rise as="section" id="questions" className="sec t0">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ScrollRevealItem as="div" className="max-w-2xl">
-        <span className="eyebrow">{dict.faq.eyebrow}</span>
-        <h2 className="h-section mt-4">{dict.faq.heading}</h2>
-      </ScrollRevealItem>
-
-      <ScrollRevealItem as="div" className="mt-10 max-w-3xl">
+      <div className="wrap s-faq">
+        <div className="hk">
+          <p className="kick">{dict.faq.eyebrow}</p>
+          <h2 className="h2">{dict.faq.heading}</h2>
+        </div>
         <FaqAccordion faqs={faqs} locale={locale} />
-      </ScrollRevealItem>
-    </ScrollReveal>
+      </div>
+    </Rise>
   );
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Magnetic } from '@/components/public/motion/magnetic';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -175,38 +174,29 @@ export function AppointmentDialog({
           : `${specialty} · ${formatDays(doctor.available_days, dict)}`
       }
     >
-      {presetSlot && (
-        <p className="mb-4 text-[0.875rem] text-ink-muted">{dict.doctors.suggestedNote}</p>
-      )}
+      {presetSlot && <p className="note">{dict.doctors.suggestedNote}</p>}
       {availability && availability.state !== 'on_request' && (
-        <p
-          className={
-            availability.state === 'today'
-              ? 'mb-4 text-[0.9375rem] font-medium text-teal-deep'
-              : 'mb-4 text-[0.9375rem] text-ink-muted'
-          }
-        >
+        <p className={availability.state === 'today' ? 'okmsg' : 'note'}>
           {availability.state === 'today'
             ? `${dict.doctors.availableTodayAt}${availability.timeRange ? `, ${availability.timeRange}` : ''}`
             : `${dict.doctors.nextAvailable}: ${availability.day}`}
         </p>
       )}
-      <form onSubmit={handleSubmit((d) => submit(d, false))} className="space-y-4">
-        <div>
-          <label htmlFor="ap-name" className="form-label">{dict.forms.name}</label>
+      <form onSubmit={handleSubmit((d) => submit(d, false))} noValidate>
+        <label className="field" htmlFor="ap-name">
+          {dict.forms.name}
           <input
             id="ap-name"
             autoComplete="name"
             placeholder={dict.forms.fullName}
             {...register('patient_name')}
-            className="input-field"
           />
           <FieldError msg={errors.patient_name?.message} dict={dict} />
-        </div>
+        </label>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="ap-phone" className="form-label">{dict.forms.phone}</label>
+        <div className="pair">
+          <label className="field" htmlFor="ap-phone">
+            {dict.forms.phone}
             <input
               id="ap-phone"
               type="tel"
@@ -214,12 +204,11 @@ export function AppointmentDialog({
               autoComplete="tel"
               placeholder={dict.forms.phonePlaceholder}
               {...register('patient_phone')}
-              className="input-field"
             />
             <FieldError msg={errors.patient_phone?.message} dict={dict} />
-          </div>
-          <div>
-            <label htmlFor="ap-age" className="form-label">{dict.forms.age}</label>
+          </label>
+          <label className="field" htmlFor="ap-age">
+            {dict.forms.age}
             <input
               id="ap-age"
               type="number"
@@ -228,16 +217,15 @@ export function AppointmentDialog({
               max={120}
               placeholder={dict.forms.agePlaceholder}
               {...register('patient_age')}
-              className="input-field"
             />
             <FieldError msg={errors.patient_age?.message} dict={dict} />
-          </div>
+          </label>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="ap-date" className="form-label">{dict.forms.date}</label>
-            <select id="ap-date" {...register('preferred_date')} className="input-field">
+        <div className="pair one">
+          <label className="field" htmlFor="ap-date">
+            {dict.forms.date}
+            <select id="ap-date" required {...register('preferred_date')}>
               <option value="">{dict.forms.pickDate}</option>
               {upcomingDates.map((d) => (
                 <option key={d.value} value={d.value} disabled={d.disabled}>
@@ -247,10 +235,10 @@ export function AppointmentDialog({
               ))}
             </select>
             <FieldError msg={errors.preferred_date?.message} dict={dict} />
-          </div>
-          <div>
-            <label htmlFor="ap-time" className="form-label">{dict.forms.time}</label>
-            <select id="ap-time" {...register('preferred_time')} className="input-field">
+          </label>
+          <label className="field" htmlFor="ap-time">
+            {dict.forms.time}
+            <select id="ap-time" required {...register('preferred_time')}>
               <option value="">{dict.forms.pickTime}</option>
               {(slots.length > 0
                 ? slots
@@ -262,39 +250,37 @@ export function AppointmentDialog({
               ))}
             </select>
             <FieldError msg={errors.preferred_time?.message} dict={dict} />
-          </div>
+          </label>
         </div>
 
-        <div>
-          <label htmlFor="ap-notes" className="form-label">{dict.forms.notes}</label>
+        <label className="field" htmlFor="ap-notes">
+          {dict.forms.notes}
           <textarea
             id="ap-notes"
+            className="short"
             rows={3}
             placeholder={dict.forms.notesPlaceholder}
             {...register('notes')}
-            className="input-field"
           />
-        </div>
+        </label>
 
-        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-line">
+        <div className="acts even">
           <button
             type="button"
+            className="btn soft"
             disabled={submitting}
             onClick={handleSubmit((d) => submit(d, true))}
-            className="btn-plum-outline sm:flex-1"
           >
-            <WhatsAppGlyph className="h-4 w-4" />
-            Send & WhatsApp
+            <WhatsAppGlyph className="wa" />
+            {dict.forms.sendAndWhatsapp}
           </button>
-          <Magnetic className="sm:flex-1">
-          <button type="submit" disabled={submitting} className="btn-plum w-full">
+          <button type="submit" className="btn teal" disabled={submitting}>
             {submitting
               ? dict.forms.sending
               : isOnRequest
                 ? dict.doctors.request
                 : dict.doctors.book}
           </button>
-          </Magnetic>
         </div>
       </form>
     </BookingModal>

@@ -54,7 +54,7 @@ export function PageWipe() {
         <motion.div
           key={runId}
           aria-hidden
-          className="pointer-events-none fixed inset-0 z-[45] flex items-center justify-center bg-plum"
+          id="wipe"
           initial={reduced ? { opacity: 0 } : { x: '-100%' }}
           animate={
             reduced
@@ -89,7 +89,7 @@ export function PageWipe() {
                 width={491}
                 height={498}
                 priority={false}
-                className="h-12 w-auto"
+                style={{ height: 56, width: 'auto' }}
               />
             </motion.span>
           )}

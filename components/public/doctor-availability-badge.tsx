@@ -36,48 +36,20 @@ export function DoctorAvailabilityBadge({
   }, [doctor, dict]);
 
   // 28px pill + 8px gap, reserved even while empty.
-  const row = cn('flex h-7 items-center mb-2', className);
-
-  const pill =
-    'inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 ' +
-    'text-[0.75rem] font-medium leading-none whitespace-nowrap';
-
   if (doctor.is_on_request) {
-    return (
-      <div className={row}>
-        <span className={cn(pill, 'border border-line bg-bg-elevated text-ink-muted')}>
-          {dict.doctors.byRequest}
-        </span>
-      </div>
-    );
+    return <span className={cn('badge quiet', className)}>{dict.doctors.byRequest}</span>;
   }
 
-  if (!availability || availability.state === 'on_request') {
-    return <div className={row} aria-hidden />;
-  }
+  // Unknown until the browser has the date; a doctor with no set days shows no badge.
+  if (!availability || availability.state === 'on_request') return null;
 
   const isToday = availability.state === 'today';
 
   return (
-    <div className={row}>
-      <span
-        className={cn(
-          pill,
-          isToday
-            ? 'bg-teal text-white'
-            : 'border border-line bg-bg-elevated text-ink-muted'
-        )}
-      >
-        {isToday && (
-          <span aria-hidden className="block h-2 w-2 shrink-0 rounded-full bg-white" />
-        )}
-        <span className="truncate">
-          {isToday ? dict.doctors.availableToday : `${dict.doctors.next}: ${availability.day}`}
-          {availability.timeRange && (
-            <span className="hidden sm:inline"> · {availability.timeRange}</span>
-          )}
-        </span>
-      </span>
-    </div>
+    <span className={cn('badge', !isToday && 'quiet', className)}>
+      {isToday && <i aria-hidden />}
+      {isToday ? dict.doctors.availableToday : `${dict.doctors.next}: ${availability.day}`}
+      {availability.timeRange && <> · {availability.timeRange}</>}
+    </span>
   );
 }

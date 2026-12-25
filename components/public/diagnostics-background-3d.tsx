@@ -32,14 +32,14 @@ export function DiagnosticsBackground3D() {
       <div
         aria-hidden
         className={cn(
-          'fixed inset-0 pointer-events-none z-0 diagnostics-bg-fallback transition-opacity duration-700 ease-out',
+          'labbg fixed inset-0 pointer-events-none diagnostics-bg-fallback transition-opacity duration-700 ease-out',
           ready ? 'opacity-0' : 'opacity-100'
         )}
       />
       {mounted && (
         <div
           className={cn(
-            'fixed inset-0 pointer-events-none z-0 transition-opacity duration-700 ease-out',
+            'labbg fixed inset-0 pointer-events-none transition-opacity duration-700 ease-out',
             ready ? 'opacity-100' : 'opacity-0'
           )}
         >

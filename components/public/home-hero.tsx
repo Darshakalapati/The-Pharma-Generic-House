@@ -1,115 +1,178 @@
 'use client';
 
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { ScrollReveal, ScrollRevealItem } from '@/components/public/motion/scroll-reveal';
+import { ArrowRight, Search } from 'lucide-react';
 import { KenBurnsPhoto, type KenBurnsSlide } from '@/components/public/ken-burns-photo';
-import { GoogleRatingPill } from '@/components/public/google-rating';
-import { Magnetic } from '@/components/public/motion/magnetic';
 import { WhatsAppGlyph } from '@/components/public/whatsapp-glyph';
 import { whatsappLink } from '@/lib/utils';
-import { SHOP_WHATSAPP, PRESCRIPTION_WA_TEXT, PRESCRIPTION_WA_TEXT_TE } from '@/lib/constants';
+import {
+  SHOP_WHATSAPP,
+  PRESCRIPTION_WA_TEXT,
+  PRESCRIPTION_WA_TEXT_TE,
+  GOOGLE_REVIEWS_URL,
+  DIRECTORY_CATEGORIES,
+} from '@/lib/constants';
 import { useT } from '@/components/public/i18n/language-provider';
+import { t } from '@/lib/i18n/template';
 
+/** Stock interior, only used if no hero photo has been uploaded in the admin panel. */
 const HERO_PHOTO =
   'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=1200&q=85&auto=format&fit=crop';
 
-const HERO_ALT = 'Inside The Pharma Generic House pharmacy';
-
-/** Used until an admin uploads hero photos in /admin/hero-photos. */
 const FALLBACK_SLIDE: KenBurnsSlide = {
   id: 'fallback',
   image_url: HERO_PHOTO,
-  alt_text: HERO_ALT,
+  alt_text: 'Inside The Pharma Generic House pharmacy',
 };
 
-/** One photo: a 20s zoom on a loop. Several: a 12s crossfade between them. */
 const SINGLE_PHOTO_CYCLE_MS = 20000;
 const MULTI_PHOTO_CYCLE_MS = 12000;
+
+type DirectoryCategory = (typeof DIRECTORY_CATEGORIES)[number]['value'];
+
+/** "Book an appointment →" carries its own arrow in the dictionary; the button draws one instead. */
+function withoutArrow(label: string) {
+  return label.replace(/\s*→\s*$/, '');
+}
 
 export function HomeHero({
   photos = [],
   googleRating = null,
   googleReviewCount = null,
+  counts = null,
+  testDay,
 }: {
   photos?: KenBurnsSlide[];
   googleRating?: number | null;
   googleReviewCount?: number | null;
+  /** How many items each medicine category holds; a category with no count shows its name alone. */
+  counts?: Partial<Record<DirectoryCategory, number | null>> | null;
+  /** Sunday Test Day hours, already written in the visitor's language. */
+  testDay: { start: string; end: string };
 }) {
   const { dict, locale } = useT();
   const rxText = locale === 'te' ? PRESCRIPTION_WA_TEXT_TE : PRESCRIPTION_WA_TEXT;
-  const reduced = useReducedMotion();
   const slides = photos.length > 0 ? photos : [FALLBACK_SLIDE];
   const cycleMs = slides.length > 1 ? MULTI_PHOTO_CYCLE_MS : SINGLE_PHOTO_CYCLE_MS;
+  const hasRating = googleRating != null && googleReviewCount != null;
 
   return (
-    <ScrollReveal as="section" className="container-public relative pt-12 sm:pt-16 pb-10 sm:pb-16">
-      <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-        <div>
-          {googleRating != null && googleReviewCount != null && (
-            <ScrollRevealItem as="div" className="mb-5">
-              <GoogleRatingPill rating={googleRating} count={googleReviewCount} dict={dict} />
-            </ScrollRevealItem>
-          )}
-          <ScrollRevealItem as="span" className="eyebrow block">
-            {dict.hero.eyebrow}
-          </ScrollRevealItem>
-          <ScrollRevealItem as="h1" className="h-hero mt-5 text-balance">
-            {dict.hero.headline}
-          </ScrollRevealItem>
-          <ScrollRevealItem as="p" className="mt-6 text-[1.0625rem] text-ink-muted leading-[1.7] max-w-[55ch]">
-            {dict.hero.subhead}
-          </ScrollRevealItem>
-          {/* Three levels: the prescription hand-off is the one action most
-              customers actually want, so it leads. */}
-          <ScrollRevealItem as="div" className="mt-8 flex flex-col md:flex-row md:flex-wrap md:items-center gap-3 md:gap-4">
-            <Magnetic className="w-full md:w-auto">
+    <section className="panelw">
+      <div className="panel mint hero">
+        <div className="wrap">
+          <div className="hero-l">
+            <div>
+              <span className="hpill">
+                <i aria-hidden />
+                {dict.hero.eyebrow}
+              </span>
+            </div>
+            <h1>{dict.hero.headline}</h1>
+            <p className="lead">{dict.hero.subhead}</p>
+
+            <div className="hsearch">
+              <label htmlFor="home-search">{dict.fresh.heroSearchLabel}</label>
+              <form className="searchpill" action="/products" method="get" role="search">
+                <Search aria-hidden />
+                <input
+                  id="home-search"
+                  name="q"
+                  type="search"
+                  placeholder={dict.fresh.heroSearchPlaceholder}
+                  autoComplete="off"
+                />
+                <button type="submit">{dict.fresh.search}</button>
+              </form>
+              <div className="hchips">
+                {DIRECTORY_CATEGORIES.map((c) => {
+                  const n = counts?.[c.value];
+                  return (
+                    <Link key={c.value} className="chip" href={`/products?dcat=${c.value}`}>
+                      {dict.directory[c.value]}
+                      {typeof n === 'number' && n > 0 && <b>{n.toLocaleString('en-IN')}</b>}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="hrx">
               <a
+                className="btn plum"
                 href={whatsappLink(SHOP_WHATSAPP, rxText)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-teal w-full md:w-auto h-12 md:h-11"
               >
-                <WhatsAppGlyph className="h-4 w-4" />
+                <WhatsAppGlyph className="wa" />
                 {dict.hero.sendRx}
               </a>
-            </Magnetic>
-            <Link
-              href="/products"
-              className="btn-plum-outline w-full md:w-auto h-12 md:h-11"
-            >
-              {dict.hero.browse}
-            </Link>
-            <Link href="/doctors" className="link-underline link-plum text-[0.95rem] w-full md:w-auto inline-flex items-center justify-center md:justify-start min-h-[48px] md:min-h-0">
-              {dict.hero.bookAppt}
-            </Link>
-          </ScrollRevealItem>
-          <ScrollRevealItem as="p" className="mt-4 text-[0.875rem] text-ink-muted leading-[1.6] max-w-[52ch]">
-            {dict.hero.rxHelper}
-          </ScrollRevealItem>
-        </div>
+              <p>{dict.hero.rxHelper}</p>
+            </div>
 
-        <motion.div
-          className="relative"
-          initial={reduced ? false : { opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0, 0, 0.2, 1] }}
-        >
-          <div className="relative aspect-[4/5] lg:aspect-[3/4] rounded-2xl overflow-hidden border border-line shadow-card bg-sand">
-            <KenBurnsPhoto
-              slides={slides}
-              cycleMs={cycleMs}
-              // No zoom. Enlarging a photograph only shows its softness, and
-              // the current storefront picture has none to spare.
-              zoomScale={1}
-              fallbackAlt={dict.hero.photoAlt}
-              sizes="(max-width: 768px) 100vw, 50vw"
-              priority
-            />
+            <div className="hlinks">
+              <Link className="tlink" href="/products">
+                {dict.hero.browse}
+                <ArrowRight className="i" aria-hidden />
+              </Link>
+              <Link className="tlink" href="/doctors">
+                {withoutArrow(dict.hero.bookAppt)}
+                <ArrowRight className="i" aria-hidden />
+              </Link>
+            </div>
           </div>
-        </motion.div>
+
+          <div className="caps">
+            <div className="cap c1">
+              <div className="ph">
+                <KenBurnsPhoto
+                  slides={slides}
+                  cycleMs={cycleMs}
+                  zoomScale={1}
+                  fallbackAlt={dict.hero.photoAlt}
+                  sizes="(max-width: 720px) 100vw, 240px"
+                  priority
+                />
+              </div>
+            </div>
+
+            <div className="cap c2">
+              <div className="half t1">
+                <span className="capbig">{dict.diagnostics.sundayEyebrow}</span>
+                <span className="sm">{dict.fresh.capTestSub}</span>
+              </div>
+              <div className="half t2">
+                <span className="capbig">
+                  {t(dict.fresh.capTimeTop, testDay)}
+                  <br />
+                  {t(dict.fresh.capTimeBottom, testDay)}
+                </span>
+                <Link href="/tests">{dict.fresh.bookATest}</Link>
+              </div>
+            </div>
+
+            {hasRating && (
+              <div className="cap c3">
+                <div className="half p1">
+                  <span className="big">{googleRating!.toFixed(1)}</span>
+                  <span className="sm">
+                    {dict.fresh.ratingOutOf}
+                    <br />
+                    {dict.reviews.onGoogle}
+                  </span>
+                </div>
+                <div className="half p2">
+                  <span className="capbig nw">
+                    {t(dict.fresh.reviewsCount, { n: googleReviewCount!.toLocaleString('en-IN') })}
+                  </span>
+                  <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer">
+                    {dict.fresh.readThem}
+                  </a>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
-    </ScrollReveal>
+    </section>
   );
 }

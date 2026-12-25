@@ -32,12 +32,7 @@ export function LanguageToggle({ className }: { className?: string }) {
       onClick={switchLanguage}
       aria-label={dict.toggle.ariaLabel}
       disabled={pending}
-      className={cn(
-        'inline-flex items-center rounded-full border border-line bg-bg-elevated',
-        'px-3 py-[5px] text-[0.8125rem] font-medium text-ink-muted whitespace-nowrap',
-        'transition-colors hover:border-plum hover:text-ink disabled:opacity-60',
-        className
-      )}
+      className={cn('te', className)}
     >
       {dict.toggle.switchTo}
     </button>

@@ -14,6 +14,7 @@ import { getDictionary, getLocale } from '@/lib/i18n';
 import { LanguageProvider } from '@/components/public/i18n/language-provider';
 import { createClient } from '@/lib/supabase/server';
 import type { Announcement } from '@/lib/types';
+import { freshFontVars } from '@/components/public/fresh-fonts';
 
 async function getActiveAnnouncement(): Promise<Announcement | null> {
   try {
@@ -42,32 +43,35 @@ export default async function PublicLayout({ children }: { children: React.React
   ]);
 
   return (
-    // `site-grain` lays a fixed paper-grain overlay over the public site only —
-    // the admin panel uses its own root and stays clean.
+    // `fc` switches on the public website's look (app/fresh-clinic.css). The
+    // admin panel and the loyalty pages have their own roots and never get it.
     <LanguageProvider dict={dict} locale={locale}>
-      <WhatsAppHelperProvider
-        whatsapp={settings.shop_whatsapp}
-        schedule={schedule}
-        replyNote={settings.whatsapp_reply_note}
-      >
-      <SearchProvider>
-      <div className={`site-grain bg-bg text-ink${locale === 'te' ? ' lang-te' : ''}`}>
-        <AnnouncementBanner announcement={announcement} />
-        <UtilityBar schedule={schedule} dict={dict} />
-        <SiteNav
-          shopPhone={settings.shop_phone}
-          shopWhatsApp={settings.shop_whatsapp}
+      {/* The Fresh clinic look is scoped to this wrapper (app/fresh-clinic.css).
+          It sits outside the two providers so the pop-ups they render (WhatsApp
+          helper, search) are inside it too. */}
+      <div className={`fc ${freshFontVars}${locale === 'te' ? ' fc-te' : ''}`}>
+        <WhatsAppHelperProvider
+          whatsapp={settings.shop_whatsapp}
           schedule={schedule}
-        />
-        <PublicMain>{children}</PublicMain>
-        <SiteFooter settings={settings} schedule={schedule} dict={dict} locale={locale} />
-        <WhatsAppFloat />
-        <MobileActionBar phone={settings.shop_phone} />
-        <LanguagePrompt />
-        <PageWipe />
+          replyNote={settings.whatsapp_reply_note}
+        >
+          <SearchProvider>
+            <AnnouncementBanner announcement={announcement} />
+            <UtilityBar schedule={schedule} dict={dict} />
+            <SiteNav
+              shopPhone={settings.shop_phone}
+              shopWhatsApp={settings.shop_whatsapp}
+              schedule={schedule}
+            />
+            <PublicMain>{children}</PublicMain>
+            <SiteFooter settings={settings} schedule={schedule} dict={dict} locale={locale} />
+            <WhatsAppFloat />
+            <MobileActionBar phone={settings.shop_phone} />
+            <LanguagePrompt />
+            <PageWipe />
+          </SearchProvider>
+        </WhatsAppHelperProvider>
       </div>
-      </SearchProvider>
-      </WhatsAppHelperProvider>
     </LanguageProvider>
   );
 }

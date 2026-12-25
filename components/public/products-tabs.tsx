@@ -6,7 +6,6 @@ import { ProductGrid } from './product-grid';
 import { MedicineDirectory } from './medicine-directory';
 import { useT } from './i18n/language-provider';
 import { createClient } from '@/lib/supabase/client';
-import { cn } from '@/lib/utils';
 import type { DirectoryProduct, ListingType, Product } from '@/lib/types';
 
 /**
@@ -46,6 +45,8 @@ export function ProductsTabs({
   initialCategory,
   directoryCategory,
   directoryPage,
+  directoryQuery,
+  intro,
   showTabs,
   openItemId,
 }: {
@@ -56,6 +57,10 @@ export function ProductsTabs({
   /** Category the directory opens in; empty for its category cards. */
   directoryCategory: string;
   directoryPage: number;
+  /** A search carried over from the home page (?q=). */
+  directoryQuery?: string;
+  /** The page's opening words; they sit beside the search field. */
+  intro?: React.ReactNode;
   /** False while the shelf has nothing worth a tab; the directory stands alone. */
   showTabs: boolean;
   openItemId?: string;
@@ -129,50 +134,44 @@ export function ProductsTabs({
     { value: 'featured', label: dict.products.tabFeatured },
   ];
 
-  return (
-    <div>
-      {/* Same underline-tab treatment as the category filters below. */}
-      <div className={cn('border-b border-line', !showTabs && 'hidden')}>
-        <ul className="-mx-1 flex items-stretch gap-1 px-1">
-          {TABS.map((t) => {
-            const active = tab === t.value;
-            return (
-              <li key={t.value} className="shrink-0">
-                <button
-                  type="button"
-                  onClick={() => select(t.value)}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    '-mb-px inline-flex items-center border-b-2 px-4 py-3 text-[0.9375rem] font-medium transition-colors',
-                    active
-                      ? 'border-plum text-plum'
-                      : 'border-transparent text-ink-muted hover:text-ink'
-                  )}
-                >
-                  {t.label}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+  const tabs = showTabs ? (
+    <div className="wrap shelftabs">
+      <div className="seg" role="group" aria-label={dict.products.eyebrow}>
+        {TABS.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            onClick={() => select(t.value)}
+            aria-pressed={tab === t.value}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
+    </div>
+  ) : null;
 
-      <div className={showTabs ? 'mt-6' : undefined}>
-        {tab === 'directory' ? (
-          <MedicineDirectory
-            items={directory}
-            initialCategory={directoryCategory}
-            initialPage={directoryPage}
-            onOpenItem={setDirectoryItem}
-          />
-        ) : (
-          <ProductGrid
-            products={featured}
-            initialCategory={initialCategory}
-            openItemId={openItemId}
-          />
-        )}
-      </div>
+  return (
+    <>
+      {tab === 'directory' ? (
+        <MedicineDirectory
+          items={directory}
+          initialCategory={directoryCategory}
+          initialPage={directoryPage}
+          initialQuery={directoryQuery}
+          intro={intro}
+          tabs={tabs}
+          onOpenItem={setDirectoryItem}
+        />
+      ) : (
+        <ProductGrid
+          products={featured}
+          initialCategory={initialCategory}
+          openItemId={openItemId}
+          intro={intro}
+          tabs={tabs}
+        />
+      )}
 
       {directoryItem && (
         <ProductQuickView
@@ -183,6 +182,6 @@ export function ProductsTabs({
           onClose={() => setDirectoryItem(null)}
         />
       )}
-    </div>
+    </>
   );
 }

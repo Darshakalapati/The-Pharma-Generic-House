@@ -10,7 +10,7 @@ import { useT } from './i18n/language-provider';
 import { DoctorSlots } from './doctor-slots';
 import type { Slot } from '@/lib/slots';
 import { formatINR, formatTime12, formatSpecialty, formatDays } from '@/lib/utils';
-import { StaggerGrid, StaggerGridItem } from '@/components/public/motion/scroll-reveal';
+import { initialsOf } from './doctors-carousel';
 import type { Doctor } from '@/lib/types';
 
 export function DoctorList({
@@ -42,32 +42,25 @@ export function DoctorList({
   }, [openDoctorId, openDate, openTime, doctors]);
 
   if (doctors.length === 0) {
-    return (
-      <div className="card-soft p-12 text-center text-ink-muted">
-        {dict.doctors.none}
-      </div>
-    );
+    return <p className="panel mint nonebox">{dict.doctors.none}</p>;
   }
 
   return (
     <>
-      <StaggerGrid inherit className="space-y-6 sm:space-y-7" stagger={0.08}>
-        {doctors.map((d) => (
-          <StaggerGridItem key={d.id}>
-            <DoctorCard
-              doctor={d}
-              onBook={() => {
-                setPreset(null);
-                setActive(d);
-              }}
-              onPickSlot={(slot) => {
-                setPreset(slot);
-                setActive(d);
-              }}
-            />
-          </StaggerGridItem>
-        ))}
-      </StaggerGrid>
+      {doctors.map((d) => (
+        <DoctorCard
+          key={d.id}
+          doctor={d}
+          onBook={() => {
+            setPreset(null);
+            setActive(d);
+          }}
+          onPickSlot={(slot) => {
+            setPreset(slot);
+            setActive(d);
+          }}
+        />
+      ))}
 
       {active && (
         <AppointmentDialog
@@ -101,88 +94,63 @@ function DoctorCard({
   const photo = resolveDoctorPhoto(doctor.photo_url, doctor.name);
 
   return (
-    <article className="card-soft tap-settle overflow-hidden">
-      <div className="grid md:grid-cols-12">
-        {/* Photo */}
-        {/* Photo only — nothing is layered over it. */}
-        <div className="relative md:col-span-4 aspect-[4/3] md:aspect-auto md:min-h-[280px] bg-sand">
-          {photo && (
-            <Image
-              src={photo}
-              alt={doctor.name}
-              fill
-              sizes="(max-width: 768px) 85vw, 340px"
-              className="object-cover"
-            />
-          )}
-        </div>
-
-        {/* Info */}
-        <div className="md:col-span-8 p-6 sm:p-8 flex flex-col">
-          <DoctorAvailabilityBadge doctor={doctor} />
-          <span className="eyebrow eyebrow--teal">
-            {doctor.is_on_request ? dict.doctors.byRequest : specialty}
+    <article className="dfull">
+      <div className="ph">
+        {photo ? (
+          <Image src={photo} alt={doctor.name} fill sizes="(max-width: 720px) 92vw, 270px" />
+        ) : (
+          <span className="ini" aria-hidden>
+            {initialsOf(doctor.name)}
           </span>
-          <h2 className="mt-2 font-serif font-medium text-[clamp(1.5rem,2.5vw,1.75rem)] tracking-[-0.015em] leading-tight">
-            {doctor.name}
-          </h2>
-          {doctor.qualifications?.trim() && (
-            <p className="mt-1 text-[0.75rem] font-medium uppercase tracking-[0.1em] text-ink-muted">
-              {doctor.qualifications}
-            </p>
-          )}
-          {doctor.bio && (
-            <p className="mt-3 text-[1rem] text-ink-muted leading-[1.7] max-w-[60ch]">
-              {doctor.bio}
-            </p>
-          )}
+        )}
+      </div>
 
-          {/* Schedule row */}
-          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
-            {doctor.is_on_request ? (
-              <p className="text-ink-muted">
-                {dict.doctors.onRequestNote}
-              </p>
-            ) : (
-              <>
-                {doctor.available_days.length > 0 && (
-                  <p className="inline-flex items-center gap-2 text-ink-muted">
-                    <Calendar className="h-4 w-4 text-plum/70" />
-                    <span>
-                      <span className="text-ink">{dict.doctors.days}</span> {formatDays(doctor.available_days, dict)}
-                    </span>
-                  </p>
-                )}
-                {doctor.available_time_start && doctor.available_time_end && (
-                  <p className="inline-flex items-center gap-2 text-ink-muted">
-                    <Clock className="h-4 w-4 text-plum/70" />
-                    <span>
-                      <span className="text-ink">{dict.doctors.time}</span>{' '}
-                      {formatTime12(doctor.available_time_start)} –{' '}
-                      {formatTime12(doctor.available_time_end)}
-                    </span>
-                  </p>
-                )}
-                {doctor.consultation_fee != null && (
-                  <p className="inline-flex items-center gap-2 text-ink-muted">
-                    <IndianRupee className="h-4 w-4 text-plum/70" />
-                    <span>
-                      <span className="text-ink">{dict.doctors.fee}</span> {formatINR(doctor.consultation_fee)}
-                    </span>
-                  </p>
-                )}
-              </>
+      <div className="inf">
+        <DoctorAvailabilityBadge doctor={doctor} />
+        <span className="sp">{doctor.is_on_request ? dict.doctors.byRequest : specialty}</span>
+        <h2>{doctor.name}</h2>
+        {doctor.qualifications?.trim() && <span className="q">{doctor.qualifications}</span>}
+        {doctor.bio && <p className="bio">{doctor.bio}</p>}
+
+        {doctor.is_on_request ? (
+          <p className="note">{dict.doctors.onRequestNote}</p>
+        ) : (
+          <div className="rows">
+            {doctor.available_days.length > 0 && (
+              <span>
+                <Calendar className="i" aria-hidden />
+                <span>
+                  <b>{dict.doctors.days}</b> {formatDays(doctor.available_days, dict)}
+                </span>
+              </span>
+            )}
+            {doctor.available_time_start && doctor.available_time_end && (
+              <span>
+                <Clock className="i" aria-hidden />
+                <span>
+                  <b>{dict.doctors.time}</b> {formatTime12(doctor.available_time_start)} –{' '}
+                  {formatTime12(doctor.available_time_end)}
+                </span>
+              </span>
+            )}
+            {doctor.consultation_fee != null && (
+              <span>
+                <IndianRupee className="i" aria-hidden />
+                <span>
+                  <b>{dict.doctors.fee}</b> {formatINR(doctor.consultation_fee)}
+                </span>
+              </span>
             )}
           </div>
+        )}
 
-          <DoctorSlots doctor={doctor} onPick={onPickSlot} />
+        <DoctorSlots doctor={doctor} onPick={onPickSlot} />
 
-          <div className="mt-4">
-            <button onClick={onBook} className="btn-plum">
-              {doctor.is_on_request ? dict.doctors.request : dict.doctors.book}
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+        <div className="go">
+          <button type="button" className="btn teal sm" onClick={onBook}>
+            {doctor.is_on_request ? dict.doctors.request : dict.doctors.book}
+            <ArrowRight className="i" aria-hidden />
+          </button>
         </div>
       </div>
     </article>

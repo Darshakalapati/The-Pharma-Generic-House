@@ -14,13 +14,9 @@ export function SearchButton({ className }: { className?: string }) {
       onClick={open}
       aria-label={dict.search.open}
       title={dict.search.open}
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-lg text-ink',
-        'transition-colors hover:bg-sand',
-        className
-      )}
+      className={cn('iconbtn', className)}
     >
-      <Search className="h-5 w-5" />
+      <Search className="i" aria-hidden />
     </button>
   );
 }

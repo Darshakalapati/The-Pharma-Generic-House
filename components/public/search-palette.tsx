@@ -140,84 +140,77 @@ export function SearchPalette() {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center">
-      <div aria-hidden className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={close} />
-      <div
-        role="dialog"
-        aria-label={dict.search.open}
-        className={cn(
-          'relative flex w-full flex-col overflow-hidden bg-bg-elevated',
-          'h-full sm:mt-[10vh] sm:h-auto sm:max-h-[70vh] sm:w-[640px] sm:rounded-2xl',
-          'border-line sm:border shadow-elevated'
-        )}
-      >
-        <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-          <Search className="h-5 w-5 shrink-0 text-ink-faint" />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setCursor(0);
-            }}
-            placeholder={dict.search.placeholder}
-            className="min-w-0 flex-1 bg-transparent text-[1.0625rem] text-ink outline-none placeholder:text-ink-faint"
-          />
-          <button
-            type="button"
-            onClick={close}
-            aria-label={dict.search.close}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-ink-faint hover:bg-sand hover:text-ink"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto p-2">
-          {query.trim() && hits.length === 0 && (
+    <>
+      <div className="shade" aria-hidden onClick={close} />
+      <div className="modal" id="search">
+        <div className="sheet" role="dialog" aria-modal="true" aria-label={dict.search.open}>
+          <div className="bar">
+            <Search className="i" aria-hidden />
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setCursor(0);
+              }}
+              placeholder={dict.search.placeholder}
+              aria-label={dict.search.placeholder}
+            />
             <button
               type="button"
-              onClick={() => {
-                close();
-                openHelper();
-              }}
-              className="w-full rounded-lg px-3 py-4 text-left text-[0.9375rem] text-plum hover:bg-plum-tint"
+              className="xbtn"
+              style={{ position: 'static' }}
+              onClick={close}
+              aria-label={dict.search.close}
             >
-              {dict.search.empty}
+              <X className="i" aria-hidden />
             </button>
-          )}
+          </div>
 
-          {groups.map((group) => {
-            const rows = hits.filter((h) => h.group === group.key);
-            if (rows.length === 0) return null;
-            return (
-              <div key={group.key} className="mb-2">
-                <p className="eyebrow px-3 py-2 text-[0.625rem]">{group.label}</p>
-                {rows.map((hit) => {
-                  const i = hits.indexOf(hit);
-                  return (
-                    <button
-                      key={`${hit.group}-${hit.id}`}
-                      type="button"
-                      onMouseEnter={() => setCursor(i)}
-                      onClick={() => go(hit)}
-                      className={cn(
-                        'flex w-full items-baseline gap-2 rounded-lg px-3 py-2.5 text-left',
-                        i === cursor ? 'bg-plum-tint text-ink' : 'text-ink hover:bg-sand'
-                      )}
-                    >
-                      <span className="min-w-0 flex-1 truncate text-[0.9375rem]">{hit.label}</span>
-                      {hit.sub && (
-                        <span className="shrink-0 text-[0.75rem] text-ink-muted">{hit.sub}</span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })}
+          <div className="list">
+            {/* Only once the list has arrived: before that, nothing has been
+                searched yet, so "no results" would be untrue. */}
+            {index && query.trim() && hits.length === 0 && (
+              <button
+                type="button"
+                className="empty"
+                onClick={() => {
+                  close();
+                  openHelper();
+                }}
+              >
+                {dict.search.empty}
+              </button>
+            )}
+
+            {groups.map((group) => {
+              const rows = hits.filter((h) => h.group === group.key);
+              if (rows.length === 0) return null;
+              return (
+                <div key={group.key}>
+                  <p className="grp">{group.label}</p>
+                  {rows.map((hit) => {
+                    const i = hits.indexOf(hit);
+                    return (
+                      <button
+                        key={`${hit.group}-${hit.id}`}
+                        type="button"
+                        onMouseEnter={() => setCursor(i)}
+                        onClick={() => go(hit)}
+                        className={cn('hit', i === cursor && 'on')}
+                      >
+                        <span className="l">{hit.label}</span>
+                        {hit.sub && <small>{hit.sub}</small>}
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

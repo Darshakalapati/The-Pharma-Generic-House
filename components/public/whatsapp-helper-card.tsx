@@ -1,8 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
-import { X } from 'lucide-react';
+import { X, ChevronRight } from 'lucide-react';
 import { WhatsAppGlyph } from './whatsapp-glyph';
 import { useT } from './i18n/language-provider';
 import { useWhatsAppHelper } from './whatsapp-helper-context';
@@ -77,84 +76,45 @@ export function HelperCard({
   ];
 
   return (
-    <>
-      {/* Scrim on phones, where the card becomes a bottom sheet. */}
-      <div
-        aria-hidden
-        className="fixed inset-0 z-40 bg-ink/30 md:hidden"
-        onClick={close}
-      />
-      <div
-        ref={ref}
-        role="dialog"
-        aria-label={dict.whatsappHelper.openHelper}
-        className={cn(
-          'fixed z-[45] border border-line bg-bg-elevated shadow-elevated',
-          'animate-in fade-in zoom-in-95 duration-200',
-          // Bottom sheet on phones, anchored card above the float on desktop.
-          'inset-x-0 bottom-0 rounded-t-2xl p-5',
-          'md:inset-x-auto md:bottom-24 md:right-5 md:w-[320px] md:rounded-2xl'
-        )}
-        style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))' }}
-      >
-        <div className="flex items-start gap-3">
-          <Image src="/logo.png" alt="" width={491} height={498} className="h-7 w-auto shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="font-serif font-medium text-[0.9375rem] leading-tight">
-              The Pharma Generic House
-            </p>
-            <p className="mt-1 flex items-center gap-1.5 text-[0.75rem] text-ink-muted">
-              <span
-                aria-hidden
-                className={cn(
-                  'block h-1.5 w-1.5 shrink-0 rounded-full',
-                  isOnline ? 'bg-teal' : 'bg-ink-faint'
-                )}
-              />
-              {isOnline
-                ? dict.whatsappHelper.online
-                : dict.whatsappHelper.offlineAt.replace('{time}', nextOpen)}
-            </p>
-          </div>
-          <button
-            type="button"
+    <div id="wa-card" ref={ref} role="dialog" aria-label={dict.whatsappHelper.openHelper}>
+      <button type="button" className="xbtn" onClick={close} aria-label={dict.whatsappHelper.close}>
+        <X className="i" aria-hidden />
+      </button>
+
+      <span className={cn('open', !isOnline && 'shut')}>
+        <i aria-hidden />
+        {isOnline
+          ? dict.whatsappHelper.online
+          : dict.whatsappHelper.offlineAt.replace('{time}', nextOpen)}
+      </span>
+      <p className="hi">{dict.whatsappHelper.greeting}</p>
+      <p className="nt">{note}</p>
+
+      <div className="ch">
+        {chips.map((chip) => (
+          <a
+            key={chip.label}
+            href={whatsappLink(whatsapp, chip.message)}
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={close}
-            aria-label={dict.whatsappHelper.close}
-            className="-mr-1 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-md text-ink-faint hover:bg-sand hover:text-ink"
           >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <p className="mt-4 text-[0.9375rem] text-ink">{dict.whatsappHelper.greeting}</p>
-        <p className="mt-1 text-[0.8125rem] text-ink-muted">{note}</p>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          {chips.map((chip) => (
-            <a
-              key={chip.label}
-              href={whatsappLink(whatsapp, chip.message)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={close}
-              className="rounded-full border border-line px-3 py-1.5 text-[0.8125rem] font-medium text-ink transition-colors hover:border-plum hover:text-plum"
-            >
-              {chip.label}
-            </a>
-          ))}
-        </div>
-
-        <a
-          href={whatsappLink(whatsapp, dict.whatsappHelper.msgGeneric)}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={close}
-          className="btn-teal mt-4 w-full"
-        >
-          <WhatsAppGlyph className="h-4 w-4" />
-          {dict.whatsappHelper.startChat}
-        </a>
+            {chip.label}
+            <ChevronRight className="i" aria-hidden />
+          </a>
+        ))}
       </div>
-    </>
+
+      <a
+        className="btn teal sm"
+        href={whatsappLink(whatsapp, dict.whatsappHelper.msgGeneric)}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={close}
+      >
+        <WhatsAppGlyph className="wa" />
+        {dict.whatsappHelper.startChat}
+      </a>
+    </div>
   );
 }

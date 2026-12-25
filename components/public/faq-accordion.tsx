@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { ChevronDown } from 'lucide-react';
 import { getMapsUrl, SHOP_ADDRESS } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import type { Faq } from '@/lib/types';
@@ -14,36 +13,31 @@ import type { Locale } from '@/lib/i18n/types';
  * CSS cannot interpolate — so the panel opens smoothly at any answer length.
  */
 export function FaqAccordion({ faqs, locale }: { faqs: Faq[]; locale: Locale }) {
-  const [openId, setOpenId] = React.useState<string | null>(null);
+  // One answer open at a time; the first is open on arrival so the list never
+  // looks like a wall of closed doors.
+  const [openId, setOpenId] = React.useState<string | null>(faqs[0]?.id ?? null);
 
   return (
-    <div className="border-t border-line">
+    <div className="faq">
       {faqs.map((faq) => {
         const isOpen = openId === faq.id;
-        // Fall back to English whenever a Telugu field is empty.
         const question = (locale === 'te' && faq.question_te?.trim()) || faq.question;
         const answer = (locale === 'te' && faq.answer_te?.trim()) || faq.answer;
 
         return (
-          <div key={faq.id} className="border-b border-line">
+          <div key={faq.id} className={cn('qa', isOpen && 'on')}>
             <button
               type="button"
               onClick={() => setOpenId(isOpen ? null : faq.id)}
               aria-expanded={isOpen}
-              className="flex w-full items-start gap-4 py-5 text-left"
             >
-              <span className="min-w-0 flex-1 font-serif font-medium text-[1.125rem] leading-snug text-ink">
-                {question}
+              <span>{question}</span>
+              <span className="pm" aria-hidden>
+                +
               </span>
-              <ChevronDown
-                className={cn(
-                  'mt-1 h-4 w-4 shrink-0 text-plum transition-transform duration-300',
-                  isOpen && 'rotate-180'
-                )}
-              />
             </button>
             <AnswerPanel open={isOpen}>
-              <p className="pb-5 pr-8 text-[1rem] leading-[1.7] text-ink-muted">
+              <p>
                 <AnswerText text={answer} />
               </p>
             </AnswerPanel>
@@ -69,7 +63,7 @@ function AnswerPanel({ open, children }: { open: boolean; children: React.ReactN
 
   return (
     <div
-      className="overflow-hidden transition-[height,opacity] duration-300 ease-out"
+      className="ans"
       style={{ height: open ? height : 0, opacity: open ? 1 : 0 }}
     >
       <div ref={ref}>{children}</div>
@@ -88,7 +82,7 @@ function AnswerText({ text }: { text: string }) {
         href={getMapsUrl(SHOP_ADDRESS)}
         target="_blank"
         rel="noopener noreferrer"
-        className="link-underline link-plum"
+        className="ul"
       >
         {SHOP_ADDRESS}
       </a>

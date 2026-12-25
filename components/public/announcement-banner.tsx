@@ -132,20 +132,27 @@ export function AnnouncementBanner({ announcement }: { announcement: Announcemen
     window.setTimeout(() => setHidden(true), 400);
   };
 
+  const hasLink = !!(announcement.link_label && announcement.link_url);
+
   return (
     <div
       className={cn(
-        'sticky top-0 z-[60] w-full overflow-hidden transition-[max-height,opacity] duration-400 ease-out',
-        closing ? 'max-h-0 opacity-0' : 'max-h-32 opacity-100'
+        'ann',
+        announcement.background_color === 'teal' && 'teal',
+        closing && 'closing'
       )}
     >
-      <AnnouncementBannerView
-        announcement={announcement}
-        onDismiss={dismiss}
-        innerRef={ref}
-        regionLabel={dict.banner.regionLabel}
-        dismissLabel={dict.banner.dismiss}
-      />
+      <div ref={ref} role="region" aria-label={dict.banner.regionLabel} className="ann-in">
+        <span className="tx">
+          <span>{announcement.text}</span>
+          {hasLink && announcement.link_url && (
+            <Link href={announcement.link_url}>{announcement.link_label}</Link>
+          )}
+        </span>
+        <button type="button" onClick={dismiss} aria-label={dict.banner.dismiss}>
+          <X className="i" aria-hidden />
+        </button>
+      </div>
     </div>
   );
 }

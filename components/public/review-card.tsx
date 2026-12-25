@@ -14,62 +14,31 @@ export function ReviewCard({ review }: { review: Review }) {
   const long = review.review_text.length > EXPAND_THRESHOLD;
 
   return (
-    <article className="card-soft p-7 flex flex-col h-full">
-      {/* Top row: stars + Google pill */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-0.5" aria-label={`${review.stars} out of 5 stars`}>
+    <figure className="rev">
+      <div className="top">
+        <span className="stars" role="img" aria-label={`${review.stars} out of 5 stars`}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <Star
-              key={n}
-              aria-hidden
-              className={cn(
-                'h-4 w-4',
-                n <= review.stars ? 'text-plum fill-plum' : 'text-line fill-line'
-              )}
-            />
+            <Star key={n} aria-hidden className={cn('i', n <= review.stars ? 'full' : 'none')} />
           ))}
-        </div>
-        <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg-elevated px-2.5 py-1 text-[0.75rem] font-medium text-ink">
-          <Star aria-hidden className="h-3 w-3 text-plum fill-plum" />
+        </span>
+        <span className="gtag">
+          <Star aria-hidden className="i full" />
           Google
         </span>
       </div>
 
-      {/* Review text with floating opening quote mark */}
-      <div className="relative mt-5 flex-1">
-        <span
-          aria-hidden
-          className="absolute -top-3 -left-1 font-serif font-medium text-[3rem] leading-none text-plum/60 select-none pointer-events-none"
-        >
-          &ldquo;
-        </span>
-        <p
-          className={cn(
-            'pl-6 text-[0.9375rem] text-ink leading-[1.6]',
-            !expanded && long && 'line-clamp-5'
-          )}
-        >
-          {review.review_text}
-        </p>
-        {long && (
-          <button
-            type="button"
-            onClick={() => setExpanded((v) => !v)}
-            className="mt-2 ml-6 link-underline link-plum text-[0.8125rem] font-medium"
-          >
-            {expanded ? 'Show less' : 'Read more'}
-          </button>
-        )}
-      </div>
+      <blockquote className={cn(!expanded && long && 'clamp')}>{review.review_text}</blockquote>
+      {long && (
+        <button type="button" onClick={() => setExpanded((v) => !v)} className="tlink sm">
+          {expanded ? 'Show less' : 'Read more'}
+        </button>
+      )}
 
-      {/* Bottom row: name · date */}
-      <div className="mt-6 pt-4 border-t border-line">
-        <p className="text-[0.95rem]">
-          <span className="font-serif font-medium text-ink">{review.customer_name}</span>
-          <span aria-hidden className="mx-2 text-ink-faint">·</span>
-          <span className="text-ink-muted text-[0.875rem]">{formatReviewDate(review.review_date_label)}</span>
-        </p>
-      </div>
-    </article>
+      <figcaption>
+        <b>{review.customer_name}</b>
+        <span aria-hidden> · </span>
+        {formatReviewDate(review.review_date_label)}
+      </figcaption>
+    </figure>
   );
 }

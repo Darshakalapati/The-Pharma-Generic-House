@@ -6,7 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { Send } from 'lucide-react';
-import { Magnetic } from '@/components/public/motion/magnetic';
 import { useT } from './i18n/language-provider';
 import { submitContactMessage } from '@/app/(public)/actions';
 import { isValidPhoneIN } from '@/lib/utils';
@@ -52,73 +51,65 @@ export function ContactForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(submit)} className="space-y-5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="ct-name" className="form-label">{dict.forms.name}</label>
+    <form onSubmit={handleSubmit(submit)} noValidate>
+      <div className="pair">
+        <label className="field" htmlFor="ct-name">
+          {dict.forms.name}
           <input
             id="ct-name"
             autoComplete="name"
             placeholder={dict.forms.fullName}
             {...register('name')}
-            className="input-field"
+            aria-invalid={errors.name ? true : undefined}
           />
-          {errors.name && (
-            <p className="mt-1.5 text-[0.78rem] text-plum">{errors.name.message}</p>
-          )}
-        </div>
-        <div>
-          <label htmlFor="ct-phone" className="form-label">{dict.forms.phone}</label>
+          {errors.name && <span className="err">{errors.name.message}</span>}
+        </label>
+        <label className="field" htmlFor="ct-phone">
+          {dict.forms.phone}
           <input
             id="ct-phone"
             type="tel"
             inputMode="tel"
             autoComplete="tel"
-            placeholder="10-digit mobile"
+            placeholder={dict.forms.phonePlaceholder}
             {...register('phone')}
-            className="input-field"
+            aria-invalid={errors.phone ? true : undefined}
           />
-          {errors.phone && (
-            <p className="mt-1.5 text-[0.78rem] text-plum">{errors.phone.message}</p>
-          )}
-        </div>
+          {errors.phone && <span className="err">{errors.phone.message}</span>}
+        </label>
       </div>
 
-      <div>
-        <label htmlFor="ct-email" className="form-label">{dict.forms.emailOpt}</label>
+      <label className="field" htmlFor="ct-email">
+        {dict.forms.emailOpt}
         <input
           id="ct-email"
           type="email"
           autoComplete="email"
           placeholder={dict.forms.emailPlaceholder}
           {...register('email')}
-          className="input-field"
+          aria-invalid={errors.email ? true : undefined}
         />
-        {errors.email && (
-          <p className="mt-1.5 text-[0.78rem] text-plum">{errors.email.message}</p>
-        )}
-      </div>
+        {errors.email && <span className="err">{errors.email.message}</span>}
+      </label>
 
-      <div>
-        <label htmlFor="ct-message" className="form-label">{dict.forms.message}</label>
+      <label className="field" htmlFor="ct-message">
+        {dict.forms.message}
         <textarea
           id="ct-message"
           rows={5}
           placeholder={dict.forms.messagePlaceholder}
           {...register('message')}
-          className="input-field"
+          aria-invalid={errors.message ? true : undefined}
         />
-        {errors.message && (
-          <p className="mt-1.5 text-[0.78rem] text-plum">{errors.message.message}</p>
-        )}
-      </div>
+        {errors.message && <span className="err">{errors.message.message}</span>}
+      </label>
 
-      <Magnetic className="w-full sm:w-auto">
-      <button type="submit" disabled={submitting} className="btn-plum w-full">
-        <Send className="h-4 w-4" />
-        {submitting ? dict.forms.sending : dict.forms.sendMessage}
-      </button>
-      </Magnetic>
+      <div>
+        <button type="submit" className="btn teal" disabled={submitting}>
+          <Send className="i" aria-hidden />
+          {submitting ? dict.forms.sending : dict.forms.sendMessage}
+        </button>
+      </div>
     </form>
   );
 }

@@ -15,23 +15,18 @@ export default function TermsPage() {
   const dict = getDictionary(getLocale());
   return (
     <>
-      <section className="container-public pt-12 sm:pt-16 pb-8">
-        <div className="max-w-3xl">
-          <span className="eyebrow">{dict.legal.eyebrow}</span>
-          <h1 className="h-hero mt-4 text-balance">{dict.legal.termsTitle}</h1>
-          <p className="mt-5 text-[1.0625rem] text-ink-muted leading-[1.7]">
-            Last updated: {UPDATED}
-          </p>
-          {dict.legal.teNotice && (
-            <p className="mt-4 rounded-xl border border-line bg-bg-elevated px-4 py-3 text-[0.9375rem] text-ink-muted">
-              {dict.legal.teNotice}
-            </p>
-          )}
+      <section className="pagehead">
+        <div className="wrap">
+          <p className="kick">{dict.legal.eyebrow}</p>
+          <h1 className="h1">{dict.legal.termsTitle}</h1>
+          <p className="lead">Last updated: {UPDATED}</p>
+          {dict.legal.teNotice && <p className="tenote">{dict.legal.teNotice}</p>}
         </div>
       </section>
 
-      <section className="container-public mt-6 sm:mt-10 pb-16">
-        <div className="max-w-narrow mx-auto">
+      <section className="legalw">
+        <div className="wrap">
+          <div className="legal">
           <Block title="This website is informational">
             <p>
               It tells you what we stock, which doctors visit, and which lab tests we can
@@ -103,7 +98,7 @@ export default function TermsPage() {
           <Block title="Contact">
             <p>
               Questions about these terms:{' '}
-              <a href={`mailto:${SHOP_EMAIL}`} className="link-underline link-plum">
+              <a href={`mailto:${SHOP_EMAIL}`}>
                 {SHOP_EMAIL}
               </a>{' '}
               or {SHOP_PHONE}.
@@ -113,6 +108,7 @@ export default function TermsPage() {
           <Block title="Governing law">
             <p>These terms are governed by the laws of India.</p>
           </Block>
+          </div>
         </div>
       </section>
     </>
@@ -121,11 +117,9 @@ export default function TermsPage() {
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="border-t border-line pt-8 mt-8 first:border-t-0 first:pt-0 first:mt-0">
-      <h2 className="font-serif font-medium text-[1.375rem] tracking-[-0.015em]">{title}</h2>
-      <div className="mt-3 space-y-4 text-[1.0625rem] leading-[1.8] text-ink-muted">
-        {children}
-      </div>
+    <div>
+      <h2>{title}</h2>
+      {children}
     </div>
   );
 }

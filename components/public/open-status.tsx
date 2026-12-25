@@ -19,17 +19,13 @@ const REFRESH_MS = 60_000;
 export function OpenStatus({
   schedule,
   className,
-  compact = false,
-  compactBelow = 'xl',
 }: {
   schedule: Schedule;
   className?: string;
-  /** Shorten the label below `compactBelow` to keep a tight row on one line.
-   *  The full wording stays in the title attribute so nothing is lost. */
-  compact?: boolean;
-  compactBelow?: 'md' | 'xl';
 }) {
   const { dict } = useT();
+  // Unknown until the browser has the time: the server cannot say whether the
+  // shop is open for the person looking, so nothing is drawn before then.
   const [status, setStatus] = React.useState<ReturnType<typeof getOpenStatus> | null>(
     null
   );
@@ -43,42 +39,17 @@ export function OpenStatus({
 
   if (!status) return null;
 
-  // "Open now · closes 10 PM" -> "Open · 10 PM"; the other states drop their
-  // trailing detail entirely.
-  const compactLabel =
-    status.state === 'open'
-      ? status.label.replace(/^([^·]+)·\s*\S+\s*/, (_m, head) => `${head.trim().split(' ')[0]} · `)
-      : status.label.split('·')[0].trim();
-
-  const dotClass =
-    status.state === 'open'
-      ? 'bg-teal'
-      : status.state === 'closing-soon'
-        ? 'bg-[#D4A24C]'
-        : 'bg-ink-faint';
-
   return (
     <span
-      title={status.label}
       className={cn(
-        'inline-flex items-center gap-2 rounded-full border border-line',
-        'px-2.5 py-1 text-[0.8125rem] font-medium text-ink-muted whitespace-nowrap',
+        'open',
+        status.state === 'closing-soon' && 'soon',
+        status.state !== 'open' && status.state !== 'closing-soon' && 'shut',
         className
       )}
     >
-      <span aria-hidden className={cn('block h-2 w-2 rounded-full shrink-0', dotClass)} />
-      {compact ? (
-        <>
-          <span className={compactBelow === 'md' ? 'md:hidden' : 'xl:hidden'}>
-            {compactLabel}
-          </span>
-          <span className={compactBelow === 'md' ? 'hidden md:inline' : 'hidden xl:inline'}>
-            {status.label}
-          </span>
-        </>
-      ) : (
-        status.label
-      )}
+      <i aria-hidden />
+      {status.label}
     </span>
   );
 }

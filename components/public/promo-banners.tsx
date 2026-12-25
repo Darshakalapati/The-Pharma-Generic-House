@@ -1,8 +1,9 @@
 import { createClient } from '@/lib/supabase/server';
 import { PromoBannerCarousel } from './promo-banner-carousel';
-import { ScrollReveal, ScrollRevealItem } from '@/components/public/motion/scroll-reveal';
+import { Rise } from '@/components/public/motion/scroll-reveal';
 import type { PromoBanner } from '@/lib/types';
 
+/** Offer banners managed in the admin panel. Nothing is drawn when none is active. */
 export async function PromoBanners() {
   const supabase = createClient();
   const { data } = await supabase
@@ -14,14 +15,11 @@ export async function PromoBanners() {
 
   const banners = (data as PromoBanner[] | null) ?? [];
 
-  // Hide the entire section while there are no active banners.
   if (banners.length === 0) return null;
 
   return (
-    <ScrollReveal as="section" className="mt-20 sm:mt-28">
-      <ScrollRevealItem>
-        <PromoBannerCarousel banners={banners} />
-      </ScrollRevealItem>
-    </ScrollReveal>
+    <Rise as="section" className="sec s-promo">
+      <PromoBannerCarousel banners={banners} />
+    </Rise>
   );
 }

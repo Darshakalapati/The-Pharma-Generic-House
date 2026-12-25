@@ -5,6 +5,7 @@ import { Toaster } from 'sonner';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
+import './fresh-clinic.css';
 import { SHOP_NAME, SHOP_TAGLINE } from '@/lib/constants';
 import { SHARE_IMAGE, SITE_URL } from '@/lib/seo';
 

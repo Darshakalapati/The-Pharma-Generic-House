@@ -2,24 +2,27 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Phone, X, Menu } from 'lucide-react';
-import { Logo } from './logo';
+import { Phone, X, Menu, ChevronRight } from 'lucide-react';
 import { WhatsAppGlyph } from './whatsapp-glyph';
 import { cn, whatsappLink, telLink } from '@/lib/utils';
-import { SHOP_PHONE, SHOP_WHATSAPP } from '@/lib/constants';
+import { SHOP_NAME, SHOP_PHONE, SHOP_WHATSAPP } from '@/lib/constants';
 import { OpenStatus } from './open-status';
 import { LanguageToggle } from './language-toggle';
 import { SearchButton } from './search-button';
 import { useT } from './i18n/language-provider';
+import { t } from '@/lib/i18n/template';
 import type { Schedule } from '@/lib/hours';
 
-/** Labels resolve from the dictionary at render time. */
-const NAV: { href: string; key: 'home' | 'products' | 'doctors' | 'diagnostics' | 'about' | 'contact' }[] = [
+type NavKey = 'home' | 'products' | 'doctors' | 'diagnostics' | 'loyalty' | 'about' | 'contact';
+
+const NAV: { href: string; key: NavKey }[] = [
   { href: '/', key: 'home' },
   { href: '/products', key: 'products' },
   { href: '/doctors', key: 'doctors' },
   { href: '/tests', key: 'diagnostics' },
+  { href: '/loyalty', key: 'loyalty' },
   { href: '/about', key: 'about' },
   { href: '/contact', key: 'contact' },
 ];
@@ -28,6 +31,11 @@ interface Props {
   shopPhone?: string;
   shopWhatsApp?: string;
   schedule: Schedule;
+}
+
+/** "+91 98850 67198" reads as "98850 67198" on the Call button. */
+function localNumber(phone: string) {
+  return phone.replace(/^\s*\+?91[\s-]*/, '').trim() || phone;
 }
 
 export function SiteNav({
@@ -47,6 +55,7 @@ export function SiteNav({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Lock body scroll while the phone menu is open
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     return () => {
@@ -54,147 +63,124 @@ export function SiteNav({
     };
   }, [open]);
 
+  // Close the menu on route change
   useEffect(() => setOpen(false), [pathname]);
+
+  // Esc closes the phone menu, like every other pop-up on the site.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
+  const brand = (
+    <Link className="brand" href="/" aria-label={dict.nav.homeAria}>
+      <Image src="/logo.png" alt="" width={491} height={498} priority />
+      <span>{SHOP_NAME}</span>
+    </Link>
+  );
+
   return (
     <>
-      <header
-        style={{ top: 'var(--banner-height, 0px)' }}
-        className={cn(
-          'sticky z-30 transition-[box-shadow,border-color,background-color,backdrop-filter] duration-300 ease-out',
-          scrolled
-            ? 'border-b border-line shadow-[0_1px_0_rgba(31,26,31,0.04)] bg-[rgba(255,255,255,0.85)] backdrop-blur-[8px]'
-            : 'border-b border-transparent bg-bg-elevated'
-        )}
-      >
-        {/* Three zones, no absolute positioning: the left and right blocks
-            keep their intrinsic width and the links take whatever is left, so
-            nothing can ever ride over anything else. */}
-        <div className="container-public flex h-[72px] items-center gap-4">
-          {/* LEFT — brand */}
-          <div className="shrink-0">
-            <Logo mobileWordmark compact />
-          </div>
+      <header className={cn('hd', scrolled && 'sc')}>
+        <div className="hd-in">
+          {brand}
 
-          {/* CENTRE — links */}
-          <nav className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-6 xl:gap-8 2xl:gap-10">
+          <nav className="nav" aria-label={dict.fresh.mainMenu}>
             {NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                data-active={isActive(item.href) || undefined}
-                className={cn(
-                  'link-underline whitespace-nowrap font-medium transition-colors',
-                  'text-[0.9375rem]',
-                  isActive(item.href) ? 'text-ink' : 'text-ink/80 hover:text-ink'
-                )}
+                aria-current={isActive(item.href) ? 'page' : undefined}
               >
                 {dict.nav[item.key]}
               </Link>
             ))}
           </nav>
 
-          {/* RIGHT — controls */}
-          <div className="hidden lg:flex shrink-0 items-center gap-2">
-            <SearchButton className="h-10 w-10" />
-            <a
-              href={telLink(shopPhone)}
-              className="btn-plum-outline h-10 px-4 text-[0.875rem] whitespace-nowrap"
-            >
-              <Phone className="h-4 w-4" />
-              {dict.nav.callUs}
+          <div className="hd-r">
+            <SearchButton />
+            <a className="callbtn" href={telLink(shopPhone)}>
+              <Phone className="i" aria-hidden />
+              {t(dict.fresh.callNumber, { phone: localNumber(shopPhone) })}
             </a>
+            <button
+              type="button"
+              className="menubtn"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              aria-controls="menu"
+              onClick={() => setOpen(true)}
+            >
+              <Menu className="i" aria-hidden />
+              {dict.fresh.menu}
+            </button>
           </div>
-
-          {/* Hamburger takes over below lg, so tablets and small laptops get
-              the overlay rather than a cramped row. */}
-          <SearchButton className="lg:hidden ml-auto h-11 w-11" />
-
-          <button
-            aria-label={open ? dict.nav.closeMenu : dict.nav.openMenu}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-            className="lg:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-sand transition-colors"
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
         </div>
       </header>
 
-      {/* Mobile full-screen overlay */}
-      <div
-        className={cn(
-          'lg:hidden fixed inset-0 z-40 bg-bg-elevated transition-[opacity,transform] duration-300 ease-smooth flex flex-col',
-          open
-            ? 'opacity-100 pointer-events-auto translate-y-0'
-            : 'opacity-0 pointer-events-none -translate-y-2'
-        )}
-        style={{ paddingTop: 'env(safe-area-inset-top, 0)' }}
-      >
-        <div className="container-public flex h-[72px] items-center justify-between border-b border-line">
-          <Logo tagline mobileWordmark taglineText={dict.hero.estTagline} />
-          <button
-            aria-label={dict.nav.closeMenu}
-            onClick={() => setOpen(false)}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-sand"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+      {/* The phone menu. It opens below the announcement bar, so its Close
+          button is never hidden behind the bar. */}
+      {open && (
+        <div id="menu" role="dialog" aria-modal="true" aria-label={dict.fresh.menu}>
+          <div className="top">
+            {brand}
+            <button
+              type="button"
+              className="menubtn"
+              style={{ display: 'inline-flex' }}
+              aria-label={dict.nav.closeMenu}
+              onClick={() => setOpen(false)}
+            >
+              <X className="i" aria-hidden />
+              {dict.fresh.close}
+            </button>
+          </div>
 
-        <div className="container-public pt-4 flex flex-col gap-3">
-          <LanguageToggle className="w-full justify-center py-2.5" />
-          <OpenStatus schedule={schedule} />
-        </div>
+          <div className="st">
+            <OpenStatus schedule={schedule} />
+            <LanguageToggle />
+          </div>
 
-        <nav className="container-public flex-1 overflow-y-auto pt-6 pb-6">
-          <ul className="flex flex-col gap-1">
-            {NAV.map((item, i) => (
-              <li
+          <nav id="menu-list" aria-label={dict.fresh.mainMenu}>
+            {NAV.map((item) => (
+              <Link
                 key={item.href}
-                className={cn(
-                  'transition-all duration-300 ease-smooth',
-                  open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-                )}
-                style={{ transitionDelay: open ? `${80 + i * 50}ms` : '0ms' }}
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                onClick={() => setOpen(false)}
               >
-                <Link
-                  href={item.href}
-                  className={cn(
-                    'block py-3 font-serif font-medium text-[1.625rem] tracking-[-0.015em]',
-                    isActive(item.href) ? 'text-plum' : 'text-ink'
-                  )}
-                >
-                  {dict.nav[item.key]}
-                </Link>
-              </li>
+                {dict.nav[item.key]}
+                <ChevronRight className="i" aria-hidden />
+              </Link>
             ))}
-          </ul>
-        </nav>
+          </nav>
 
-        {/* Bottom action row — call + whatsapp */}
-        <div
-          className="container-public border-t border-line py-5 grid grid-cols-2 gap-3"
-          style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0))' }}
-        >
-          <a href={telLink(shopPhone)} className="btn-plum-outline">
-            <Phone className="h-4 w-4" />
-            {dict.nav.call}
-          </a>
-          <a
-            href={whatsappLink(shopWhatsApp)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-teal"
-          >
-            <WhatsAppGlyph className="h-4 w-4" />
-            {dict.nav.whatsapp}
-          </a>
+          <div className="bot">
+            <div className="row">
+              <a className="btn soft" href={telLink(shopPhone)}>
+                <Phone className="i" aria-hidden />
+                {dict.nav.call}
+              </a>
+              <a
+                className="btn teal"
+                href={whatsappLink(shopWhatsApp)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <WhatsAppGlyph className="wa" />
+                {dict.nav.whatsapp}
+              </a>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 }

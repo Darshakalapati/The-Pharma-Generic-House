@@ -208,25 +208,23 @@ export function CallbackSlideIn({
       {open && collapsed && (
         <motion.button
           key="pill"
+          id="cb-pill"
           type="button"
           onClick={expand}
           aria-label={dict.callback.submit}
-          // Same corner as the card, at a fraction of its footprint. On a
-          // phone it is the icon alone: page text there is left-aligned, and
-          // a labelled button would sit on top of it.
-          className="fixed left-4 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-[45] inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-line bg-bg-elevated text-[0.875rem] font-medium text-plum shadow-elevated transition-colors hover:border-plum md:bottom-5 md:left-5 md:w-auto md:pl-3.5 md:pr-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
         >
-          <Phone className="h-4 w-4" aria-hidden />
-          <span className="hidden md:inline">{dict.callback.submit}</span>
+          <Phone className="i" aria-hidden />
+          <span>{dict.callback.submit}</span>
         </motion.button>
       )}
       {open && !collapsed && (
         <motion.div
           key="card"
+          id="cb-card"
           onPointerEnter={() => {
             hovering.current = true;
           }}
@@ -235,10 +233,6 @@ export function CallbackSlideIn({
           }}
           onPointerDown={engage}
           onFocusCapture={engage}
-          // Bottom-left on desktop, clear of the WhatsApp float at bottom-right;
-          // full width above the sticky action bar on phones. z-[45] puts it
-          // over the float and the bar but under every dialog.
-          className="fixed inset-x-4 bottom-[calc(72px+env(safe-area-inset-bottom,0px))] z-[45] rounded-2xl border border-line bg-bg-elevated p-5 shadow-elevated md:inset-x-auto md:bottom-5 md:left-5 md:w-[320px]"
           role="region"
           aria-label={dict.callback.slideHeading}
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
@@ -248,38 +242,32 @@ export function CallbackSlideIn({
         >
           <button
             type="button"
+            className="xbtn"
             onClick={dismiss}
             aria-label={dict.callback.dismiss}
-            className="absolute right-1 top-1 grid h-11 w-11 place-items-center rounded-md text-ink-faint transition-colors hover:text-ink"
           >
-            <X className="h-4 w-4" />
+            <X className="i" aria-hidden />
           </button>
 
-          <h2 className="pr-10 font-serif font-medium text-[1.0625rem] leading-snug tracking-[-0.01em] text-ink">
-            {dict.callback.slideHeading}
-          </h2>
-          <p className="mt-1.5 text-[0.875rem] text-ink-muted leading-[1.55]">
+          <b className="t">{dict.callback.slideHeading}</b>
+          <p>
             {before}
-            <a
-              href={telLink(phone)}
-              className="font-medium text-plum whitespace-nowrap hover:text-plum-deep"
-            >
+            <a href={telLink(phone)} className="num">
               {phone}
             </a>
             {after}
           </p>
 
-          <div className="mt-4">
-            <CallbackForm
-              source="slidein"
-              schedule={schedule}
-              layout="stacked"
-              onSuccess={() => {
-                remember();
-                window.setTimeout(() => setOpen(false), SUCCESS_CLOSE_MS);
-              }}
-            />
-          </div>
+          <CallbackForm
+            source="slidein"
+            schedule={schedule}
+            layout="stacked"
+            tone="lilac"
+            onSuccess={() => {
+              remember();
+              window.setTimeout(() => setOpen(false), SUCCESS_CLOSE_MS);
+            }}
+          />
         </motion.div>
       )}
     </AnimatePresence>

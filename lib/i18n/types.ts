@@ -32,6 +32,7 @@ export interface Dictionary {
     products: string;
     doctors: string;
     diagnostics: string;
+    loyalty: string;
     about: string;
     contact: string;
     callUs: string;
@@ -496,5 +497,34 @@ export interface Dictionary {
     products: string;
     contact: string;
     whatsappCta: string;
+  };
+
+  /** Words that arrived with the Fresh clinic look. */
+  fresh: {
+    mainMenu: string;
+    sections: string;
+    menu: string;
+    close: string;
+    callNumber: string;
+    heroSearchLabel: string;
+    heroSearchPlaceholder: string;
+    search: string;
+    capTestSub: string;
+    capTimeTop: string;
+    capTimeBottom: string;
+    bookATest: string;
+    ratingOutOf: string;
+    reviewsCount: string;
+    readThem: string;
+    saltSearchLabel: string;
+    itemReadyOne: string;
+    itemReadyMany: string;
+    back: string;
+    reserveShort: string;
+    noShelfMatch: string;
+    sampleCardAria: string;
+    sampleCardNote: string;
+    sampleName: string;
+    cardFinePrint: string;
   };
 }
