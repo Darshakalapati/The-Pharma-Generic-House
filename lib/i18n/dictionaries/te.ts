@@ -290,6 +290,14 @@ export const te = {
       ayurvedic: 'ఆయుర్వేదం',
       cosmetic: 'కాస్మెటిక్',
     },
+    registrations: {
+      title: 'లైసెన్సులు, రిజిస్ట్రేషన్లు',
+      dl20b: 'డ్రగ్ లైసెన్స్ 20B',
+      dl21b: 'డ్రగ్ లైసెన్స్ 21B',
+      gstin: 'GSTIN',
+      hfr: 'హెల్త్ ఫెసిలిటీ రిజిస్ట్రీ ID (HFR)',
+      hpid: 'హెల్త్‌కేర్ ప్రొఫెషనల్ ID (HPID)',
+    },
   },
 
   products: {

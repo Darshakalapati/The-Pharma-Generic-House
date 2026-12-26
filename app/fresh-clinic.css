@@ -310,6 +310,15 @@ body:has(.fc) { background: #fff; }
 .fc footer li svg.i { width: 18px; height: 18px; color: #8FE0D4; margin-top: 3px; }
 .fc footer .bot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 30px; margin-top: 40px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.16); font-size: 14px; color: #9DB8B3; }
 .fc footer .bot i { font-style: italic; color: #8FE0D4; font-size: 15.5px; }
+/* licence and registration numbers: five across on wide screens, then 3, 2 and 1 */
+.fc footer .regs { margin-top: 36px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.16); }
+.fc footer .regs dl { margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, max-content)); justify-content: space-between; gap: 16px 28px; }
+.fc footer .regs dt { font-size: 13.5px; line-height: 1.35; color: #9DB8B3; }
+.fc footer .regs dd { margin: 3px 0 0; font-size: 15.5px; font-weight: 600; letter-spacing: .01em; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fc footer .regs + .bot { margin-top: 26px; }
+@media (max-width: 1180px) { .fc footer .regs dl { grid-template-columns: repeat(3, minmax(0, max-content)); justify-content: start; gap: 16px 40px; } }
+@media (max-width: 720px) { .fc footer .regs dl { grid-template-columns: repeat(2, minmax(0, max-content)); gap: 14px 28px; } }
+@media (max-width: 520px) { .fc footer .regs dl { grid-template-columns: minmax(0, 1fr); } }
 .fc footer .wm { text-align: center; white-space: nowrap; font-size: clamp(28px,6vw,96px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; color: #fff; opacity: .09; padding: 10px 0 16px; user-select: none; }
 /* floating things and layers */
 .fc #dots { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 20; display: none; flex-direction: column; gap: 11px; }

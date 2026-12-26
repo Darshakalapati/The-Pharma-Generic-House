@@ -2,7 +2,15 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Phone, MapPin, Clock } from 'lucide-react';
 import { WhatsAppGlyph } from './whatsapp-glyph';
-import { SHOP_NAME, SHOP_EMAIL, SHOP_ADDRESS_LINES, getMapsUrl, PRESCRIPTION_WA_TEXT, PRESCRIPTION_WA_TEXT_TE } from '@/lib/constants';
+import {
+  SHOP_NAME,
+  SHOP_EMAIL,
+  SHOP_ADDRESS_LINES,
+  SHOP_REGISTRATIONS,
+  getMapsUrl,
+  PRESCRIPTION_WA_TEXT,
+  PRESCRIPTION_WA_TEXT_TE,
+} from '@/lib/constants';
 import { formatHoursSegments, type Schedule } from '@/lib/hours';
 import { OpenStatus } from './open-status';
 import { whatsappLink, telLink } from '@/lib/utils';
@@ -149,6 +157,19 @@ export function SiteFooter({
               </li>
             </ul>
           </div>
+        </div>
+
+        {/* Licence and registration numbers, the same on every page. */}
+        <div className="regs">
+          <h3>{dict.footer.registrations.title}</h3>
+          <dl>
+            {SHOP_REGISTRATIONS.map((r) => (
+              <div key={r.key}>
+                <dt>{dict.footer.registrations[r.key]}</dt>
+                <dd>{r.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
         <div className="bot">

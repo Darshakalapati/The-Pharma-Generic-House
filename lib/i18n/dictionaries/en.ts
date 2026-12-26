@@ -285,6 +285,14 @@ export const en = {
       ayurvedic: 'Ayurvedic',
       cosmetic: 'Cosmetic',
     },
+    registrations: {
+      title: 'Licences and registrations',
+      dl20b: 'Drug Licence 20B',
+      dl21b: 'Drug Licence 21B',
+      gstin: 'GSTIN',
+      hfr: 'Health Facility Registry ID (HFR)',
+      hpid: 'Healthcare Professional ID (HPID)',
+    },
   },
 
   products: {

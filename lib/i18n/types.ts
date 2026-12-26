@@ -238,6 +238,7 @@ export interface Dictionary {
     call: string;
     rights: string;
     categories: { general: string; pharma: string; ayurvedic: string; cosmetic: string };
+    registrations: { title: string; dl20b: string; dl21b: string; gstin: string; hfr: string; hpid: string };
   };
 
   products: {

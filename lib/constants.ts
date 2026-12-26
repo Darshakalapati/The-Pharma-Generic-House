@@ -59,6 +59,16 @@ export const TEST_DAY = 'Sunday';
 
 export const SHOP_EMAIL = 'usalapati@yahoo.com';
 
+// Licence and registration numbers, shown in the footer of every public page.
+// To change a number, edit its value here. The labels are in lib/i18n/dictionaries.
+export const SHOP_REGISTRATIONS = [
+  { key: 'dl20b', value: 'AP/06/03/2018-144007' },
+  { key: 'dl21b', value: 'AP/06/03/2018-144008' },
+  { key: 'gstin', value: '37AANFT0912F1Z8' },
+  { key: 'hfr', value: 'IN2810023095' },
+  { key: 'hpid', value: '71-8251-0207-7157' },
+] as const;
+
 // Prefilled message for the "Send prescription on WhatsApp" call to action.
 export const PRESCRIPTION_WA_TEXT =
   "Hi The Pharma Generic House, I'd like to order medicines. I'm attaching my prescription.";
