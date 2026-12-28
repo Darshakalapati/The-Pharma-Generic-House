@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { SHOP_PHONE, SHOP_PHONE_TEL } from '@/lib/constants';
+import { PRIMARY_BUTTON, TILE } from '@/components/loyalty/styles';
 import { joinLoyalty, type JoinResult } from './actions';
 
 export interface JoinStrings {
@@ -52,13 +53,14 @@ export function JoinForm({
     setBusy(false);
   };
 
+  // The same fields as on the card itself: cream on the plum-tinted tile.
   const field =
-    'h-14 w-full rounded-xl border border-line bg-white px-4 text-[1.0625rem] text-ink placeholder:text-ink-faint focus:border-plum focus:outline-none focus:ring-2 focus:ring-plum/20';
+    'h-14 w-full rounded-xl border border-plum-deep/25 bg-bg px-4 text-[1.0625rem] text-plum-deep placeholder:text-plum/60 focus:border-plum focus:outline-none focus:ring-2 focus:ring-plum/20';
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-soft">
+    <form onSubmit={submit} className={`flex flex-col gap-4 ${TILE} p-5`}>
       <label className="flex flex-col gap-1.5">
-        <span className="text-[0.875rem] font-medium text-ink">{strings.name}</span>
+        <span className="text-[0.875rem] font-medium text-plum-deep">{strings.name}</span>
         <input
           className={field}
           value={name}
@@ -71,9 +73,9 @@ export function JoinForm({
         />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className="text-[0.875rem] font-medium text-ink">{strings.mobile}</span>
+        <span className="text-[0.875rem] font-medium text-plum-deep">{strings.mobile}</span>
         <div className="flex">
-          <span className="grid h-14 place-items-center rounded-l-xl border border-r-0 border-line bg-sand/60 px-3.5 text-[1.0625rem] text-ink-muted">
+          <span className="grid h-14 place-items-center rounded-l-xl border border-r-0 border-plum-deep/25 bg-bg px-3.5 text-[1.0625rem] text-plum">
             +91
           </span>
           <input
@@ -102,7 +104,7 @@ export function JoinForm({
       />
 
       {error && (
-        <p role="alert" className="rounded-xl bg-plum-tint px-4 py-3 text-[0.875rem] leading-snug text-plum-deep">
+        <p role="alert" className="rounded-xl border border-plum-deep/25 bg-bg px-4 py-3 text-[0.875rem] leading-snug text-plum-deep">
           {error}
         </p>
       )}
@@ -110,13 +112,13 @@ export function JoinForm({
       <button
         type="submit"
         disabled={busy}
-        className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-plum px-4 py-2.5 text-[1.0625rem] font-medium text-bg active:bg-plum-deep disabled:opacity-60"
+        className={PRIMARY_BUTTON}
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />} {strings.submit}
       </button>
-      <p className="text-center text-[0.8125rem] leading-relaxed text-ink-muted">
+      <p className="text-center text-[0.8125rem] leading-relaxed text-plum">
         {strings.finePrint}{' '}
-        <a href={`tel:${SHOP_PHONE_TEL}`} className="font-medium text-plum">
+        <a href={`tel:${SHOP_PHONE_TEL}`} className="whitespace-nowrap font-semibold text-plum-deep">
           {SHOP_PHONE}
         </a>
       </p>

@@ -26,7 +26,6 @@ const en = {
   switchAria: 'తెలుగులో చూడండి',
 
   loyaltyCard: 'Loyalty card',
-  passbook: 'Loyalty passbook',
   tabCard: 'Card',
   tabShop: 'Shop',
   tabRewards: 'Rewards',
@@ -155,9 +154,25 @@ const en = {
   homeAndroidStep2: 'Choose *Add to Home screen*',
   homeHide: 'Hide this tip',
 
+  setupOne: '1 small step left',
+  setupMany: '{n} small steps left',
+
   joinEyebrow: 'Free loyalty card',
   joinInvited: '{name} invited you',
   joinTitle: 'Your card, right on your phone',
+  joinOffer1: '{total} months in a row.',
+  joinOffer2: 'Next 2 months {pct}% off.',
+  joinSub: 'Show your card each month when you buy your medicines. Free. No app to install.',
+  joinRule: 'One visit a month counts. Missing a month starts the count again.',
+
+  posterScan: 'Scan to get your card',
+  posterAnyPhone: 'Opens on any phone. No app needed.',
+  posterStep1: 'Scan the code',
+  posterStep2: 'Enter your name and mobile number',
+  posterStep3: 'Show your card at the counter every month',
+  posterMonthTitle: 'One visit a month',
+  posterMonthBody:
+    'Show your card when you buy your monthly medicines. Missing a month starts the count again.',
   joinTitleInvited: '{pct}% off a protein powder, on us',
   joinBulletWelcome: 'Your welcome gift: {pct}% off one protein powder, any brand.',
   joinBulletStreak:
@@ -198,7 +213,6 @@ const te: CardStrings = {
   switchAria: 'View in English',
 
   loyaltyCard: 'లాయల్టీ కార్డ్',
-  passbook: 'లాయల్టీ పాస్‌బుక్',
   tabCard: 'కార్డ్',
   tabShop: 'షాప్',
   tabRewards: 'రివార్డులు',
@@ -327,9 +341,25 @@ const te: CardStrings = {
   homeAndroidStep2: '*Add to Home screen* ఎంచుకోండి',
   homeHide: 'ఈ సూచన దాచండి',
 
+  setupOne: 'ఇంకా 1 చిన్న పని మిగిలింది',
+  setupMany: 'ఇంకా {n} చిన్న పనులు మిగిలాయి',
+
   joinEyebrow: 'ఉచిత లాయల్టీ కార్డ్',
   joinInvited: '{name} మిమ్మల్ని ఆహ్వానించారు',
   joinTitle: 'మీ కార్డ్, మీ ఫోన్‌లోనే',
+  joinOffer1: 'వరుసగా {total} నెలలు.',
+  joinOffer2: 'తర్వాతి 2 నెలలు {pct}% తగ్గింపు.',
+  joinSub: 'ప్రతి నెలా మందులు తీసుకునేటప్పుడు మీ కార్డ్ చూపించండి. ఉచితం. యాప్ అవసరం లేదు.',
+  joinRule: 'నెలకు ఒక కొనుగోలు లెక్కలోకి వస్తుంది. ఒక నెల తప్పితే లెక్క మళ్లీ మొదలవుతుంది.',
+
+  posterScan: 'స్కాన్ చేసి మీ కార్డ్ పొందండి',
+  posterAnyPhone: 'ఏ ఫోన్‌లోనైనా తెరుచుకుంటుంది. యాప్ అవసరం లేదు.',
+  posterStep1: 'కోడ్ స్కాన్ చేయండి',
+  posterStep2: 'మీ పేరు, మొబైల్ నంబర్ రాయండి',
+  posterStep3: 'ప్రతి నెలా కౌంటర్‌లో మీ కార్డ్ చూపించండి',
+  posterMonthTitle: 'నెలకు ఒక కొనుగోలు',
+  posterMonthBody:
+    'నెలవారీ మందులు తీసుకునేటప్పుడు మీ కార్డ్ చూపించండి. ఒక నెల తప్పితే లెక్క మళ్లీ మొదలవుతుంది.',
   joinTitleInvited: 'ప్రోటీన్ పౌడర్‌పై {pct}% తగ్గింపు — మా తరఫున',
   joinBulletWelcome: 'మీ స్వాగత బహుమతి: ఏ బ్రాండ్ అయినా ఒక ప్రోటీన్ పౌడర్‌పై {pct}% తగ్గింపు.',
   joinBulletStreak:
