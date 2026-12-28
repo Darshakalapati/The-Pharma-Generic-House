@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Bell, BellRing, Loader2 } from 'lucide-react';
 import { PRIMARY_BUTTON, TILE } from './styles';
+import { reportSetupStep } from './setup-store';
 import { cardReminderStatus, removeCardReminder, saveCardReminder } from '@/app/card/actions';
 
 type State =
@@ -169,10 +170,21 @@ export function CardReminders({
     }
   };
 
+  // Tell the "steps left" strip whether this is still to do. Only when the
+  // box itself is shown: with no key there is nothing to turn on.
+  React.useEffect(() => {
+    if (!vapid) return;
+    reportSetupStep(
+      'reminders',
+      state === 'on' ? 'done' : state === 'off' || state === 'ios-install' ? 'todo' : 'none'
+    );
+    return () => reportSetupStep('reminders', 'none');
+  }, [vapid, state]);
+
   if (!vapid || state === 'loading' || state === 'unsupported') return null;
 
   return (
-    <section className={`${TILE} p-5`}>
+    <section id="card-reminders" className={`scroll-mt-24 ${TILE} p-5`}>
       <div className="flex items-center gap-2">
         {state === 'on' ? (
           <BellRing className="h-4 w-4 text-plum" aria-hidden />

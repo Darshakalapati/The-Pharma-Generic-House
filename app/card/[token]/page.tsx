@@ -46,6 +46,7 @@ import { SHOP_ADDRESS_LINES, SHOP_PHONE, SHOP_WHATSAPP, getMapsUrl } from '@/lib
 import { telLink, whatsappLink } from '@/lib/utils';
 import { StreakMeter } from '@/components/loyalty/streak-meter';
 import { AddToHome } from '@/components/loyalty/add-to-home';
+import { CardSetup } from '@/components/loyalty/card-setup';
 import { CardReminders } from '@/components/loyalty/card-reminders';
 import { CardLanguageToggle } from '@/components/loyalty/card-language-toggle';
 import { CardShopStatus } from '@/components/loyalty/card-shop-status';
@@ -240,7 +241,7 @@ export default async function CardPage({ params }: Params) {
   const cardPanel = (
     <>
       <section
-        aria-label={`${s.passbook} — ${levelName}`}
+        aria-label={`${s.loyaltyCard} — ${levelName}`}
         className="relative rounded-[1.375rem] bg-plum-deep text-bg shadow-[0_24px_44px_-22px_rgba(74,30,66,0.6)]"
       >
         <div className="px-[1.375rem] pb-[1.125rem] pt-[1.375rem]">
@@ -285,6 +286,17 @@ export default async function CardPage({ params }: Params) {
           </div>
         </div>
       </section>
+
+      {/* Shows only while keeping the card on the phone or reminders is still to do. */}
+      <CardSetup
+        strings={{
+          one: s.setupOne,
+          two: fill(s.setupMany, { n: 2 }),
+          home: s.homeTitle,
+          reminders: s.remindOn,
+          hide: s.homeHide,
+        }}
+      />
 
       <div className="grid grid-cols-2 gap-2.5">
         <div className={`${TILE} px-4 py-3`}>
@@ -624,7 +636,7 @@ export default async function CardPage({ params }: Params) {
             <p className="font-serif font-medium leading-tight tracking-[-0.01em]" lang="en" style={{ ...NAME_FONT, fontSize: BRAND_SIZE }}>
               The Pharma Generic House
             </p>
-            <p className="eyebrow mt-1 font-semibold">{s.passbook}</p>
+            <p className="eyebrow mt-1 font-semibold">{s.loyaltyCard}</p>
           </div>
           <CardLanguageToggle locale={locale} label={s.switchTo} ariaLabel={s.switchAria} icon={false} />
         </header>

@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Share, Plus, MoreVertical, X } from 'lucide-react';
 import { PRIMARY_BUTTON, TILE } from './styles';
+import { reportSetupStep } from './setup-store';
 
 type Platform = 'ios' | 'android' | 'other';
 
@@ -84,6 +85,12 @@ export function AddToHome({ cardPath, strings }: { cardPath: string; strings: Ad
     return () => window.removeEventListener('beforeinstallprompt', onPrompt);
   }, [cardPath]);
 
+  // Tell the "steps left" strip whether this is still to do.
+  React.useEffect(() => {
+    reportSetupStep('home', platform === null ? 'none' : standalone ? 'done' : dismissed ? 'none' : 'todo');
+    return () => reportSetupStep('home', 'none');
+  }, [platform, standalone, dismissed]);
+
   if (platform === null || standalone || dismissed) return null;
 
   const dismiss = () => {
@@ -104,7 +111,7 @@ export function AddToHome({ cardPath, strings }: { cardPath: string; strings: Ad
   };
 
   return (
-    <section className={`relative ${TILE} p-5`}>
+    <section id="card-home" className={`relative scroll-mt-24 ${TILE} p-5`}>
       <button
         type="button"
         onClick={dismiss}
