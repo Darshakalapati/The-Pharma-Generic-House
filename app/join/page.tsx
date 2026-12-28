@@ -172,6 +172,7 @@ export default async function JoinPage({
             name: s.formName,
             namePlaceholder: s.formNamePlaceholder,
             mobile: s.formMobile,
+            mobilePlaceholder: s.formMobilePlaceholder,
             submit: s.formSubmit,
             finePrint: s.formFinePrint,
             badRefLink: s.errBadRefLink,

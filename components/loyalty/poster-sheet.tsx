@@ -72,11 +72,11 @@ export function PosterSheet({ qr }: { qr: string }) {
           <p className="text-balance text-[25pt] font-medium leading-[1.1] tracking-[-0.015em]" style={SERIF}>
             {en.posterScan}
           </p>
-          <p lang="te" className="mt-[2.5mm] text-[16pt] font-medium leading-[1.3]" style={TE_SERIF}>
+          <p lang="te" className="text-balance mt-[2.5mm] text-[16pt] font-medium leading-[1.3]" style={TE_SERIF}>
             {te.posterScan}
           </p>
-          <p className="mt-[6mm] text-[11.5pt] leading-snug text-[#E3D3DE]">{en.posterAnyPhone}</p>
-          <p lang="te" className="mt-[1mm] text-[11.5pt] leading-snug text-[#E3D3DE]" style={TE_SANS}>
+          <p className="text-balance mt-[6mm] text-[11.5pt] leading-snug text-[#E3D3DE]">{en.posterAnyPhone}</p>
+          <p lang="te" className="text-balance mt-[1mm] text-[11.5pt] leading-snug text-[#E3D3DE]" style={TE_SANS}>
             {te.posterAnyPhone}
           </p>
         </div>
@@ -89,8 +89,8 @@ export function PosterSheet({ qr }: { qr: string }) {
               {i + 1}
             </span>
             <span className="min-w-0">
-              <span className="block text-[12pt] font-semibold leading-snug">{english}</span>
-              <span lang="te" className="mt-[1mm] block text-[11pt] leading-snug text-plum" style={TE_SANS}>
+              <span className="block text-balance text-[12pt] font-semibold leading-snug">{english}</span>
+              <span lang="te" className="mt-[1mm] block text-balance text-[11pt] leading-snug text-plum" style={TE_SANS}>
                 {telugu}
               </span>
             </span>
@@ -103,8 +103,8 @@ export function PosterSheet({ qr }: { qr: string }) {
           <p className="text-[14pt] font-medium" style={SERIF}>
             {en.inviteTitle}
           </p>
-          <p className="mt-[1.5mm] text-[10.5pt] leading-snug text-plum">{fill(en.inviteBody, invite)}</p>
-          <p lang="te" className="mt-[2mm] text-[10.5pt] leading-snug text-plum" style={TE_SANS}>
+          <p className="text-balance mt-[1.5mm] text-[10.5pt] leading-snug text-plum">{fill(en.inviteBody, invite)}</p>
+          <p lang="te" className="text-balance mt-[2mm] text-[10.5pt] leading-snug text-plum" style={TE_SANS}>
             {fill(te.inviteBody, invite)}
           </p>
         </div>
@@ -112,8 +112,8 @@ export function PosterSheet({ qr }: { qr: string }) {
           <p className="text-[14pt] font-medium" style={SERIF}>
             {en.posterMonthTitle}
           </p>
-          <p className="mt-[1.5mm] text-[10.5pt] leading-snug text-plum">{en.posterMonthBody}</p>
-          <p lang="te" className="mt-[2mm] text-[10.5pt] leading-snug text-plum" style={TE_SANS}>
+          <p className="text-balance mt-[1.5mm] text-[10.5pt] leading-snug text-plum">{en.posterMonthBody}</p>
+          <p lang="te" className="text-balance mt-[2mm] text-[10.5pt] leading-snug text-plum" style={TE_SANS}>
             {te.posterMonthBody}
           </p>
         </div>

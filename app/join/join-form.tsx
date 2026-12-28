@@ -11,6 +11,7 @@ export interface JoinStrings {
   name: string;
   namePlaceholder: string;
   mobile: string;
+  mobilePlaceholder: string;
   submit: string;
   finePrint: string;
   badRefLink: string;
@@ -86,7 +87,7 @@ export function JoinForm({
             autoComplete="tel-national"
             required
             maxLength={12}
-            placeholder="98850 67198"
+            placeholder={strings.mobilePlaceholder}
           />
         </div>
       </label>
