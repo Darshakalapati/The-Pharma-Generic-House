@@ -14,6 +14,8 @@ import {
 import { createClient } from '@/lib/supabase/server';
 import { getShopSettings, getSchedule } from '@/lib/settings';
 import { getDictionary, getLocale, t } from '@/lib/i18n';
+import { cardStrings, fill } from '@/lib/loyalty-i18n';
+import { LOYALTY_DISCOUNT_PERCENT, STREAK_MONTHS, joinPath } from '@/lib/loyalty';
 import { formatHoursSegments } from '@/lib/hours';
 import { testDayOf, testDayParams } from '@/lib/test-day';
 import { whatsappLink, telLink } from '@/lib/utils';
@@ -82,6 +84,13 @@ export default async function HomePage() {
   const supabase = createClient();
   const locale = getLocale();
   const dict = getDictionary(locale);
+  // The loyalty card's row under "What do you need today?": the card's own words, so the offer reads the same everywhere.
+  const cardWords = cardStrings(locale);
+  const cardRow = {
+    label: cardWords.joinEyebrow,
+    helper: fill(cardWords.homeRowHelper, { total: STREAK_MONTHS, pct: LOYALTY_DISCOUNT_PERCENT }),
+    href: joinPath(),
+  };
   const [settings, schedule] = await Promise.all([getShopSettings(), getSchedule()]);
   const hoursSegments = formatHoursSegments(schedule, dict);
   const testDay = testDayOf(settings);
@@ -174,9 +183,9 @@ export default async function HomePage() {
         />
       </div>
 
-      {/* 2. The four ways in, beside what is happening at the shop today */}
+      {/* 2. The four ways in and the loyalty card's row, beside what is happening at the shop today */}
       <div id="today">
-        <QuickActionDock doctors={docs} schedule={schedule} testDay={testDay} dict={dict} />
+        <QuickActionDock doctors={docs} schedule={schedule} testDay={testDay} dict={dict} card={cardRow} />
       </div>
 
       {/* 3. Trust line */}

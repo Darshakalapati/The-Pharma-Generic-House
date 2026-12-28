@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Pill, UserRound, FlaskConical, MessageCircle, ArrowRight } from 'lucide-react';
+import { Pill, UserRound, FlaskConical, MessageCircle, ArrowRight, CreditCard } from 'lucide-react';
 import { TodayCard } from './today-card';
 import { AskTile } from './ask-tile';
 import type { Dictionary } from '@/lib/i18n/types';
@@ -10,17 +10,23 @@ import type { Doctor } from '@/lib/types';
 const TILE_ICONS = [Pill, UserRound, FlaskConical, MessageCircle];
 const TILE_HREFS = ['/products', '/doctors', '/tests'];
 
-/** "What do you need today?" with the four ways in, beside today's card. */
+/**
+ * "What do you need today?" with the four ways in and, under them, the
+ * loyalty card's row, beside today's card.
+ */
 export function QuickActionDock({
   doctors,
   schedule,
   testDay,
   dict,
+  card,
 }: {
   doctors: Doctor[];
   schedule: Schedule;
   testDay: TestDay;
   dict: Dictionary;
+  /** The loyalty card's row: its words and the page it opens. Left out, no row is drawn. */
+  card?: { label: string; helper: string; href: string };
 }) {
   return (
     <section className="sec dockw">
@@ -57,6 +63,20 @@ export function QuickActionDock({
                   </Link>
                 );
               })}
+
+              {/* The one offer among the ways in: plum, and full width where the rows sit side by side. */}
+              {card && (
+                <Link href={card.href} className="act2 plum">
+                  <span className="ico">
+                    <CreditCard className="i" aria-hidden />
+                  </span>
+                  <span className="tx">
+                    <b>{card.label}</b>
+                    <small>{card.helper}</small>
+                  </span>
+                  <ArrowRight className="i" aria-hidden />
+                </Link>
+              )}
             </div>
           </div>
 

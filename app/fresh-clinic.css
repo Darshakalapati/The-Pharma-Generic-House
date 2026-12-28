@@ -623,6 +623,10 @@ body:has(.fc) { background: #fff; }
 .fc .act2.lilac small { color: #5A4657; }
 .fc .act2.mint .ico { color: #0E6B61; }
 .fc .act2.lilac .ico { color: #6B2C5F; }
+/* The loyalty card's row: the one offer among the ways in, so it takes the plum and, where the rows sit side by side, the full width. */
+.fc .act2.plum { grid-column: 1 / -1; background: #6B2C5F; color: #fff; }
+.fc .act2.plum small { color: #EBD9E8; text-wrap: balance; }
+.fc .act2.plum .ico { color: #6B2C5F; }
 .fc .today { min-height: 210px; }
 .fc .s-trust { padding: 0 0 clamp(40px, 5vw, 72px); }
 
