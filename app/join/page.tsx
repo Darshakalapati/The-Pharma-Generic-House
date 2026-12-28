@@ -32,6 +32,13 @@ const getReferrer = cache(async (ref: string) =>
 const SAMPLE_MONTHS = 3;
 
 /**
+ * The headline: as large as lets its longer line ("Next 2 months 50% off.",
+ * and its wider Telugu twin, about 12 times the type size) stay on one line
+ * on this phone. 2.5rem is the page's side padding.
+ */
+const HEADLINE_SIZE = 'clamp(1.375rem, calc((min(100vw, 28rem) - 2.5rem) / 12), 1.875rem)';
+
+/**
  * The two pictures in public/share state the offer in words ("12 months in a
  * row. Next 2 months 50% off." and "60% off a protein powder"). If the rules
  * change, the pictures no longer fit: the shop's general picture is used
@@ -126,8 +133,8 @@ export default async function JoinPage({
             {referrer ? fill(s.joinInvited, { name: firstName(referrer.name) }) : s.joinEyebrow}
           </p>
           <h1
-            className="mt-2.5 text-balance font-serif text-[1.5rem] font-medium leading-[1.1] tracking-[-0.02em] text-plum-deep min-[350px]:text-[1.75rem] min-[390px]:text-[1.875rem]"
-            style={NAME_FONT}
+            className="mt-2.5 text-balance font-serif font-medium leading-[1.1] tracking-[-0.02em] text-plum-deep"
+            style={{ ...NAME_FONT, fontSize: HEADLINE_SIZE }}
           >
             {referrer ? (
               fill(s.joinTitleInvited, { pct: FRIEND_PERCENT })
@@ -155,9 +162,7 @@ export default async function JoinPage({
             lead={fill(s.moreMany, { left: STREAK_MONTHS - SAMPLE_MONTHS })}
             rest={fill(s.thenDiscount, numbers)}
           />
-          <p className="mt-2 text-center text-[0.8125rem] leading-snug text-plum">
-            {dict.fresh.sampleCardNote}
-          </p>
+          <p className="mt-2 text-center text-[0.8125rem] leading-snug text-plum">{s.joinSampleNote}</p>
         </div>
 
         <JoinForm

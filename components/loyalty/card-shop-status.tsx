@@ -75,7 +75,8 @@ export function CardShopStatus({
             </>
           )}
         </p>
-        <p className="mt-0.5 min-h-[1.25rem] text-[0.8125rem] text-plum">{rest.join(' · ')}</p>
+        {/* Balanced, so a long line ("opens tomorrow 9:30 AM") never leaves "AM" on its own. */}
+        <p className="mt-0.5 min-h-[1.25rem] text-balance text-[0.8125rem] text-plum">{rest.join(' · ')}</p>
       </div>
     );
   }

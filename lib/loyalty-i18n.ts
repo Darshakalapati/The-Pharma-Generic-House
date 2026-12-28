@@ -164,6 +164,7 @@ const en = {
   joinOffer2: 'Next 2 months {pct}% off.',
   joinSub: 'Show your card each month when you buy your medicines. Free. No app to install.',
   joinRule: 'One visit a month counts. Missing a month starts the count again.',
+  joinSampleNote: 'A sample card. Yours carries your own name.',
 
   posterScan: 'Scan to get your card',
   posterAnyPhone: 'Opens on any phone. No app needed.',
@@ -351,6 +352,7 @@ const te: CardStrings = {
   joinOffer2: 'తర్వాతి 2 నెలలు {pct}% తగ్గింపు.',
   joinSub: 'ప్రతి నెలా మందులు తీసుకునేటప్పుడు మీ కార్డ్ చూపించండి. ఉచితం. యాప్ అవసరం లేదు.',
   joinRule: 'నెలకు ఒక కొనుగోలు లెక్కలోకి వస్తుంది. ఒక నెల తప్పితే లెక్క మళ్లీ మొదలవుతుంది.',
+  joinSampleNote: 'ఇది నమూనా కార్డ్. మీ కార్డ్‌లో మీ పేరు ఉంటుంది.',
 
   posterScan: 'స్కాన్ చేసి మీ కార్డ్ పొందండి',
   posterAnyPhone: 'ఏ ఫోన్‌లోనైనా తెరుచుకుంటుంది. యాప్ అవసరం లేదు.',
