@@ -8,16 +8,12 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Pill,
-  Leaf,
-  Bandage,
-  Sparkles,
-  ShoppingBasket,
   LayoutGrid,
   type LucideIcon,
 } from 'lucide-react';
 import { WhatsAppGlyph } from './whatsapp-glyph';
 import { ShelfTop } from './shelf-top';
+import { CategoryArt } from './category-art';
 import { useT } from './i18n/language-provider';
 import { useEnquiryCart } from './enquiry-cart-context';
 import { useWhatsAppHelper } from './whatsapp-helper';
@@ -39,23 +35,6 @@ const PARAM_CATEGORY = 'dcat';
 const PARAM_PAGE = 'p';
 
 type CategoryValue = (typeof DIRECTORY_CATEGORIES)[number]['value'];
-
-const CATEGORY_ICON: Record<CategoryValue, LucideIcon> = {
-  medicine: Pill,
-  herbal: Leaf,
-  surgical: Bandage,
-  wellness: Sparkles,
-  general: ShoppingBasket,
-};
-
-/** Alternating tints, so six cards do not read as one block. */
-const CATEGORY_TONE: Record<CategoryValue, 'mint' | 'lilac'> = {
-  medicine: 'mint',
-  herbal: 'lilac',
-  surgical: 'mint',
-  wellness: 'lilac',
-  general: 'mint',
-};
 
 function isCategory(value: string | null | undefined): value is CategoryValue {
   return DIRECTORY_CATEGORIES.some((c) => c.value === value);
@@ -102,7 +81,8 @@ function pageList(current: number, total: number): (number | 'gap')[] {
 /**
  * The salt-name directory: ~4,000 items, browsed by category.
  *
- * It opens on the categories as cards. Choosing one shows that category's
+ * It opens on the categories as drawn objects on a shelf, with an "all items"
+ * card underneath. Choosing one shows that category's
  * items as cards, fifty to a page, with a letter filter and page controls.
  * Searching works from anywhere and looks across the whole directory (or
  * inside the open category).
@@ -301,18 +281,31 @@ export function MedicineDirectory({
           <section className="med-landing">
             <div className="wrap">
               <h2 className="h3">{dict.directory.browseHeading}</h2>
-              <div className="cats">
+              <div className="rack">
                 {DIRECTORY_CATEGORIES.map((c) => (
-                  <CategoryCard
+                  <button
                     key={c.value}
-                    icon={CATEGORY_ICON[c.value]}
-                    tone={CATEGORY_TONE[c.value]}
-                    title={categoryLabel(c.value, dict)}
-                    blurb={dict.directory.blurbs[c.value]}
-                    countLine={count(counts.get(c.value) ?? 0)}
+                    type="button"
+                    className="bay"
                     onClick={() => openView(c.value)}
-                  />
+                  >
+                    <span className="art" aria-hidden>
+                      <span className="art-in">
+                        <CategoryArt value={c.value} />
+                      </span>
+                    </span>
+                    <span className="tx">
+                      <b>{categoryLabel(c.value, dict)}</b>
+                      <span className="bl">{dict.directory.blurbs[c.value]}</span>
+                      <span className="ct">
+                        {count(counts.get(c.value) ?? 0)}
+                        <ArrowRight className="i" aria-hidden />
+                      </span>
+                    </span>
+                  </button>
                 ))}
+              </div>
+              <div className="cats one">
                 <CategoryCard
                   icon={LayoutGrid}
                   tone="lilac"
