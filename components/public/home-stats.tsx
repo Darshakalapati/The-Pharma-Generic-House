@@ -11,7 +11,7 @@ const STATS: { value: string; key: 'customersDaily' | 'rxDaily' | 'rxSince' | 'y
   { value: '7+', key: 'years' },
 ];
 
-/** The shop in four numbers. */
+/** The shop in four numbers, each written on a two-colour capsule. */
 export function HomeStats() {
   const { dict } = useT();
 
@@ -19,9 +19,9 @@ export function HomeStats() {
     <Rise as="section" className="sec s-numbers">
       <div className="wrap">
         <p className="kick">{dict.stats.eyebrow}</p>
-        <div className="g4">
+        <div className="numcaps">
           {STATS.map((stat) => (
-            <div key={stat.key} className="stat">
+            <div key={stat.key} className="numcap">
               <b>{stat.value}</b>
               <span>{dict.stats[stat.key]}</span>
             </div>

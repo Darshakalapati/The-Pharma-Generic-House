@@ -700,6 +700,40 @@ body:has(.fc) { background: #fff; }
 .fc .s-numbers > .wrap { display: flex; flex-direction: column; gap: 30px; }
 .fc .s-numbers .kick { text-align: center; color: #6B2C5F; }
 .fc .s-numbers .cap2 { text-align: center; font-size: 18px; font-weight: 700; color: #0E6B61; }
+/* Home page: the four ways in, each under its drawing; four across beside
+   today's card, two by two on a phone. */
+.fc .acts2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fc .dock-l { flex-basis: 720px; }
+.fc .act2.pic { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 14px 16px; min-height: 0; }
+.fc .act2.pic .art { display: block; }
+.fc .act2.pic .art svg { display: block; width: 100%; max-width: 250px; height: auto; margin: 0 auto; }
+.fc .act2.pic b { font-size: 18px; text-wrap: balance; }
+.fc .act2.pic small { font-size: 14.5px; line-height: 1.35; margin-top: 3px; }
+@media (max-width: 719px) {
+  .fc .acts2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .fc .act2.pic b { font-size: 17.5px; }
+}
+/* Home page: the four numbers, each on a two-colour capsule. */
+.fc .numcaps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 30px; width: 100%; max-width: 1040px; margin: 0 auto; }
+.fc .numcap { position: relative; display: flex; min-height: 104px; border-radius: 999px; overflow: hidden; box-shadow: 0 24px 22px -18px rgba(16, 48, 44, .45); }
+.fc .numcap::before { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgba(16, 48, 44, .1); pointer-events: none; }
+.fc .numcap::after { content: ''; position: absolute; left: 42px; right: 42px; top: 8px; height: 8px; border-radius: 8px; background: linear-gradient(90deg, rgba(255,255,255,.4), rgba(255,255,255,.75)); pointer-events: none; }
+.fc .numcap b { flex: 0 0 43%; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 4px 0 16px; color: #fff; font-size: clamp(30px, 3.4vw, 46px); font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; background: linear-gradient(#17917F 0%, #0E6B61 45%, #084A43 100%); }
+.fc .numcap span { flex: 1; min-width: 0; display: flex; align-items: center; padding: 12px 34px 12px 24px; font-size: 19px; font-weight: 700; line-height: 1.25; color: #10302C; text-wrap: balance; background: linear-gradient(#fff 0%, #F4F8F7 50%, #D9E6E3 100%); border-left: 3px solid rgba(16, 48, 44, .12); }
+.fc .numcap:nth-child(2) b, .fc .numcap:nth-child(3) b { background: linear-gradient(#93508A 0%, #6B2C5F 45%, #45183E 100%); }
+@media (max-width: 819px) {
+  .fc .numcaps { grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 460px; }
+  .fc .numcap { min-height: 84px; }
+  .fc .numcap::after { left: 36px; right: 36px; top: 7px; height: 7px; }
+  .fc .numcap b { font-size: 30px; padding: 0 4px 0 12px; }
+  .fc .numcap span { font-size: 16.5px; padding: 10px 24px 10px 16px; }
+  .fc .numcap:nth-child(3) b { background: linear-gradient(#17917F 0%, #0E6B61 45%, #084A43 100%); }
+  .fc .numcap:nth-child(4) b { background: linear-gradient(#93508A 0%, #6B2C5F 45%, #45183E 100%); }
+}
+@media (max-width: 374px) {
+  .fc .numcap b { font-size: 25px; }
+  .fc .numcap span { font-size: 15.5px; padding-right: 20px; }
+}
 .fc .s-contrast { padding: 0 0 clamp(44px, 5.4vw, 80px); }
 .fc .s-contrast > .wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
 .fc .s-contrast .lead { max-width: none; }
