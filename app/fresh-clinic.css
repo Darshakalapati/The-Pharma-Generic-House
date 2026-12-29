@@ -615,6 +615,67 @@ body:has(.fc) { background: #fff; }
 .fc .cap .p2 a { color: #6B2C5F; }
 .fc .cap .capbig.nw { font-size: clamp(18px, 1.5vw, 21px); }
 
+/* ── Hero objects: photo capsule, syrup bottle, tablet pack ──
+   Everything is drawn at one fixed size inside .scene-in and placed by left/top.
+   .scene reserves the room; --k shrinks the whole drawing on the smallest phones. */
+.fc .hero > .wrap { gap: 44px 44px; }
+.fc .hero-l { flex-basis: 440px; }
+.fc .hero .scene { --w: 512px; --h: 540px; --k: 1; position: relative; flex: 0 0 calc(var(--w) * var(--k)); height: calc(var(--h) * var(--k)); margin: 0 auto; }
+.fc .hero .scene.two { --w: 316px; }
+.fc .scene-in { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform: scale(var(--k)); transform-origin: 0 0; }
+.fc .scene-in > * { position: absolute; }
+.fc .scene .gs { left: 2px; top: 452px; width: 116px; height: 26px; border-radius: 50%; background: rgba(16,48,44,.30); filter: blur(11px); }
+
+.fc .o-capsule { left: 0; top: 88px; width: 124px; height: 360px; border-radius: 999px; overflow: hidden; box-shadow: 0 0 0 6px #fff, 0 0 0 7px rgba(16,48,44,.08), 0 30px 30px -22px rgba(16,48,44,.55); transform: rotate(-5deg); }
+.fc .o-capsule .ph { position: absolute; inset: 0; }
+
+.fc .o-bottle { left: 140px; top: 34px; width: 172px; height: 462px; display: flex; flex-direction: column; align-items: center; text-align: center; filter: drop-shadow(0 22px 14px rgba(16,48,44,.22)); }
+.fc .o-bottle .lid { flex: none; width: 82px; height: 48px; border-radius: 10px 10px 4px 4px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 2px, transparent 2px 8px), linear-gradient(90deg, #45183E, #86427A 28%, #6B2C5F 58%, #3A1334); }
+.fc .o-bottle .collar { flex: none; width: 94px; height: 10px; margin-top: 2px; border-radius: 5px; background: linear-gradient(90deg, #32102D, #6B2C5F 35%, #32102D); }
+.fc .o-bottle .neck { flex: none; width: 68px; height: 18px; background: linear-gradient(90deg, #074039, #15897C 26%, #0E6B61 55%, #063832); }
+.fc .o-bottle .glass { position: relative; flex: 1; width: 100%; min-height: 0; border-radius: 50% 50% 22px 22px / 62px 62px 22px 22px; background: linear-gradient(90deg, #074039 0%, #15897C 20%, #0E6B61 48%, #0A574F 76%, #052F2A 100%); overflow: hidden; }
+.fc .o-bottle .glass::before { content: ''; position: absolute; left: 15px; top: 22px; width: 9px; height: 52px; border-radius: 9px; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.12)); transform: rotate(8deg); }
+.fc .o-bottle .label { position: absolute; left: 0; right: 0; top: 84px; bottom: 30px; background: #FBFEFC; color: #10302C; border-top: 5px solid #6B2C5F; border-bottom: 5px solid #6B2C5F; box-shadow: inset 14px 0 16px -10px rgba(16,48,44,.30), inset -16px 0 18px -10px rgba(16,48,44,.38); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 10px 14px; }
+.fc .o-bottle .t { font-size: 21px; font-weight: 800; line-height: 1.12; letter-spacing: -.02em; color: #0E6B61; text-wrap: balance; }
+.fc .o-bottle .s { font-size: 13.5px; line-height: 1.35; color: #2D4A46; text-wrap: balance; }
+.fc .o-bottle .rule { width: 64%; border-top: 2px dotted #9CC9C1; }
+.fc .o-bottle .time { font-size: 19px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
+.fc .o-bottle a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #0E6B61; color: #fff; font-size: 14.5px; font-weight: 800; line-height: 1.15; text-decoration: none; }
+.fc .o-bottle a:hover { background: #0A574F; }
+.fc-te .o-bottle .t { font-size: 20px; }
+.fc-te .o-bottle .time { font-size: 16.5px; line-height: 1.25; }
+.fc-te .o-bottle .label { gap: 6px; }
+
+.fc .o-pack { left: 312px; top: 262px; width: 214px; height: 214px; border-radius: 16px; padding: 17px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 14px; background: repeating-linear-gradient(45deg, rgba(255,255,255,.35) 0 1px, transparent 1px 6px), linear-gradient(135deg, #F3F6F8 0%, #C6CFD6 26%, #F0F3F5 50%, #B5C0C9 76%, #E6EBEE 100%); box-shadow: 0 26px 24px -16px rgba(16,48,44,.5), inset 0 0 0 1px rgba(255,255,255,.8); transform: rotate(7deg); }
+.fc .o-pack .pill { min-width: 0; min-height: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #4A1B43; background: radial-gradient(circle at 34% 28%, #fff 0%, #FAF1F8 52%, #E7D3E2 100%); box-shadow: 0 0 0 5px rgba(255,255,255,.55), 0 0 0 6px rgba(120,135,146,.35), 0 7px 8px rgba(70,84,94,.4), inset 0 -5px 0 rgba(74,27,67,.10); }
+.fc .o-pack .big { font-size: 36px; font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+.fc .o-pack .sm { font-size: 12.5px; font-weight: 700; line-height: 1.3; }
+.fc .o-pack .num { font-size: 14.5px; font-weight: 800; line-height: 1.15; }
+.fc .o-pack a.pill { font-size: 14px; font-weight: 800; line-height: 1.15; color: #6B2C5F; text-decoration: underline; text-underline-offset: 3px; }
+
+.fc .scene .deco { border-radius: 999px; box-shadow: 0 10px 10px -6px rgba(16,48,44,.4); }
+.fc .scene .deco.cap2 { left: 368px; top: 132px; width: 58px; height: 24px; background: linear-gradient(90deg, #0E6B61 50%, #F4FAF8 50%); transform: rotate(-24deg); }
+.fc .scene .deco.dot { left: 454px; top: 182px; width: 30px; height: 30px; background: radial-gradient(circle at 35% 30%, #fff, #E7D3E2); }
+.fc .scene.two .deco { display: none; }
+
+/* Phones: the capsule and the bottle stand side by side, the pack lies below them. */
+@media (max-width: 600px) {
+  .fc .hero .scene { --w: 310px; --h: 760px; margin-top: 6px; }
+  .fc .hero .scene.two { --h: 470px; }
+  .fc .scene .gs { top: 438px; }
+  .fc .o-capsule { top: 74px; }
+  .fc .o-bottle { left: 138px; top: 0; }
+  .fc .o-pack { left: 31px; top: 496px; width: 248px; height: 248px; padding: 20px; gap: 16px; }
+  .fc .o-pack .big { font-size: 42px; }
+  .fc .o-pack .sm { font-size: 13.5px; }
+  .fc .o-pack .num { font-size: 16px; }
+  .fc .o-pack a.pill { font-size: 15px; }
+  .fc .scene .deco.cap2 { left: 0; top: 506px; }
+  .fc .scene .deco.dot { left: 284px; top: 706px; }
+}
+@media (max-width: 379px) { .fc .hero .scene { --k: .93; } }
+@media (max-width: 347px) { .fc .hero .scene { --k: .84; } }
+
 /* ── Home: what do you need today ── */
 .fc .dockw { padding-bottom: clamp(22px, 2.6vw, 34px); }
 .fc .act2 { border: 0; text-align: left; font: inherit; width: 100%; }
@@ -1091,4 +1152,7 @@ body:has(.fc) { background: #fff; }
 @keyframes fc-glide { from { object-position: 10% 50%; } to { object-position: 90% 50%; } }
 @media (min-width: 721px) and (prefers-reduced-motion: no-preference) {
   .fc .cap .ph img { animation: fc-glide 13.4s ease-in-out infinite alternate; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fc .o-capsule .ph img { animation: fc-glide 13.4s ease-in-out infinite alternate; }
 }

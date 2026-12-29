@@ -121,58 +121,71 @@ export function HomeHero({
             </div>
           </div>
 
-          <div className="caps">
-            <div className="cap c1">
-              <div className="ph">
-                <KenBurnsPhoto
-                  slides={slides}
-                  cycleMs={cycleMs}
-                  zoomScale={1}
-                  fallbackAlt={dict.hero.photoAlt}
-                  // The capsule is tall and narrow and the photo covers it, so a
-                  // wide photo is drawn about 520px across even though only a
-                  // 140px slice shows. Asking for that width keeps it sharp.
-                  sizes="(max-width: 720px) 100vw, 560px"
-                  priority
-                />
-              </div>
-            </div>
-
-            <div className="cap c2">
-              <div className="half t1">
-                <span className="capbig">{dict.diagnostics.sundayEyebrow}</span>
-                <span className="sm">{dict.fresh.capTestSub}</span>
-              </div>
-              <div className="half t2">
-                <span className="capbig">
-                  {t(dict.fresh.capTimeTop, testDay)}
-                  <br />
-                  {t(dict.fresh.capTimeBottom, testDay)}
-                </span>
-                <Link href="/tests">{dict.fresh.bookATest}</Link>
-              </div>
-            </div>
-
-            {hasRating && (
-              <div className="cap c3">
-                <div className="half p1">
-                  <span className="big">{googleRating!.toFixed(1)}</span>
-                  <span className="sm">
-                    {dict.fresh.ratingOutOf}
-                    <br />
-                    {dict.reviews.onGoogle}
-                  </span>
+          {/* A capsule holding the shop photo, a syrup bottle for Sunday Test Day
+              and a pack of four tablets for the Google rating. Drawn at one size
+              and placed by fresh-clinic.css, which also arranges them for phones. */}
+          <div className={hasRating ? 'scene' : 'scene two'}>
+            <div className="scene-in">
+              <i className="gs" aria-hidden />
+              <div className="o-capsule">
+                <div className="ph">
+                  <KenBurnsPhoto
+                    slides={slides}
+                    cycleMs={cycleMs}
+                    zoomScale={1}
+                    fallbackAlt={dict.hero.photoAlt}
+                    // The capsule is tall and narrow and the photo covers it, so a
+                    // wide photo is drawn about 540px across even though only a
+                    // 124px slice shows. Asking for that width keeps it sharp.
+                    sizes="560px"
+                    priority
+                  />
                 </div>
-                <div className="half p2">
-                  <span className="capbig nw">
-                    {t(dict.fresh.reviewsCount, { n: googleReviewCount!.toLocaleString('en-IN') })}
-                  </span>
-                  <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer">
+              </div>
+
+              <div className="o-bottle">
+                <i className="lid" aria-hidden />
+                <i className="collar" aria-hidden />
+                <i className="neck" aria-hidden />
+                <div className="glass">
+                  <div className="label">
+                    <span className="t">{dict.diagnostics.sundayEyebrow}</span>
+                    <span className="s">{dict.fresh.capTestSub}</span>
+                    <i className="rule" aria-hidden />
+                    <span className="time">
+                      {t(dict.fresh.capTimeTop, testDay)} {t(dict.fresh.capTimeBottom, testDay)}
+                    </span>
+                    <Link href="/tests">{dict.fresh.bookATest}</Link>
+                  </div>
+                </div>
+              </div>
+
+              {hasRating && (
+                <div className="o-pack">
+                  <div className="pill">
+                    <span className="big">{googleRating!.toFixed(1)}</span>
+                  </div>
+                  <div className="pill">
+                    <span className="sm">
+                      {dict.fresh.ratingOutOf}
+                      <br />
+                      {dict.reviews.onGoogle}
+                    </span>
+                  </div>
+                  <div className="pill">
+                    <span className="num">
+                      {t(dict.fresh.reviewsCount, { n: googleReviewCount!.toLocaleString('en-IN') })}
+                    </span>
+                  </div>
+                  <a className="pill" href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer">
                     {dict.fresh.readThem}
                   </a>
                 </div>
-              </div>
-            )}
+              )}
+
+              <i className="deco cap2" aria-hidden />
+              <i className="deco dot" aria-hidden />
+            </div>
           </div>
         </div>
       </div>
