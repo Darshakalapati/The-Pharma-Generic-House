@@ -326,3 +326,124 @@ export async function submitCallbackRequest(
 
   return { ok: true };
 }
+
+/* ------------------------------------------------------------------ */
+/* Refill reminders                                                    */
+/* ------------------------------------------------------------------ */
+
+/** Today in Asia/Kolkata as YYYY-MM-DD (en-CA formats exactly that way). */
+function istToday(now = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
+
+/** Shift a calendar date by whole days, staying on the calendar. */
+function shiftIso(iso: string, days: number): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const base = new Date(Date.UTC(y, m - 1, d));
+  base.setUTCDate(base.getUTCDate() + days);
+  return base.toISOString().slice(0, 10);
+}
+
+/** The shop calls this many days before the medicines finish. */
+const REFILL_LEAD_DAYS = 3;
+/** Nobody plans a refill further out than this; a later date is a typo. */
+const REFILL_MAX_DAYS_AHEAD = 366;
+/**
+ * The form is open to anyone, and every row rings the shop's phone. Past this
+ * many requests in an hour something is filling it by script, so further ones
+ * are refused until the hour moves on.
+ */
+const REFILL_MAX_PER_HOUR = 20;
+
+export interface RefillResult extends SubmitResult {
+  /** YYYY-MM-DD the shop will call, present when ok. */
+  remindOn?: string;
+  /** True when the medicines finish within the lead time, so the call is due now. */
+  soon?: boolean;
+}
+
+const refillSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  phone: z.string(),
+  finishOn: isoDate,
+  agree: z.literal(true),
+  lang: z.enum(['en', 'te']),
+});
+
+/**
+ * Record a "remind me to refill" request.
+ *
+ * Written with the service-role client, like callback requests: migration 0024
+ * gives the table no policy at all, so nothing reachable from a browser can
+ * read or write it.
+ *
+ * `honeypot` is a field hidden from real users; a bot that fills it gets a
+ * successful-looking result and no row.
+ */
+export async function submitRefillReminder(
+  input: z.input<typeof refillSchema>,
+  honeypot?: string
+): Promise<RefillResult> {
+  const parsed = refillSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: 'invalid' };
+  const { name, finishOn, lang } = parsed.data;
+
+  const ten = toTenDigits(parsed.data.phone);
+  if (!ten) return { ok: false, error: 'invalidPhone' };
+
+  const today = istToday();
+  // The regex above lets "2027-02-31" through; a real date survives a round trip.
+  if (shiftIso(finishOn, 0) !== finishOn) return { ok: false, error: 'invalidDate' };
+  if (finishOn < today || finishOn > shiftIso(today, REFILL_MAX_DAYS_AHEAD)) {
+    return { ok: false, error: 'invalidDate' };
+  }
+
+  const lead = shiftIso(finishOn, -REFILL_LEAD_DAYS);
+  const soon = lead <= today;
+  const remindOn = soon ? today : lead;
+  const result: RefillResult = { ok: true, remindOn, soon };
+
+  if (honeypot && honeypot.trim() !== '') return result;
+
+  const admin = createAdminClient();
+
+  // The same person pressing the button twice should not ring the shop twice.
+  const { data: same } = await admin
+    .from('refill_reminders')
+    .select('id')
+    .eq('phone', ten)
+    .eq('finish_on', finishOn)
+    .eq('status', 'pending')
+    .limit(1);
+  if (same && same.length > 0) return result;
+
+  const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const { count, error: countError } = await admin
+    .from('refill_reminders')
+    .select('id', { count: 'exact', head: true })
+    .gte('created_at', hourAgo);
+  if (countError) return { ok: false, error: countError.message };
+  if ((count ?? 0) >= REFILL_MAX_PER_HOUR) return { ok: false, error: 'busy' };
+
+  const { error } = await admin.from('refill_reminders').insert({
+    name,
+    phone: ten,
+    finish_on: finishOn,
+    remind_on: remindOn,
+    lang,
+    status: 'pending',
+  });
+  if (error) return { ok: false, error: error.message };
+
+  await notifyQuietly({
+    kind: 'refill',
+    payload: { name, phone: ten, finish_on: finishOn, remind_on: remindOn, lang },
+  });
+
+  return result;
+}

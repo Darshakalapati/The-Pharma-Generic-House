@@ -32,7 +32,8 @@ export default function PrivacyPage() {
               We only collect what you type into a form on this website. Depending on the
               form, that is your name, phone number, an optional email address, your age,
               an address when you ask for home sample collection, the message you write,
-              and the list of products you add to an enquiry.
+              the list of products you add to an enquiry, and, when you ask for a refill
+              reminder, the date your medicines finish.
             </p>
             <p>
               We do not ask for and do not store medical records, prescriptions, or
@@ -44,7 +45,8 @@ export default function PrivacyPage() {
             <p>
               Solely to reply to you and to fulfil what you asked for — confirming an
               appointment, arranging a lab test, checking whether a medicine is in stock,
-              or answering a message. We do not sell it, rent it, or use it for
+              reminding you about a refill you asked us to remember, or answering a
+              message. We do not sell it, rent it, or use it for
               advertising.
             </p>
           </Block>

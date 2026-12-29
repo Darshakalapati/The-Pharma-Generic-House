@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
 import { KenBurnsPhoto, type KenBurnsSlide } from '@/components/public/ken-burns-photo';
+import { SceneSettle } from './scene-settle';
 import { WhatsAppGlyph } from '@/components/public/whatsapp-glyph';
 import { whatsappLink } from '@/lib/utils';
 import {
@@ -125,6 +126,7 @@ export function HomeHero({
               and a pack of four tablets for the Google rating. Drawn at one size
               and placed by fresh-clinic.css, which also arranges them for phones. */}
           <div className={hasRating ? 'scene' : 'scene two'}>
+            <SceneSettle />
             <div className="scene-in">
               <i className="gs" aria-hidden />
               <div className="o-capsule">

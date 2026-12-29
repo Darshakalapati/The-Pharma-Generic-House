@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail, sendTelegram, sendWebPush } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 /* ------------------------------------------------------------------ */
 /* Dates, in shop time                                                 */
@@ -82,11 +83,13 @@ export async function GET(request: Request) {
   const lines: string[] = [];
   let itemCount = 0;
   let unreadable = false;
+  /** Refill reminders listed in this digest, marked once it has gone out. */
+  let refillIds: string[] = [];
 
   try {
     const admin = createAdminClient();
 
-    const [appts, callbacks, enquiries, messages, sundayTests] = await Promise.all([
+    const [appts, callbacks, enquiries, messages, sundayTests, refills] = await Promise.all([
       admin
         .from('appointments')
         .select('patient_name, preferred_time, doctor:doctors(name)')
@@ -115,12 +118,20 @@ export async function GET(request: Request) {
         .select('patient_name')
         .eq('preferred_date', sundayIso)
         .in('status', ['pending', 'confirmed']),
+      // Due today, or due earlier and never listed because that day's digest
+      // did not go out.
+      admin
+        .from('refill_reminders')
+        .select('id, name, phone, finish_on, lang')
+        .eq('status', 'pending')
+        .lte('remind_on', todayIso)
+        .order('finish_on', { ascending: true }),
     ]);
 
     // Supabase resolves with an `error` rather than throwing, so an outage
     // would otherwise read as a genuine quiet day — the one thing this digest
     // must never claim falsely.
-    unreadable = [appts, callbacks, enquiries, messages, sundayTests].some((r) => !!r.error);
+    unreadable = [appts, callbacks, enquiries, messages, sundayTests, refills].some((r) => !!r.error);
 
     const apptRows = (appts.data as { patient_name: string; preferred_time: string; doctor?: { name?: string } }[] | null) ?? [];
     if (apptRows.length > 0) {
@@ -157,6 +168,23 @@ export async function GET(request: Request) {
       for (const t of testRows.slice(0, 8)) lines.push(`• ${t.patient_name}`);
       if (testRows.length > 8) lines.push(`… +${testRows.length - 8} more`);
     }
+
+    const refillRows =
+      (refills.data as { id: string; name: string; phone: string; finish_on: string; lang: string }[] | null) ?? [];
+    if (refillRows.length > 0) {
+      itemCount += refillRows.length;
+      refillIds = refillRows.map((r) => r.id);
+      lines.push('');
+      lines.push(`💊 ఈరోజు కాల్ చేయాల్సిన రీఫిల్ రిమైండర్లు · Refill reminders to call today (${refillRows.length})`);
+      // Every one is listed: each is a customer waiting for a call, and a
+      // "+3 more" would be three people nobody rings.
+      for (const r of refillRows) {
+        const [, m, d] = r.finish_on.split('-').map(Number);
+        const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1];
+        const speak = r.lang === 'te' ? ' · తెలుగు' : '';
+        lines.push(`• ${r.name} — +91${r.phone} · మందులు అయిపోయే తేదీ / finishes ${d} ${month}${speak}`);
+      }
+    }
   } catch (err) {
     console.error('[digest] Could not read the database:', err);
     unreadable = true;
@@ -187,6 +215,20 @@ export async function GET(request: Request) {
     sendTelegram(telegramText),
     sendWebPush(`Daily digest — ${todayIso}`, pushBody),
   ]);
+
+  // A reminder counts as given only when the digest reached the shop on some
+  // channel. Otherwise it stays pending and tomorrow's digest lists it again.
+  if (refillIds.length > 0 && results.some((r) => r.ok)) {
+    try {
+      const { error } = await createAdminClient()
+        .from('refill_reminders')
+        .update({ status: 'reminded', reminded_at: now.toISOString() })
+        .in('id', refillIds);
+      if (error) console.error('[digest] Could not mark refill reminders as reminded:', error.message);
+    } catch (err) {
+      console.error('[digest] Could not mark refill reminders as reminded:', err);
+    }
+  }
 
   return NextResponse.json({ date: todayIso, items: itemCount, unreadable, channels: results });
 }

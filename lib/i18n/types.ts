@@ -528,4 +528,32 @@ export interface Dictionary {
     sampleName: string;
     cardFinePrint: string;
   };
+
+  /** The two drawn helper cards: prescription on WhatsApp, refill reminder. */
+  helpers: {
+    rx: {
+      title: string;
+      body: string;
+    };
+    refill: {
+      title: string;
+      body: string;
+      open: string;
+      name: string;
+      phone: string;
+      date: string;
+      agree: string;
+      submit: string;
+      submitting: string;
+      errName: string;
+      errDate: string;
+      errAgree: string;
+      errBusy: string;
+      errGeneric: string;
+      /** Contains {name} and {date}. */
+      done: string;
+      /** Contains {name}. Shown when the medicines finish within three days. */
+      doneSoon: string;
+    };
+  };
 }

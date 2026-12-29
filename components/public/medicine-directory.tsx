@@ -14,6 +14,7 @@ import {
 import { WhatsAppGlyph } from './whatsapp-glyph';
 import { ShelfTop } from './shelf-top';
 import { CategoryArt } from './category-art';
+import { RxSendCard } from './rx-send-card';
 import { useT } from './i18n/language-provider';
 import { useEnquiryCart } from './enquiry-cart-context';
 import { useWhatsAppHelper } from './whatsapp-helper';
@@ -315,6 +316,7 @@ export function MedicineDirectory({
                   onClick={() => openView(ALL)}
                 />
               </div>
+              <RxSendCard />
             </div>
           </section>
         ) : (

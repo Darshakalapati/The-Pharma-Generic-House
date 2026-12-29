@@ -29,6 +29,7 @@ import { HomeHero } from '@/components/public/home-hero';
 import { DoctorsCarousel } from '@/components/public/doctors-carousel';
 import { HomeStats } from '@/components/public/home-stats';
 import { QuickActionDock } from '@/components/public/quick-action-dock';
+import { RefillCard } from '@/components/public/refill-card';
 import { FaqSection } from '@/components/public/faq-section';
 import { SectionDots } from '@/components/public/section-dots';
 import { FamilyStory } from '@/components/public/family-story';
@@ -187,6 +188,13 @@ export default async function HomePage() {
       <div id="today">
         <QuickActionDock doctors={docs} schedule={schedule} testDay={testDay} dict={dict} card={cardRow} />
       </div>
+
+      {/* Refill reminder: one more way in, for regular medicines. */}
+      <section className="helpers">
+        <div className="wrap">
+          <RefillCard />
+        </div>
+      </section>
 
       {/* 3. Trust line */}
       <section className="s-trust">

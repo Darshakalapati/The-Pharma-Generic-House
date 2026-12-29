@@ -579,4 +579,29 @@ export const en = {
     sampleName: 'Ravi Kumar',
     cardFinePrint: 'Free. We use your number only for your card.',
   },
+
+  helpers: {
+    rx: {
+      title: 'Know the brand but not the salt name? Send us your prescription.',
+      body: 'We read it for you and reply on WhatsApp with what we have and when you can collect it.',
+    },
+    refill: {
+      title: 'Running low on a regular medicine?',
+      body: 'Tell us the day your medicines finish. We call or WhatsApp you three days before.',
+      open: 'Set a refill reminder',
+      name: 'Your name',
+      phone: 'Mobile number',
+      date: 'Medicines finish on',
+      agree: 'I agree to be called or messaged by The Pharma Generic House about this reminder.',
+      submit: 'Remind me',
+      submitting: 'Saving…',
+      errName: 'Please enter your name.',
+      errDate: 'Please choose a date from today onwards.',
+      errAgree: 'Please tick the box so that we may contact you.',
+      errBusy: 'We could not save this just now. Please call us instead.',
+      errGeneric: 'Something went wrong. Please try again, or call us.',
+      done: 'Thank you, {name}. We will remind you on {date}.',
+      doneSoon: 'Thank you, {name}. Your medicines finish soon, so we will contact you shortly.',
+    },
+  },
 } satisfies Dictionary;

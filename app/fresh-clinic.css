@@ -1247,3 +1247,54 @@ body:has(.fc) { background: #fff; }
 @media (prefers-reduced-motion: no-preference) {
   .fc .o-capsule .ph img { animation: fc-glide 13.4s ease-in-out infinite alternate; }
 }
+/* The two helper cards, each with a drawing: "send your prescription" under
+   the shelf on the Medicines page, and the refill reminder on the home page. */
+.fc .helpers { padding: 0 0 clamp(26px, 3vw, 40px); }
+.fc .med-landing .helper { margin-top: 16px; }
+.fc .helper { display: flex; gap: 22px; align-items: center; padding: 26px 28px 28px; border-radius: 28px; }
+.fc .helper.rxsend { background: #EEF6F4; }
+.fc .helper.refill { background: #F4ECF3; }
+.fc .helper .art { flex: 0 0 128px; }
+.fc .helper .art svg { display: block; width: 100%; height: auto; }
+.fc .helper .tx { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; align-items: center; }
+.fc .helper .tx > .ht, .fc .helper .tx > p { grid-column: 1; }
+.fc .helper .tx > .btn { grid-column: 2; grid-row: 1 / span 2; }
+.fc .helper .tx > form, .fc .helper .tx > .ok { grid-column: 1 / -1; }
+.fc .helper .ht { margin: 4px 0 0; font-size: clamp(22px, 1.9vw, 26px); font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: #10302C; text-wrap: balance; }
+.fc .helper p { margin: 8px 0 4px; max-width: 60ch; font-size: 16.5px; line-height: 1.45; color: #3F5A55; }
+.fc .helper .btn svg.i { width: 22px; height: 22px; }
+.fc .helper form { display: grid; gap: 12px; margin-top: 16px; max-width: 640px; }
+.fc .helper form .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fc .helper .field input { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 14px; }
+.fc .helper .agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.4; color: #3F5A55; cursor: pointer; }
+.fc .helper .agree input { flex: 0 0 22px; width: 22px; height: 22px; margin: 0; accent-color: #6B2C5F; }
+.fc .helper .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.fc .helper .err { margin: 0; font-size: 15px; font-weight: 700; color: #A4262C; }
+.fc .helper form .btn { justify-self: start; }
+.fc .helper .ok { display: flex; gap: 12px; align-items: center; margin: 14px 0 0; padding: 16px 18px; border-radius: 18px; background: #fff; font-size: 17px; font-weight: 700; color: #0E6B61; }
+.fc .helper .ok svg.i { flex: 0 0 26px; width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: #0E6B61; color: #fff; }
+@media (max-width: 899px) {
+  .fc .helper { align-items: flex-start; }
+  .fc .helper .tx { display: block; }
+  .fc .helper .tx > p { margin-bottom: 18px; }
+}
+@media (max-width: 560px) {
+  .fc .helper { flex-direction: column; gap: 6px; padding: 20px 20px 22px; }
+  .fc .helper .art { flex: 0 0 auto; width: 104px; }
+  .fc .helper .btn { width: 100%; min-height: 56px; padding: 8px 18px; white-space: normal; text-align: center; }
+  .fc .helper form .two { grid-template-columns: minmax(0, 1fr); }
+}
+/* Home page top: the capsule, bottle and tablet pack settle into place once.
+   Written with translate and rotate, which add to each object's own tilt, so
+   the same three movements serve the computer and the phone layouts. On a
+   phone scene-settle.tsx holds them (.wait) until they are on screen. */
+@keyframes fc-appear { from { opacity: 0; } }
+@keyframes fc-land { 0% { opacity: 0; translate: 0 -64px; rotate: var(--tilt, 0deg); } 55% { opacity: 1; translate: 0 7px; rotate: calc(var(--tilt, 0deg) * -.16); } 78% { translate: 0 -2px; rotate: calc(var(--tilt, 0deg) * .07); } 100% { opacity: 1; translate: 0 0; rotate: 0deg; } }
+@media (prefers-reduced-motion: no-preference) {
+  .fc .hero .o-capsule { --tilt: -10deg; animation: fc-land .9s cubic-bezier(.3, .7, .3, 1) .12s both; }
+  .fc .hero .o-bottle { animation: fc-land .9s cubic-bezier(.3, .7, .3, 1) .32s both; }
+  .fc .hero .o-pack { --tilt: 12deg; animation: fc-land .9s cubic-bezier(.3, .7, .3, 1) .52s both; }
+  .fc .hero .scene .gs { animation: fc-appear .7s ease .6s both; }
+  .fc .hero .scene .deco { animation: fc-appear .6s ease 1.15s both; }
+  .fc .hero .scene.wait .o-capsule, .fc .hero .scene.wait .o-bottle, .fc .hero .scene.wait .o-pack, .fc .hero .scene.wait .gs, .fc .hero .scene.wait .deco { animation: none; opacity: 0; }
+}

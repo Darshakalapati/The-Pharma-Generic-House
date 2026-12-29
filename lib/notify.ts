@@ -73,12 +73,32 @@ export interface CallbackPayload {
   source: string;
 }
 
+export interface RefillPayload {
+  name: string;
+  /** Ten bare digits, as stored. */
+  phone: string;
+  /** YYYY-MM-DD: the day the medicines finish. */
+  finish_on: string;
+  /** YYYY-MM-DD: the day the shop should call. */
+  remind_on: string;
+  /** 'en' or 'te': the language the form was filled in. */
+  lang: string;
+}
+
+/** "2027-01-20" → "20 Jan 2027", without going through a time zone. */
+function shortDate(iso: string): string {
+  const [y, m, d] = String(iso ?? '').split('-').map(Number);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return y && m && d ? `${d} ${months[m - 1]} ${y}` : String(iso ?? '');
+}
+
 export type NotificationInput =
   | { kind: 'appointment'; payload: AppointmentPayload }
   | { kind: 'test_booking'; payload: TestBookingPayload }
   | { kind: 'enquiry'; payload: EnquiryPayload }
   | { kind: 'contact'; payload: ContactPayload }
-  | { kind: 'callback'; payload: CallbackPayload };
+  | { kind: 'callback'; payload: CallbackPayload }
+  | { kind: 'refill'; payload: RefillPayload };
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -276,6 +296,26 @@ export function buildNotification(input: NotificationInput): {
         }),
       };
     }
+    case 'refill': {
+      const p = input.payload;
+      const display = `+91 ${p.phone}`;
+      return {
+        subject: `Refill reminder — ${p.name}, call on ${shortDate(p.remind_on)}`,
+        html: wrap({
+          heading: 'New refill reminder',
+          name: p.name,
+          phone: p.phone,
+          showCall: true,
+          body: fieldTable([
+            ['Name', p.name],
+            ['Phone', display],
+            ['Medicines finish on', shortDate(p.finish_on)],
+            ['Call on', shortDate(p.remind_on)],
+            ['Language', p.lang === 'te' ? 'Telugu' : 'English'],
+          ]),
+        }),
+      };
+    }
         case 'contact': {
       const p = input.payload;
       return {
@@ -382,6 +422,17 @@ export function buildTelegramMessage(input: NotificationInput): string {
         'వెంటనే కాల్ చేయండి · Please call back.',
       ].join('\n');
     }
+    case 'refill': {
+      const p = input.payload;
+      return [
+        '💊 <b>రీఫిల్ రిమైండర్ · Refill reminder</b>',
+        `పేరు / Name: ${tgEsc(p.name)}`,
+        `ఫోన్: +91${tgEsc(p.phone)}`,
+        `మందులు అయిపోయే తేదీ / Finish: ${tgEsc(shortDate(p.finish_on))}`,
+        `కాల్ చేయాల్సిన రోజు / Call on: ${tgEsc(shortDate(p.remind_on))}`,
+        `భాష / Language: ${p.lang === 'te' ? 'తెలుగు · Telugu' : 'English'}`,
+      ].join('\n');
+    }
   }
 }
 
@@ -424,6 +475,13 @@ export function buildPushMessage(input: NotificationInput): {
       return {
         title: `Callback request — +91${p.phone}`,
         body: `From the ${p.source === 'slidein' ? 'slide-in prompt' : 'callback band'}. Please call back.`,
+      };
+    }
+    case 'refill': {
+      const p = input.payload;
+      return {
+        title: `Refill reminder — ${p.name}`,
+        body: `+91${p.phone} · finishes ${shortDate(p.finish_on)} · call on ${shortDate(p.remind_on)}`,
       };
     }
   }
@@ -695,8 +753,11 @@ export async function sendNotification(input: NotificationInput): Promise<Channe
   const telegramText = buildTelegramMessage(input);
   const { title, body } = buildPushMessage(input);
 
+  // Refill reminders have no switch in the admin panel's alert settings yet,
+  // so a saved list of switched-on events can never contain them. They are
+  // always sent rather than always skipped.
   const enabled = await instantEvents();
-  if (!enabled.includes(input.kind)) {
+  if (input.kind !== 'refill' && !enabled.includes(input.kind)) {
     console.warn(`[notify] "${input.kind}" is switched off in notify_instant_events — skipping.`);
     return [];
   }
