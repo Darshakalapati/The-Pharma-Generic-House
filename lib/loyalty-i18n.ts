@@ -174,7 +174,7 @@ const en = {
   posterStep3: 'Show your card at the counter every month',
   posterMonthTitle: 'One visit a month',
   posterMonthBody:
-    'Show your card when you buy your monthly medicines. Missing a month starts the count again.',
+    'Show your card when you buy your monthly generic medicines. Missing a month starts the count again.',
   joinTitleInvited: '{pct}% off a protein powder, on us',
   joinBulletWelcome: 'Your welcome gift: {pct}% off one protein powder, any brand.',
   joinBulletStreak:
@@ -364,7 +364,7 @@ const te: CardStrings = {
   posterStep3: 'ప్రతి నెలా కౌంటర్‌లో మీ కార్డ్ చూపించండి',
   posterMonthTitle: 'నెలకు ఒక కొనుగోలు',
   posterMonthBody:
-    'నెలవారీ మందులు తీసుకునేటప్పుడు మీ కార్డ్ చూపించండి. ఒక నెల తప్పితే లెక్క మళ్లీ మొదలవుతుంది.',
+    'నెలవారీ జెనరిక్ మందులు తీసుకునేటప్పుడు మీ కార్డ్ చూపించండి. ఒక నెల తప్పితే లెక్క మళ్లీ మొదలవుతుంది.',
   joinTitleInvited: 'ప్రోటీన్ పౌడర్‌పై {pct}% తగ్గింపు — మా తరఫున',
   joinBulletWelcome: 'మీ స్వాగత బహుమతి: ఏ బ్రాండ్ అయినా ఒక ప్రోటీన్ పౌడర్‌పై {pct}% తగ్గింపు.',
   joinBulletStreak:
