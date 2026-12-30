@@ -63,7 +63,7 @@ const en = {
   startDetail: 'Your first visit counts as month 1.',
   brokenDetail: 'A month was missed, so the count starts again with your next visit.',
   rules:
-    'Buy your monthly medicines here for {total} months in a row, and your next 2 months are {pct}% off the whole bill. One visit counts per month. Missing a month starts the count again.',
+    'Buy your monthly generic medicines here for {total} months in a row, and your next 2 months are {pct}% off the whole bill. One visit counts per month. Missing a month starts the count again.',
   pctOff: '{pct}% off',
   silverFrom: 'Silver from month {n}',
   goldFrom: 'Gold from month {n}',
@@ -162,7 +162,7 @@ const en = {
   joinTitle: 'Your card, right on your phone',
   joinOffer1: '{total} months in a row.',
   joinOffer2: 'Next 2 months {pct}% off.',
-  joinSub: 'Show your card each month when you buy your medicines. Free. No app to install.',
+  joinSub: 'Show your card each month when you buy your generic medicines. Free. No app to install.',
   joinRule: 'One visit a month counts. Missing a month starts the count again.',
   joinSampleNote: 'A sample card. Yours carries your own name.',
   homeRowHelper: '{total} months in a row, next 2 months {pct}% off',
@@ -178,7 +178,7 @@ const en = {
   joinTitleInvited: '{pct}% off a protein powder, on us',
   joinBulletWelcome: 'Your welcome gift: {pct}% off one protein powder, any brand.',
   joinBulletStreak:
-    'Buy your monthly medicines here {total} months in a row, and the next 2 months are {pct}% off.',
+    'Buy your monthly generic medicines here {total} months in a row, and the next 2 months are {pct}% off.',
   joinBulletFriends: 'Invite friends and earn protein powder rewards.',
   formName: 'Your name',
   formNamePlaceholder: 'e.g. Ravi Kumar',
@@ -202,9 +202,9 @@ const en = {
 
   pushDue: 'Month {n} is waiting. Visit by {day} {month} to keep your streak.',
   pushDiscount: 'Your {pct}% off month is here. Visit by {day} {month} to use it.',
-  pushOwnDay: 'Today is your day to buy your monthly medicines.',
-  pushOwnDayDiscount: 'Today is your day to buy your monthly medicines — and this month your whole bill is {pct}% off.',
-  pushDay11: 'You have not picked up your medicines this month yet. Visit the shop when you can.',
+  pushOwnDay: 'Today is your day to buy your monthly generic medicines.',
+  pushOwnDayDiscount: 'Today is your day to buy your monthly generic medicines — and this month your whole bill is {pct}% off.',
+  pushDay11: 'You have not picked up your generic medicines this month yet. Visit the shop when you can.',
   pushTest: 'Test message: reminders are working on this phone.',
   pushReady: 'Your medicines are packed and ready. Come and collect them.',
 };
@@ -253,7 +253,7 @@ const te: CardStrings = {
   startDetail: 'మీ మొదటి కొనుగోలు 1వ నెలగా లెక్కలోకి వస్తుంది.',
   brokenDetail: 'ఒక నెల తప్పిపోయింది, కాబట్టి మీ తదుపరి కొనుగోలుతో లెక్క మళ్లీ మొదలవుతుంది.',
   rules:
-    'వరుసగా {total} నెలలు మీ నెలవారీ మందులు ఇక్కడే తీసుకోండి — తర్వాతి 2 నెలలు మొత్తం బిల్లుపై {pct}% తగ్గింపు. నెలకు ఒక కొనుగోలు లెక్కలోకి వస్తుంది. ఒక నెల తప్పితే లెక్క మళ్లీ మొదలవుతుంది.',
+    'వరుసగా {total} నెలలు మీ నెలవారీ జెనరిక్ మందులు ఇక్కడే తీసుకోండి — తర్వాతి 2 నెలలు మొత్తం బిల్లుపై {pct}% తగ్గింపు. నెలకు ఒక కొనుగోలు లెక్కలోకి వస్తుంది. ఒక నెల తప్పితే లెక్క మళ్లీ మొదలవుతుంది.',
   pctOff: '{pct}% ఆఫ్',
   silverFrom: '{n}వ నెల నుంచి సిల్వర్',
   goldFrom: '{n}వ నెల నుంచి గోల్డ్',
@@ -352,7 +352,7 @@ const te: CardStrings = {
   joinTitle: 'మీ కార్డ్, మీ ఫోన్‌లోనే',
   joinOffer1: 'వరుసగా {total} నెలలు.',
   joinOffer2: 'తర్వాతి 2 నెలలు {pct}% తగ్గింపు.',
-  joinSub: 'ప్రతి నెలా మందులు తీసుకునేటప్పుడు మీ కార్డ్ చూపించండి. ఉచితం. యాప్ అవసరం లేదు.',
+  joinSub: 'ప్రతి నెలా జెనరిక్ మందులు తీసుకునేటప్పుడు మీ కార్డ్ చూపించండి. ఉచితం. యాప్ అవసరం లేదు.',
   joinRule: 'నెలకు ఒక కొనుగోలు లెక్కలోకి వస్తుంది. ఒక నెల తప్పితే లెక్క మళ్లీ మొదలవుతుంది.',
   joinSampleNote: 'ఇది నమూనా కార్డ్. మీ కార్డ్‌లో మీ పేరు ఉంటుంది.',
   homeRowHelper: 'వరుసగా {total} నెలలు, తర్వాతి 2 నెలలు {pct}% తగ్గింపు',
@@ -368,7 +368,7 @@ const te: CardStrings = {
   joinTitleInvited: 'ప్రోటీన్ పౌడర్‌పై {pct}% తగ్గింపు — మా తరఫున',
   joinBulletWelcome: 'మీ స్వాగత బహుమతి: ఏ బ్రాండ్ అయినా ఒక ప్రోటీన్ పౌడర్‌పై {pct}% తగ్గింపు.',
   joinBulletStreak:
-    'వరుసగా {total} నెలలు మీ నెలవారీ మందులు ఇక్కడే తీసుకోండి — తర్వాతి 2 నెలలు {pct}% తగ్గింపు.',
+    'వరుసగా {total} నెలలు మీ నెలవారీ జెనరిక్ మందులు ఇక్కడే తీసుకోండి — తర్వాతి 2 నెలలు {pct}% తగ్గింపు.',
   joinBulletFriends: 'స్నేహితులను ఆహ్వానించి ప్రోటీన్ పౌడర్ రివార్డులు పొందండి.',
   formName: 'మీ పేరు',
   formNamePlaceholder: 'ఉదా. రవి కుమార్',
@@ -390,9 +390,9 @@ const te: CardStrings = {
 
   pushDue: '{n}వ నెల మిగిలి ఉంది. మీ వరుస కొనసాగాలంటే {month} {day} లోపు రండి.',
   pushDiscount: 'మీ {pct}% తగ్గింపు నెల వచ్చేసింది. {month} {day} లోపు రండి.',
-  pushOwnDay: 'ఈ రోజు మీ నెలవారీ మందులు కొనే రోజు.',
-  pushOwnDayDiscount: 'ఈ రోజు మీ నెలవారీ మందులు కొనే రోజు — ఈ నెల మీ మొత్తం బిల్లుపై {pct}% తగ్గింపు.',
-  pushDay11: 'ఈ నెల మీ మందులు ఇంకా తీసుకోలేదు. వీలైనప్పుడు షాప్‌కి రండి.',
+  pushOwnDay: 'ఈ రోజు మీ నెలవారీ జెనరిక్ మందులు కొనే రోజు.',
+  pushOwnDayDiscount: 'ఈ రోజు మీ నెలవారీ జెనరిక్ మందులు కొనే రోజు — ఈ నెల మీ మొత్తం బిల్లుపై {pct}% తగ్గింపు.',
+  pushDay11: 'ఈ నెల మీ జెనరిక్ మందులు ఇంకా తీసుకోలేదు. వీలైనప్పుడు షాప్‌కి రండి.',
   pushTest: 'పరీక్ష సందేశం: ఈ ఫోన్‌లో రిమైండర్లు పని చేస్తున్నాయి.',
   pushReady: 'మీ మందులు సిద్ధంగా ఉన్నాయి. వచ్చి తీసుకోండి.',
 };

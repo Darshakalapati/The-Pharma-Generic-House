@@ -7,7 +7,7 @@ import { pageMetadata, SITE_URL } from '@/lib/seo';
 
 export const metadata = pageMetadata({
   title: 'Free Loyalty Card on Your Phone | The Pharma Generic House',
-  description: `A free loyalty card from The Pharma Generic House, Vijayawada. Buy your monthly medicines here ${STREAK_MONTHS} months in a row and the next 2 months are ${LOYALTY_DISCOUNT_PERCENT}% off.`,
+  description: `A free loyalty card from The Pharma Generic House, Vijayawada. Buy your monthly generic medicines here ${STREAK_MONTHS} months in a row and the next 2 months are ${LOYALTY_DISCOUNT_PERCENT}% off.`,
   path: '/loyalty',
 });
 

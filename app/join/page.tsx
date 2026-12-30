@@ -68,7 +68,7 @@ export async function generateMetadata({
     : `Free loyalty card: ${offer}`;
   const description = referrer
     ? `Your welcome gift at ${SHOP_NAME}, Governerpeta, Vijayawada. Then ${offer}.`
-    : `${SHOP_NAME}, Governerpeta, Vijayawada. Show your card each month when you buy your medicines. On your phone, no app to install.`;
+    : `${SHOP_NAME}, Governerpeta, Vijayawada. Show your card each month when you buy your generic medicines. On your phone, no app to install.`;
   const picture = PICTURES_FIT
     ? {
         url: referrer ? '/share/friend-invite.png' : '/share/loyalty-card.png',
