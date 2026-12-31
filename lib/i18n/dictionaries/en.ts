@@ -576,7 +576,7 @@ export const en = {
     noShelfMatch: 'No products match. Try another category, or message us on WhatsApp.',
     sampleCardAria: 'A sample loyalty card',
     sampleCardNote: 'A sample card. Yours carries your own name and months.',
-    sampleName: 'Ravi Kumar',
+    sampleName: 'Uma Shankar',
     cardFinePrint: 'Free. We use your number only for your card.',
   },
 

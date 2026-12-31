@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 
 /** The sample card shows a member three months in. */
 const SAMPLE_MONTHS = 3;
-const SAMPLE_CODE = 'RAVIK4821';
+const SAMPLE_CODE = 'UMASH4821';
 const RING = 2 * Math.PI * 32;
 
 /**
